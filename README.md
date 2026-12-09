@@ -1,0 +1,65 @@
+# 班级积分大师 · Class Score Master
+
+一个给中小学课堂用的本地学生积分管理应用。支持加减分、撤销上一步、随机点名、家长反馈、桌面浮标、旧版数据迁移，以及系统语音 / 在线角色音色播报。
+
+当前版本：**1.2.0**  
+作者：**©MengYou® Studio™ 梦犹®工作室™**  
+代码许可证：**MIT**（第三方声线除外，见 `THIRD_PARTY_VOICES.md`）
+
+## 功能
+
+- 学生名单、头像颜色、积分排行、加减分记录
+- 加分 / 扣分项目可自定义
+- 每次加减分后朗读：学生姓名、项目、本次分值、当前总分
+- 撤销上一步；删除记录会同步回滚积分
+- 随机点名，支持多人
+- 个人积分档案与家长反馈生成
+- 桌面版自带浮标；关闭主界面后可收进浮标
+- 旧版 `classScoreData` 数据导出与迁移
+- 网页版使用独立 `classScoreDataV3` 键，不覆盖旧版数据
+- 在线音色：洛天依、重音テト、初音未来、罗小黑
+- 洛天依固定句离线样本
+
+## 目录
+
+- `班级积分大师.html`：网页版 / Electron 渲染页主源码
+- `旧版数据导出.html`：读取旧版 localStorage 并生成 JSON
+- `voice/`：洛天依固定句 MP3
+- `桌面源码/`：Electron 的 `main.js`、`preload.js`、`float.html` 等
+- `构建脚本/`：NSIS 安装版 / 便携版脚本
+- `LICENSE`：MIT
+- `THIRD_PARTY_VOICES.md`：第三方声线权利说明
+
+## 在线语音与隐私
+
+在线音色使用公开的 GPT-SoVITS 演示服务：
+
+`https://lj1995-gpt-sovits-proplus.hf.space`
+
+每次加减分时，会把**学生姓名、项目名、本次分值和当前总分**发送到该公开服务合成音频。音频由第三方服务生成，本应用不控制其可用性、日志或数据保留策略。涉密姓名或不愿外发的信息请改用系统实时语音 / 洛天依固定句。
+
+在线音色是参考声线克隆，不是官方声库；角色权利归原权利方。详见 `THIRD_PARTY_VOICES.md`。
+
+## 构建
+
+桌面版使用 Electron 运行时 + 手动 NSIS 打包：
+
+```bash
+# 1. 准备 Electron 运行时目录（runtime/）
+# 2. 把桌面源码和 index.html 放进 app 目录，用 @electron/asar 打包：
+npx @electron/asar pack app/ runtime/resources/app.asar
+
+# 3. 用 NSIS 生成便携版 / 安装版：
+makensis 构建脚本/portable.nsi
+makensis 构建脚本/installer.nsi
+```
+
+安装版会检测管理员权限：有管理员权限时显示「仅当前用户 / 所有用户」选择；没有权限时直接使用当前用户模式。安装包默认未使用商业代码签名证书；仓库发布的自签名证书只适合测试或内部信任，公开分发时 Windows SmartScreen 仍可能提示未知发布者。
+
+## 旧版迁移
+
+旧版 HTML 没有导出按钮时，使用 `旧版数据导出.html` 读取旧浏览器 localStorage 中的 `classScoreData`，生成 JSON 后在新版「设置 → 迁移旧版数据」导入。导出页只读，不会删除旧数据；导入会覆盖当前数据，建议先导出当前备份。
+
+## License
+
+代码采用 MIT。第三方声线、角色名称、参考音频和在线服务返回的音频不在 MIT 范围内；商业使用或公开再分发前请取得相应授权。
