@@ -47,14 +47,14 @@
 ```bash
 # 1. 准备 Electron 运行时目录（runtime/）
 # 2. 把桌面源码和 index.html 放进 app 目录，用 @electron/asar 打包：
-npx @electron/asar pack app/ runtime/resources/app.asar
+npx @electron/asar pack 桌面源码/ runtime/resources/app.asar
 
 # 3. 用 NSIS 生成便携版 / 安装版：
 makensis 构建脚本/portable.nsi
 makensis 构建脚本/installer.nsi
 ```
 
-安装版会检测管理员权限：有管理员权限时显示「仅当前用户 / 所有用户」选择；没有权限时直接使用当前用户模式。安装包默认未使用商业代码签名证书；仓库发布的自签名证书只适合测试或内部信任，公开分发时 Windows SmartScreen 仍可能提示未知发布者。
+安装版会检测管理员权限：有管理员权限时显示「仅当前用户 / 所有用户」选择；没有权限时直接使用当前用户模式。安装包默认未使用商业代码签名证书；仓库发布的自签名证书只适合测试或内部信任，公开分发时 Windows SmartScreen 仍可能提示未知发布者。证书与免费可信签名申请说明见 `CODE_SIGNING.md`。
 
 ## 旧版迁移
 
