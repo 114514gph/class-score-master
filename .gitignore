@@ -1,0 +1,12 @@
+.work/
+dist/
+node_modules/
+*.exe
+*.zip
+*.7z
+*.pfx
+*.key
+*.log
+.DS_Store
+
+.tmp-tool-results/
