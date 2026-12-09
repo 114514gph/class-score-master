@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班级积分大师 · 旧版数据导出</title>
+<style>
+:root{
+  --bg:#f7f3fd;--card:#fff;--text:#211936;--muted:#6b6182;--accent:#7c3aed;
+  --accent-soft:#f4edff;--accent-line:#dec9ff;--line:#e2d8f4;--gold:#ffd166;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;padding:24px;display:flex;align-items:flex-start;justify-content:center}
+.page{background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;max-width:720px;padding:28px 30px;box-shadow:none}
+h1{font-size:24px;letter-spacing:.03em;display:flex;align-items:center;gap:10px}
+.trophy{width:42px;height:42px;border-radius:12px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px}
+.lead{margin-top:10px;color:var(--muted);line-height:1.8;font-size:14px}
+.box{margin-top:18px;padding:16px 18px;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px}
+.box strong{color:var(--accent)}
+.status{font-size:15px;font-weight:700;line-height:1.7;white-space:pre-wrap}
+.meta{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.8;word-break:break-all}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{border:1px solid transparent;border-radius:10px;height:42px;padding:0 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.primary{background:var(--accent);color:#fff}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#fff;border-color:var(--line);color:var(--text)}
+.tip{margin-top:18px;font-size:13px;line-height:1.8;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px}
+.tip b{color:var(--text)}
+.warn{color:#b42318}
+.list{margin-top:10px;font-size:13px;color:var(--muted)}
+.list div{padding:4px 0}
+@media (max-width:520px){body{padding:12px}.page{padding:22px 18px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1><span class="trophy">🏆</span>旧版数据导出</h1>
+  <p class="lead">这个页面会读取当前浏览器里「班级积分大师」旧版保存在本机的数据，并生成一个 JSON 文件。旧版没有导出按钮也没关系，不需要手动复制代码。</p>
+
+  <div class="box">
+    <div class="status" id="status">正在检查旧版数据…</div>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="downloadBtn" disabled>下载旧版数据 JSON</button>
+    <button class="secondary" id="copyBtn" disabled>复制 JSON</button>
+  </div>
+
+  <div class="tip">
+    <b>怎么用：</b><br>
+    1. 用你以前打开旧版「班级积分大师.html」的那个浏览器打开本页（Chrome、Edge、360 等都可以）。<br>
+    2. 如果这里显示找到了名单，点「下载旧版数据 JSON」。<br>
+    3. 回到新版桌面应用，打开「菜单 → 设置与语音 → 迁移旧版数据 → 选择文件」，选刚下载的 JSON。<br>
+    <br>
+    <b>如果显示没找到：</b>换一个浏览器再打开本页。旧版数据存在浏览器本地，换浏览器不会自动跟过来；也可以在旧版页面按 F12 查看 Application → Local Storage 里有没有 <code>classScoreData</code>。<br>
+    <br>
+    本页只读取，不会删除或修改旧数据。
+  </div>
+</div>
+
+<script>
+const STORAGE_KEYS = ['classScoreData','classScoreDataV2','classScoreDataBackup','class-score-data'];
+let current = null;
+
+function fmtDate(ts){
+  const d = ts ? new Date(ts) : new Date();
+  return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+}
+function parseCandidate(key, raw){
+  try{
+    const d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.students)) return null;
+    return { key, data:d };
+  }catch(e){ return null; }
+}
+function findCandidates(){
+  const out = [];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key = localStorage.key(i);
+      const raw = localStorage.getItem(key);
+      if(!raw || raw.length > 8 * 1024 * 1024) continue;
+      const c = parseCandidate(key, raw);
+      if(c) out.push(c);
+    }
+  }catch(e){}
+  // 保底：优先检查旧版固定 key，防止枚举权限异常。
+  if(!out.length){
+    for(const key of STORAGE_KEYS){
+      try{
+        const raw = localStorage.getItem(key);
+        if(!raw) continue;
+        const c = parseCandidate(key, raw);
+        if(c) out.push(c);
+      }catch(e){}
+    }
+  }
+  const seen = new Set();
+  const priority = { classScoreData:0, classScoreDataBackup:1, 'class-score-data':2, classScoreDataV2:3, classScoreDataV3:9 };
+  return out.filter(c => {
+    const sig = c.key + ':' + c.data.students.length + ':' + JSON.stringify(c.data.students).slice(0,80);
+    if(seen.has(sig)) return false;
+    seen.add(sig); return true;
+  }).sort((a,b) => (priority[a.key] ?? 50) - (priority[b.key] ?? 50));
+}
+function payloadFor(data){
+  return {
+    app:'班级积分大师',
+    version:2,
+    exportedAt:new Date().toISOString(),
+    students:data.students || [],
+    addItems:data.addItems || [],
+    subItems:data.subItems || [],
+    records:data.records || [],
+    history:data.history || data.records || [],
+    sortByScore:!!data.sortByScore,
+    settings:data.settings || { voice:'realtime', scale:'auto', sfx:true, subSpeak:true, pickCount:1 }
+  };
+}
+function updateUI(){
+  const candidates = findCandidates();
+  const status = document.getElementById('status');
+  const meta = document.getElementById('meta');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  if(!candidates.length){
+    current = null;
+    status.innerHTML = '没有在当前浏览器里找到旧版数据。';
+    meta.innerHTML = '请换用以前打开旧版「班级积分大师.html」的那个浏览器再打开本页。旧版数据保存在浏览器的 localStorage 中，不会因为下载本页而消失。';
+    downloadBtn.disabled = true; copyBtn.disabled = true;
+    return;
+  }
+  current = candidates[0];
+  const d = current.data;
+  const count = d.students.length;
+  const records = Array.isArray(d.records) ? d.records.length : 0;
+  const add = Array.isArray(d.addItems) ? d.addItems.length : 0;
+  const sub = Array.isArray(d.subItems) ? d.subItems.length : 0;
+  status.innerHTML = '找到旧版数据：<strong>' + count + '</strong> 名学生，<strong>' + records + '</strong> 条加减分记录。';
+  meta.textContent = '存储位置：' + current.key + (candidates.length > 1 ? '（另有 ' + (candidates.length-1) + ' 份可导出的旧数据）' : '') + ' · 加分项目 ' + add + ' 项 · 扣分项目 ' + sub + ' 项';
+  downloadBtn.disabled = false; copyBtn.disabled = false;
+  window.__legacyExportPayload = JSON.stringify(payloadFor(d), null, 2);
+}
+function downloadJSON(){
+  if(!window.__legacyExportPayload) return;
+  const blob = new Blob([window.__legacyExportPayload], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '班级积分大师-旧版数据-' + fmtDate() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  document.getElementById('status').innerHTML = '已生成下载：<strong>' + a.download + '</strong>。请回到新版应用导入。';
+}
+async function copyJSON(){
+  if(!window.__legacyExportPayload) return;
+  try{
+    await navigator.clipboard.writeText(window.__legacyExportPayload);
+    document.getElementById('status').innerHTML = 'JSON 已复制到剪贴板。';
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = window.__legacyExportPayload;
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); document.getElementById('status').innerHTML = 'JSON 已复制到剪贴板。'; }
+    catch(err){ document.getElementById('status').innerHTML = '复制失败，请使用「下载旧版数据 JSON」。'; }
+    ta.remove();
+  }
+}
+document.getElementById('downloadBtn').addEventListener('click', downloadJSON);
+document.getElementById('copyBtn').addEventListener('click', copyJSON);
+try{ updateUI(); }catch(e){
+  document.getElementById('status').textContent = '读取旧版数据失败：' + e.message;
+}
+</script>
+</body>
+</html>
