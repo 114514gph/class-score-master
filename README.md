@@ -4,6 +4,7 @@
 
 当前版本：**1.2.0**  
 作者：**©MengYou® Studio™ 梦犹®工作室™**  
+仓库：https://github.com/114514gph/class-score-master  
 代码许可证：**MIT**（第三方声线除外，见 `THIRD_PARTY_VOICES.md`）
 
 ## 功能
@@ -29,6 +30,7 @@
 - `构建脚本/`：NSIS 安装版 / 便携版脚本
 - `LICENSE`：MIT
 - `THIRD_PARTY_VOICES.md`：第三方声线权利说明
+- `CODE_SIGNING.md`：代码签名政策、自签名说明与免费签名现状
 
 ## 在线语音与隐私
 
