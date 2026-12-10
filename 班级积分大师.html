@@ -237,6 +237,12 @@ header .btn.ghost:hover{background:var(--header-2);border-color:#8d78b1}
 .record:hover .rec-del{opacity:1}
 .record .rec-del:hover{background:var(--red-soft);color:var(--red)}
 .record .rec-del .i{width:.75rem;height:.75rem}
+.record.pick{background:#f7f2ff;border-radius:.45rem;border-bottom-color:transparent;padding-left:.3rem;padding-right:.3rem}
+.record .rec-tag{
+  font-size:.62rem;font-weight:800;color:#6d28d9;background:#ede4ff;border:1px solid #d9c8ff;
+  border-radius:.3rem;padding:.02rem .24rem;line-height:1.2;
+}
+.record .delta.pick{font-size:.66rem;font-weight:800;color:#7c3aed;background:#f0e8ff;border-radius:.3rem;padding:.08rem .3rem}
 
 /* ============ 弹窗通用 ============ */
 .modal-mask{
@@ -846,7 +852,9 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       </div>
       <div class="setting-actions">
         <button class="btn small" onclick="testVoice()"><svg class="i"><use href="#i-volume"></use></svg>试听当前音色</button>
+        <button class="btn small" onclick="clearVoiceCache()">清理本地语音</button>
       </div>
+      <div class="setting-note" id="voiceCacheState">本地语音缓存：检测中…</div>
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-monitor"></use></svg>界面缩放（DPI 自适应）</div>
@@ -879,8 +887,33 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <button class="btn small ghost" id="floatToggleBtn" onclick="toggleDesktopFloat()">开启</button>
       </div>
       <div class="setting-note">
-        应用版内置独立桌面浮标，不依赖浏览器，也不需要额外的 PowerShell 脚本；浏览器版会退化为网页置顶面板，关闭页面后会消失。
+        应用版内置独立桌面浮标，不依赖浏览器，也不需要额外的 PowerShell 脚本；浏览器版会退化为网页置顶面板，关闭页面后会消失。浮标大小会跟随上面的界面缩放一起变化。
       </div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-title"><svg class="i"><use href="#i-external"></use></svg>网络加速</div>
+      <div class="setting-row">
+        <div>
+          <div class="label">网络加速</div>
+          <div class="desc">多线程下载 + 镜像回退，并把 GitHub / Steam / Google 写入本机 hosts 加速</div>
+        </div>
+        <button class="switch" id="setNetAccel" onclick="toggleSetting('netAccel')" title="网络加速开关"></button>
+      </div>
+      <div class="setting-note" id="netAccelState">加速项：GitHub、Steam、Google 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。没有管理员权限时只启用应用内多线路。</div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-title"><svg class="i"><use href="#i-refresh"></use></svg>版本更新</div>
+      <div class="setting-row">
+        <div>
+          <div class="label">自动检查更新</div>
+          <div class="desc" id="updateState">当前版本 <b id="appVersionText">—</b></div>
+        </div>
+        <button class="switch" id="setAutoUpdate" onclick="toggleSetting('autoUpdate')" title="自动检查更新开关"></button>
+      </div>
+      <div class="setting-actions">
+        <button class="btn small" id="btnCheckUpdate" onclick="checkUpdateNow()"><svg class="i"><use href="#i-refresh"></use></svg>立即检查更新</button>
+      </div>
+      <div class="setting-note">从 GitHub 检查新版本：只改页面时走增量更新（约 1.5 MB），主程序变化时下载安装包并静默安装。</div>
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-database"></use></svg>数据备份</div>
@@ -967,7 +1000,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 const STORAGE_KEY = 'classScoreData';
 // 网页版用独立键，避免在同一个浏览器里覆盖旧版原始数据；桌面版继续用原键。
 const WEB_STORAGE_KEY = 'classScoreDataV3';
-const DEFAULT_SETTINGS = { voice:'realtime', scale:'auto', sfx:true, subSpeak:true, pickCount:1 };
+const DEFAULT_SETTINGS = { voice:'realtime', scale:'auto', sfx:true, subSpeak:true, pickCount:1, netAccel:true, autoUpdate:true };
 function storageKey(){ return nativeShell() ? STORAGE_KEY : WEB_STORAGE_KEY; }
 const DEFAULT_ADD = [
   {name:'举手发言', score:1},{name:'作业优秀', score:2},{name:'帮助同学', score:2},
@@ -1310,6 +1343,12 @@ function renderRecords(){
   $('records').innerHTML = state.records.length ? state.records.slice(-60).reverse().map(r => {
     const d = new Date(r.time || Date.now());
     const time = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    if(r.kind === 'pick'){
+      return '<div class="record pick">'
+        + '<span class="txt"><span class="rec-tag">点名</span><span class="rec-name">' + esc(r.name) + '</span><span class="rec-time">' + time + '</span></span>'
+        + '<span class="delta pick">' + esc(r.item === '随机点名' ? '随机' : '随机 · ' + r.item.replace('随机点名 · ','')) + '</span>'
+        + '</div>';
+    }
     return '<div class="record">'
       + '<span class="txt"><span class="rec-name">' + esc(r.name) + '</span><span class="rec-item">' + esc(r.item) + '</span><span class="rec-time">' + time + '</span></span>'
       + '<span class="delta ' + (r.delta > 0 ? 'pos' : 'neg') + '">' + fmtDelta(r.delta) + '</span>'
@@ -1437,11 +1476,30 @@ function addPoints(studentId, itemName, delta, el){
   return true;
 }
 
+/* 点名记录：只追加，不参与积分，不允许删除 */
+function pushPickRecord(picked, total){
+  if(!picked || !picked.length) return;
+  const rec = {
+    rid:newRid(), time:Date.now(), kind:'pick',
+    name:picked.map(s => s.name).join('、'),
+    studentId:null,
+    item: total > 1 ? ('随机点名 · ' + total + ' 人') : '随机点名',
+    delta:0, undeletable:true
+  };
+  state.records.push(rec);
+  if(state.records.length > 300) state.records = state.records.slice(-300);
+  state.history.push({...rec});
+  if(state.history.length > 1500) state.history = state.history.slice(-1500);
+  save();
+  renderRecords();
+}
+
 /* 删除一条记录：同步回退积分、历史档案 */
 function deleteRecord(rid, silent){
   const idx = state.records.findIndex(r => r.rid === rid);
   if(idx < 0){ if(!silent) toast('该记录已不存在'); return; }
   const r = state.records[idx];
+  if(r.undeletable || r.kind === 'pick'){ if(!silent) toast('点名记录不可删除'); return; }
   const s = state.students.find(x => x.id === r.studentId);
   if(s) s.score = round1(s.score - r.delta);
   state.records.splice(idx, 1);
@@ -1461,10 +1519,10 @@ function deleteRecord(rid, silent){
   }
 }
 function undoLast(){
-  if(!state.records.length){ toast('没有可撤销的操作'); return; }
-  const r = state.records[state.records.length - 1];
-  deleteRecord(r.rid, true);
-  toast('已撤销：' + r.name + ' · ' + r.item + '（' + fmtDelta(r.delta) + ' 分）');
+  const last = [...state.records].reverse().find(r => r.kind !== 'pick');
+  if(!last){ toast('没有可撤销的加减分操作'); return; }
+  deleteRecord(last.rid, true);
+  toast('已撤销：' + last.name + ' · ' + last.item + '（' + fmtDelta(last.delta) + ' 分）');
 }
 
 /* ================= 学生管理 ================= */
@@ -1710,9 +1768,10 @@ function doImport(){
 function resetScores(){ $('alsoClearHistory').checked = false; openModal('resetModal'); }
 function doReset(){
   state.students.forEach(s => s.score = 0);
-  state.records = [];
+  // 点名记录不可删除，清零只清加减分记录
+  state.records = state.records.filter(r => r.kind === 'pick');
   const clearHistory = $('alsoClearHistory').checked;
-  if(clearHistory) state.history = [];
+  if(clearHistory) state.history = state.history.filter(r => r.kind === 'pick');
   save(); render();
   if(currentStudentId) updateScoreHeader();
   closeModal('resetModal');
@@ -1874,6 +1933,47 @@ const onlineRefPromises = new Map();
 let onlineChain = Promise.resolve();
 const onlineCache = new Map();
 
+/* 本地语音缓存：合成的 WAV 落盘，断网也能重播同一句 */
+function voiceCacheKey(preset, text){
+  const s = (preset && preset.ref ? preset.ref : 'rt') + '|' + text;
+  let h = 2166136261;
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (preset && preset.ref ? preset.ref : 'rt') + '-' + (h >>> 0).toString(16);
+}
+async function voiceBlobFromDisk(key){
+  const shell = nativeShell();
+  if(!shell || !shell.voiceCacheGet) return null;
+  try{
+    const buf = await shell.voiceCacheGet(key);
+    if(buf && buf.byteLength) return new Blob([buf], { type:'audio/wav' });
+  }catch(e){}
+  return null;
+}
+async function voiceBlobToDisk(key, blob){
+  const shell = nativeShell();
+  if(!shell || !shell.voiceCachePut) return false;
+  try{
+    const r = await shell.voiceCachePut(key, await blob.arrayBuffer());
+    if(r && r.ok === false && r.reason === 'disk') console.warn('磁盘空间不足，语音未写入本地缓存');
+    return !!(r && r.ok);
+  }catch(e){ return false; }
+}
+/* 切换在线音色时预热一句，作为该音色的本地语音包 */
+async function prefetchVoicePack(preset){
+  const shell = nativeShell();
+  if(!shell || !preset || !preset.online) return;
+  try{
+    const disk = await shell.voiceDiskCheck(512 * 1024 * 1024);
+    if(!disk.ok){ console.warn('磁盘空间不足，跳过语音包下载'); return; }
+    const text = '语音播报正常，当前 0 分';
+    const key = voiceCacheKey(preset, text);
+    if(await voiceBlobFromDisk(key)) return;
+    const blob = await generateOnlineBlob(text, preset);
+    await voiceBlobToDisk(key, blob);
+    updateVoiceCacheState();
+  }catch(e){ console.warn('语音包预热失败', e); }
+}
+
 function presetOf(key){ return VOICE_PRESETS[key] || VOICE_PRESETS.realtime; }
 function playLtyClip(key){
   const src = 'voice/lty-' + key + '.mp3';
@@ -1975,12 +2075,18 @@ function speakOnline(text, preset){
   const key = state.settings.voice;
   onlineChain = onlineChain.then(async () => {
     const cacheKey = (preset.ref || key) + '|' + text;
+    const diskKey = voiceCacheKey(preset, text);
     let blob = onlineCache.get(cacheKey);
+    if(!blob){
+      blob = await voiceBlobFromDisk(diskKey);
+      if(blob) onlineCache.set(cacheKey, blob);
+    }
     if(!blob){
       toast('正在合成「' + preset.short + '」：' + text);
       blob = await generateOnlineBlob(text, preset);
       if(onlineCache.size >= 120) onlineCache.delete(onlineCache.keys().next().value);
       onlineCache.set(cacheKey, blob);
+      if(await voiceBlobToDisk(diskKey, blob)) updateVoiceCacheState();
     }
     await playOnlineBlob(blob, preset);
   }).catch(err => {
@@ -2080,14 +2186,123 @@ function updateSettingsUI(){
   if($('setScale')) $('setScale').value = String(state.settings.scale);
   if($('setSfx')) $('setSfx').classList.toggle('on', !!state.settings.sfx);
   if($('setSubSpeak')) $('setSubSpeak').classList.toggle('on', !!state.settings.subSpeak);
+  if($('setNetAccel')) $('setNetAccel').classList.toggle('on', state.settings.netAccel !== false);
+  if($('setAutoUpdate')) $('setAutoUpdate').classList.toggle('on', state.settings.autoUpdate !== false);
   updateFloatButton();
+  updateVoiceCacheState();
 }
 function toggleSetting(key){
   state.settings[key] = !state.settings[key];
   save();
   updateSettingsUI();
+  const shell = nativeShell();
+  if(key === 'netAccel'){
+    const on = state.settings[key];
+    if(shell && shell.netAccelSet){
+      shell.netAccelSet(on).then(r => {
+        if(!on){ toast('已关闭网络加速'); refreshNetAccelState(); return; }
+        if(r && r.ok) toast('已开启网络加速，' + (r.count || 0) + ' 个域名已写入 hosts');
+        else if(r && r.admin) toast('已开启应用内加速；写入 hosts 需要以管理员身份运行');
+        else toast('已开启应用内加速；hosts 加速未生效：' + ((r && r.error) || '未知原因'));
+        refreshNetAccelState();
+      }).catch(() => toast('已开启应用内加速'));
+    }else{
+      toast(msgs.netAccel[on ? 0 : 1]);
+    }
+    return;
+  }
+  if(shell && key === 'autoUpdate'){
+    try{ shell.setConfig({ [key]: state.settings[key] }); }catch(e){}
+  }
   if(key === 'sfx' && state.settings.sfx) playApplause();
-  toast(key === 'sfx' ? (state.settings.sfx ? '已开启加分音效' : '已关闭加分音效') : (state.settings.subSpeak ? '已开启扣分语音' : '已关闭扣分语音'));
+  const msgs = {
+    sfx: ['已开启加分音效','已关闭加分音效'],
+    subSpeak: ['已开启扣分语音','已关闭扣分语音'],
+    netAccel: ['已开启网络加速','已关闭网络加速'],
+    autoUpdate: ['已开启自动检查更新','已关闭自动检查更新']
+  };
+  if(msgs[key]) toast(msgs[key][state.settings[key] ? 0 : 1]);
+}
+function fmtBytes(n){
+  n = Number(n) || 0;
+  if(n >= 1024 * 1024 * 1024) return (n / 1024 / 1024 / 1024).toFixed(1) + ' GB';
+  if(n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+  if(n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+  return n + ' B';
+}
+async function refreshNetAccelState(){
+  const el = $('netAccelState');
+  if(!el) return;
+  const shell = nativeShell();
+  const base = '加速项：GitHub、Steam、Google 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。';
+  if(!shell || !shell.netAccelStatus){ el.textContent = base + ' 网页版只使用系统网络。'; return; }
+  try{
+    const st = await shell.netAccelStatus();
+    el.textContent = st.applied ? (base + ' 当前状态：已写入 hosts。') : (base + ' 当前状态：未写入 hosts。');
+  }catch(e){ el.textContent = base; }
+}
+async function updateVoiceCacheState(){
+  const el = $('voiceCacheState');
+  if(!el) return;
+  const shell = nativeShell();
+  if(!shell){ el.textContent = '本地语音缓存：浏览器版直接合成，不写入磁盘'; return; }
+  try{
+    const info = await shell.voiceCacheInfo();
+    el.textContent = '本地语音缓存：' + info.files + ' 条 · ' + fmtBytes(info.bytes) + '；磁盘可用 ' + fmtBytes(info.free) + (info.free < 1024 * 1024 * 1024 ? '（空间不足，暂停写入）' : '');
+  }catch(e){ el.textContent = '本地语音缓存：读取失败'; }
+}
+async function clearVoiceCache(){
+  const shell = nativeShell();
+  if(!shell){ toast('浏览器版没有本地语音缓存'); return; }
+  try{
+    const info = await shell.voiceCacheClear();
+    onlineCache.clear();
+    toast('已清理本地语音缓存，释放 ' + fmtBytes(info.bytes));
+    updateVoiceCacheState();
+  }catch(e){ toast('清理失败'); }
+}
+async function loadAppConfig(){
+  const shell = nativeShell();
+  if(!shell) return;
+  try{
+    const info = await shell.appInfo();
+    if($('appVersionText')) $('appVersionText').textContent = 'v' + info.version;
+    const cfg = await shell.getConfig();
+    if(typeof cfg.netAccel === 'boolean') state.settings.netAccel = cfg.netAccel;
+    if(typeof cfg.autoUpdate === 'boolean') state.settings.autoUpdate = cfg.autoUpdate;
+    updateSettingsUI();
+    refreshNetAccelState();
+  }catch(e){}
+  if(shell.onUpdateStatus){
+    shell.onUpdateStatus(s => {
+      const el = $('updateState');
+      if(!el || !s) return;
+      if(s.state === 'checking') el.textContent = '正在检查更新…';
+      else if(s.state === 'found') el.textContent = '发现新版本 v' + s.latest + '，准备下载…';
+      else if(s.state === 'downloading') el.textContent = '正在下载更新 ' + Math.round((s.progress || 0) * 100) + '%';
+      else if(s.state === 'installing') el.textContent = '正在静默安装，应用即将重启…';
+      else if(s.state === 'ready') el.textContent = '增量更新已应用，页面已刷新';
+      else if(s.state === 'latest') el.textContent = '已是最新版本 v' + (s.latest || '');
+      else if(s.state === 'error') el.textContent = s.message || '检查更新失败';
+    });
+  }
+}
+async function checkUpdateNow(){
+  const shell = nativeShell();
+  if(!shell || !shell.checkUpdate){ toast('网页版不支持自动更新，请下载新版压缩包'); return; }
+  const btn = $('btnCheckUpdate');
+  if(btn) btn.disabled = true;
+  try{
+    const r = await shell.checkUpdate({ auto:false });
+    if(r && r.updated) toast(r.mode === 'delta' ? '增量更新已应用' : '已开始静默安装');
+    else if(r && r.error) toast('检查更新失败：' + r.error);
+    else toast('已是最新版本 v' + (r && r.version ? r.version : ''));
+  }catch(e){
+    toast('检查更新失败：' + (e && e.message ? e.message : '网络异常'));
+  }finally{
+    if(btn) btn.disabled = false;
+    updateVoiceCacheState();
+  }
 }
 function applyScale(){
   const opt = state.settings.scale;
@@ -2108,12 +2323,19 @@ function applyScale(){
     if(window.devicePixelRatio >= 3 && w >= 1200) base = Math.min(base + 1, 22);
   }
   document.documentElement.style.fontSize = base + 'px';
+  // 桌面浮标跟随同一缩放比例（主界面基准 18px = 1.0）
+  const shell = nativeShell();
+  if(shell && shell.setFloatZoom){
+    try{ shell.setFloatZoom(base / 18); }catch(e){}
+  }
 }
 function bindSettings(){
   $('setVoice').addEventListener('change', e => {
     state.settings.voice = e.target.value;
     save();
-    toast('音色已切换：' + presetOf(state.settings.voice).label);
+    const preset = presetOf(state.settings.voice);
+    toast('音色已切换：' + preset.label);
+    if(preset.online) prefetchVoicePack(preset);
   });
   $('setScale').addEventListener('change', e => {
     state.settings.scale = e.target.value;
@@ -2237,6 +2459,7 @@ function startPick(count){
     ov.classList.remove('rolling');
     $('pickSub').textContent = total > 1 ? ('本组共 ' + total + ' 人') : '';
     lastPickIds = picked.map(s => s.id);
+    pushPickRecord(picked, total);
     playApplause();
     pickCloseTimer = setTimeout(() => ov.classList.remove('show'), total <= 3 ? 3000 : 3800);
   }, 1600);
@@ -2579,6 +2802,7 @@ applyScale();
 bindSettings();
 render();
 updateSettingsUI();
+loadAppConfig();
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(applyScale, 120);

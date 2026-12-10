@@ -1,6 +1,8 @@
 const { app, BrowserWindow, Menu, ipcMain, screen, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const updater = require('./updater');
+const accelerator = require('./net/accelerator');
 
 let mainWin = null;
 let floatWin = null;
@@ -12,6 +14,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 const FLOAT_W = 96;
 const FLOAT_H = 96;
+let floatZoom = 1;
 
 function configPath(){
   return path.join(app.getPath('userData'), 'app-window.json');
@@ -19,9 +22,14 @@ function configPath(){
 function readConfig(){
   try{
     const data = JSON.parse(fs.readFileSync(configPath(), 'utf8'));
-    return { floatVisible: data.floatVisible !== false };
+    return {
+      floatVisible: data.floatVisible !== false,
+      netAccel: data.netAccel !== false,
+      autoUpdate: data.autoUpdate !== false,
+      netAccelHosts: data.netAccelHosts === true
+    };
   }catch(e){
-    return { floatVisible: true };
+    return { floatVisible: true, netAccel: true, autoUpdate: true, netAccelHosts: false };
   }
 }
 function writeConfig(patch){
@@ -29,6 +37,11 @@ function writeConfig(patch){
     const current = readConfig();
     fs.writeFileSync(configPath(), JSON.stringify({ ...current, ...patch }, null, 2));
   }catch(e){}
+}
+
+function appIndexFile(){
+  const overlay = updater.overlayIndex();
+  return overlay || path.join(__dirname, 'index.html');
 }
 
 function createMainWindow(){
@@ -53,7 +66,7 @@ function createMainWindow(){
       spellcheck: false
     }
   });
-  mainWin.loadFile(path.join(__dirname, 'index.html'));
+  mainWin.loadFile(appIndexFile());
   mainWin.once('ready-to-show', () => {
     mainWin.show();
     mainWin.focus();
@@ -89,10 +102,10 @@ function createFloatWindow(show){
   if(!floatWin || floatWin.isDestroyed()){
     const area = screen.getPrimaryDisplay().workArea;
     floatWin = new BrowserWindow({
-      width: FLOAT_W,
-      height: FLOAT_H,
-      x: Math.round(area.x + area.width - FLOAT_W - 24),
-      y: Math.round(area.y + area.height - FLOAT_H - 24),
+      width: Math.round(FLOAT_W * floatZoom),
+      height: Math.round(FLOAT_H * floatZoom),
+      x: Math.round(area.x + area.width - FLOAT_W * floatZoom - 24),
+      y: Math.round(area.y + area.height - FLOAT_H * floatZoom - 24),
       frame: false,
       transparent: true,
       backgroundColor: '#00000000',
@@ -115,6 +128,7 @@ function createFloatWindow(show){
     floatWin.setAlwaysOnTop(true, 'screen-saver');
     floatWin.loadFile(path.join(__dirname, 'float.html'));
     floatWin.once('ready-to-show', () => {
+      applyFloatZoom(floatZoom);
       if(show){ floatWin.showInactive(); floatWin.setAlwaysOnTop(true, 'screen-saver'); floatWin.moveTop(); }
     });
     floatWin.on('closed', () => {
@@ -130,6 +144,17 @@ function createFloatWindow(show){
   return floatWin;
 }
 
+/** 浮标跟随主界面 DPI / 字号缩放：按同样比例放大窗口并设置 zoomFactor */
+function applyFloatZoom(zoom){
+  floatZoom = Math.min(2.2, Math.max(0.7, Number(zoom) || 1));
+  if(!floatWin || floatWin.isDestroyed()) return floatZoom;
+  try{
+    floatWin.webContents.setZoomFactor(floatZoom);
+    floatWin.setSize(Math.round(FLOAT_W * floatZoom), Math.round(FLOAT_H * floatZoom), false);
+  }catch(e){}
+  return floatZoom;
+}
+
 function floatVisible(){
   return !!(floatWin && !floatWin.isDestroyed() && floatWin.isVisible());
 }
@@ -137,6 +162,33 @@ function floatVisible(){
 function setupMenu(){
   // 明确移除 Electron 默认的 File / Edit / View 等英文菜单。
   Menu.setApplicationMenu(null);
+}
+
+/* ---------- 本地语音缓存 ---------- */
+function voiceCacheDir(){
+  const dir = path.join(app.getPath('userData'), 'voice-cache');
+  fs.mkdirSync(dir, { recursive:true });
+  return dir;
+}
+function safeKey(key){
+  return String(key || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) || 'x';
+}
+function cacheInfo(){
+  const dir = voiceCacheDir();
+  let bytes = 0, files = 0;
+  try{
+    for(const f of fs.readdirSync(dir)){
+      const st = fs.statSync(path.join(dir, f));
+      if(st.isFile()){ bytes += st.size; files++; }
+    }
+  }catch(e){}
+  let free = 0, total = 0;
+  try{
+    const st = fs.statfsSync(dir);
+    free = st.bavail * st.bsize;
+    total = st.blocks * st.bsize;
+  }catch(e){}
+  return { files, bytes, free, total, dir };
 }
 
 function registerIpc(){
@@ -161,11 +213,20 @@ function registerIpc(){
     showMainWindow();
     return true;
   });
+  ipcMain.handle('float:zoom', (e, zoom) => applyFloatZoom(zoom));
   ipcMain.handle('app:quit', () => {
     isQuitting = true;
     app.quit();
     return true;
   });
+  ipcMain.handle('app:info', () => ({
+    version: app.getVersion(),
+    isPackaged: app.isPackaged,
+    platform: process.platform,
+    netAccel: readConfig().netAccel,
+    autoUpdate: readConfig().autoUpdate,
+    floatZoom
+  }));
   ipcMain.handle('legacy:open', async () => {
     // 旧版网页的数据存在浏览器 localStorage 里，Electron 读不到；
     // 把导出页复制到桌面，交给用户用“以前打开旧版的浏览器”打开。
@@ -183,6 +244,73 @@ function registerIpc(){
     if(err) throw new Error(err);
     return dst;
   });
+
+  ipcMain.handle('voice:cache-get', (e, key) => {
+    try{
+      const file = path.join(voiceCacheDir(), safeKey(key) + '.wav');
+      const buf = fs.readFileSync(file);
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    }catch(e){ return null; }
+  });
+  ipcMain.handle('voice:cache-put', (e, key, data) => {
+    try{
+      const info = cacheInfo();
+      // 磁盘低于 1GB 时停止写入，避免把系统盘塞满
+      if(info.free && info.free < 1024 * 1024 * 1024) return { ok:false, reason:'disk' };
+      const file = path.join(voiceCacheDir(), safeKey(key) + '.wav');
+      fs.writeFileSync(file, Buffer.from(data));
+      return { ok:true, size:fs.statSync(file).size };
+    }catch(err){ return { ok:false, reason:String(err && err.message || err) }; }
+  });
+  ipcMain.handle('voice:cache-info', () => cacheInfo());
+  ipcMain.handle('voice:cache-clear', () => {
+    try{
+      for(const f of fs.readdirSync(voiceCacheDir())) fs.unlinkSync(path.join(voiceCacheDir(), f));
+    }catch(e){}
+    return cacheInfo();
+  });
+  ipcMain.handle('voice:disk-check', (e, need) => {
+    const info = cacheInfo();
+    const required = Number(need) || 256 * 1024 * 1024;
+    return { ok: !info.free || info.free > required, free: info.free };
+  });
+
+  ipcMain.handle('net:accel-status', () => {
+    const st = accelerator.status();
+    return { ...st, config: readConfig().netAccel, hostsAccel: readConfig().netAccelHosts };
+  });
+  ipcMain.handle('net:accel-set', async (e, on) => {
+    try{
+      if(on){
+        const r = await accelerator.apply(app.getPath('userData'));
+        writeConfig({ netAccel: true, netAccelHosts: true });
+        return { ...r, ok:true };
+      }
+      const r = await accelerator.revert(app.getPath('userData'));
+      writeConfig({ netAccel: false, netAccelHosts: false });
+      return { ...r, ok:true };
+    }catch(err){
+      // 写 hosts 失败（多为没有管理员权限）时，仍保留应用内多线路加速
+      const admin = err && err.code === 'ADMIN_REQUIRED';
+      writeConfig({ netAccel: true, netAccelHosts: false });
+      return { ok:false, applied:false, admin, error:String(err && err.message || err) };
+    }
+  });
+  ipcMain.handle('update:check', async (e, opts) => {
+    const cfg = readConfig();
+    try{
+      return await updater.checkAndUpdate({ accel: cfg.netAccel, auto: !!(opts && opts.auto) });
+    }catch(err){
+      return { updated:false, error:String(err && err.message || err) };
+    }
+  });
+  ipcMain.handle('update:status', () => updater.getStatus());
+  ipcMain.handle('config:get', () => readConfig());
+  ipcMain.handle('config:set', (e, patch) => {
+    writeConfig(patch || {});
+    return readConfig();
+  });
+
   ipcMain.on('float:menu', (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const menu = Menu.buildFromTemplate([
@@ -222,6 +350,14 @@ if(!gotLock){
     const config = readConfig();
     if(config.floatVisible) createFloatWindow(true);
     app.on('activate', () => showMainWindow());
+    // 启动后静默检查一次更新；失败只记录状态，不打断课堂
+    if(config.netAccel && config.netAccelHosts){
+      // 每次启动刷新一次加速 IP，避免 hosts 里的旧地址失效
+      accelerator.apply(app.getPath('userData')).catch(() => {});
+    }
+    if(config.autoUpdate){
+      setTimeout(() => { updater.checkAndUpdate({ accel: config.netAccel, auto:true }).catch(() => {}); }, 8000);
+    }
   });
 }
 
