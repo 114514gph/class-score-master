@@ -855,6 +855,13 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <div class="label">加减分语音播报</div>
         <button class="switch" id="setSubSpeak" onclick="toggleSetting('subSpeak')" title="加减分语音开关"></button>
       </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">在线连不上时用本地声线</div>
+          <div class="desc">在线合成超时或失败时，直接用已下载的本地模型接力，不再干等</div>
+        </div>
+        <button class="switch" id="setVoiceFallback" onclick="toggleSetting('voiceFallback')" title="在线失败自动本地"></button>
+      </div>
       <div class="setting-actions">
         <button class="btn small" onclick="testVoice()"><svg class="i"><use href="#i-volume"></use></svg>试听当前音色</button>
         <button class="btn small" onclick="clearVoiceCache()">清理本地语音</button>
@@ -912,7 +919,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         </div>
         <button class="switch" id="setNetAccel" onclick="toggleSetting('netAccel')" title="网络加速开关"></button>
       </div>
-      <div class="setting-note" id="netAccelState">加速项：GitHub、Steam、Google 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。没有管理员权限时只启用应用内多线路。</div>
+      <div class="setting-note" id="netAccelState">加速项：GitHub、Steam、Google、Hugging Face 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。没有管理员权限时只启用应用内多线路。</div>
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-refresh"></use></svg>版本更新</div>
@@ -1013,7 +1020,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 const STORAGE_KEY = 'classScoreData';
 // 网页版用独立键，避免在同一个浏览器里覆盖旧版原始数据；桌面版继续用原键。
 const WEB_STORAGE_KEY = 'classScoreDataV3';
-const DEFAULT_SETTINGS = { voice:'realtime', scale:'auto', sfx:true, subSpeak:true, pickCount:1, netAccel:true, autoUpdate:true };
+const DEFAULT_SETTINGS = { voice:'realtime', scale:'auto', sfx:true, subSpeak:true, pickCount:1, netAccel:true, autoUpdate:true, voiceFallback:true };
 function storageKey(){ return nativeShell() ? STORAGE_KEY : WEB_STORAGE_KEY; }
 const DEFAULT_ADD = [
   {name:'举手发言', score:1},{name:'作业优秀', score:2},{name:'帮助同学', score:2},
@@ -2020,7 +2027,7 @@ async function ensureOnlineRef(refKey){
   const task = (async () => {
     const fd = new FormData();
     fd.append('files', b64Blob(ref.b64, ref.type), ref.name);
-    const res = await fetch(ONLINE_VOICE_BASE + '/gradio_api/upload', { method:'POST', body:fd });
+    const res = await fetchTimeout(ONLINE_VOICE_BASE + '/gradio_api/upload', { method:'POST', body:fd }, 12000);
     if(!res.ok) throw new Error('参考音频上传失败 ' + res.status);
     const list = await res.json();
     if(!Array.isArray(list) || !list[0]) throw new Error('参考音频上传返回为空');
@@ -2029,6 +2036,11 @@ async function ensureOnlineRef(refKey){
   })().catch(e => { onlineRefPromises.delete(refKey); throw e; });
   onlineRefPromises.set(refKey, task);
   return task;
+}
+function fetchTimeout(url, opts, ms){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new Error('timeout')), ms || 12000);
+  return fetch(url, { ...(opts || {}), signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
 async function generateOnlineBlob(text, preset){
   const refKey = preset.ref;
@@ -2040,13 +2052,13 @@ async function generateOnlineBlob(text, preset){
       15, 1, 1, true, 0.95, false, []
     ]
   };
-  const call = await fetch(ONLINE_VOICE_BASE + '/gradio_api/call/get_tts_wav', {
+  const call = await fetchTimeout(ONLINE_VOICE_BASE + '/gradio_api/call/get_tts_wav', {
     method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(payload)
-  });
+  }, 12000);
   if(!call.ok) throw new Error('语音接口调用失败 ' + call.status);
   const info = await call.json();
   if(!info || !info.event_id) throw new Error('语音接口没有返回任务编号');
-  const stream = await fetch(ONLINE_VOICE_BASE + '/gradio_api/call/get_tts_wav/' + encodeURIComponent(info.event_id));
+  const stream = await fetchTimeout(ONLINE_VOICE_BASE + '/gradio_api/call/get_tts_wav/' + encodeURIComponent(info.event_id), {}, 20000);
   if(!stream.ok) throw new Error('语音任务读取失败 ' + stream.status);
   const reader = stream.body.getReader();
   const decoder = new TextDecoder();
@@ -2074,7 +2086,7 @@ async function generateOnlineBlob(text, preset){
   }
   try{ reader.cancel(); }catch(e){}
   if(!audioUrl) throw new Error('语音服务没有返回音频');
-  const audio = await fetch(audioUrl);
+  const audio = await fetchTimeout(audioUrl, {}, 15000);
   if(!audio.ok) throw new Error('音频下载失败 ' + audio.status);
   return await audio.blob();
 }
@@ -2094,6 +2106,17 @@ function playOnlineBlob(blob, preset){
 async function playWavBuffer(buf, preset){
   const blob = new Blob([buf], { type:'audio/wav' });
   await playOnlineBlob(blob, preset || {});
+}
+async function localFallbackPreset(){
+  const shell = nativeShell();
+  if(!shell || !shell.localTtsList) return null;
+  try{
+    const models = await shell.localTtsList();
+    const ready = models.filter(m => m.ready);
+    if(!ready.length) return null;
+    const pick = ready.find(m => m.id === 'fanchen') || ready[0];
+    return { local:true, model:pick.id, short:pick.name.split(' · ')[0], rate:1.0 };
+  }catch(e){ return null; }
 }
 async function speakLocal(text, preset){
   const shell = nativeShell();
@@ -2195,11 +2218,19 @@ function speakOnline(text, preset){
       if(await voiceBlobToDisk(diskKey, blob)) updateVoiceCacheState();
     }
     await playOnlineBlob(blob, preset);
-  }).catch(err => {
+  }).catch(async err => {
     console.warn('在线语音失败', err);
     onlineRefPaths.delete(preset.ref);
     onlineRefPromises.delete(preset.ref);
-    toast(preset.short + '在线语音失败：' + (err && err.message ? err.message : '网络异常') + '；请检查网络后重试');
+    if(state.settings.voiceFallback !== false){
+      const local = await localFallbackPreset();
+      if(local){
+        toast('在线声线连不上，已自动改用本地声线：' + local.short);
+        try{ await speakLocal(text, local); return; }catch(e){}
+      }
+    }
+    if(speakFallback(text)) toast(preset.short + '在线语音失败，已改用系统语音');
+    else toast(preset.short + '在线语音失败：' + (err && err.message ? err.message : '网络异常'));
   });
   return true;
 }
@@ -2296,6 +2327,7 @@ function updateSettingsUI(){
   if($('setSubSpeak')) $('setSubSpeak').classList.toggle('on', !!state.settings.subSpeak);
   if($('setNetAccel')) $('setNetAccel').classList.toggle('on', state.settings.netAccel !== false);
   if($('setAutoUpdate')) $('setAutoUpdate').classList.toggle('on', state.settings.autoUpdate !== false);
+  if($('setVoiceFallback')) $('setVoiceFallback').classList.toggle('on', state.settings.voiceFallback !== false);
   updateFloatButton();
   updateVoiceCacheState();
 }
@@ -2342,7 +2374,7 @@ async function refreshNetAccelState(){
   const el = $('netAccelState');
   if(!el) return;
   const shell = nativeShell();
-  const base = '加速项：GitHub、Steam、Google 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。';
+  const base = '加速项：GitHub、Steam、Google、Hugging Face 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。';
   if(!shell || !shell.netAccelStatus){ el.textContent = base + ' 网页版只使用系统网络。'; return; }
   try{
     const st = await shell.netAccelStatus();
