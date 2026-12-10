@@ -1183,8 +1183,12 @@ function initialOfName(name){
   const n = String(name || '').trim();
   if(!n) return '#';
   if(/^[A-Za-z]/.test(n)) return n[0].toUpperCase();
-  const two = n.slice(0,2);
-  if(COMPOUND_INITIALS[two]) return COMPOUND_INITIALS[two];
+  const two = n.slice(0, 2);
+  // 复姓取词库首字母；单姓按姓氏多音字校正后再取拼音首字母
+  if(COMPOUND_PY[two]) return COMPOUND_PY[two][0].toUpperCase();
+  const py = SURNAME_PY[n[0]] || pyInitOf(n[0]);
+  if(py) return py[0].toUpperCase();
+  // 生僻字兜底：手写词库里有就用手写，没有就归到 #
   return SURNAME_MAP[n[0]] || '#';
 }
 function surnameOf(name){
