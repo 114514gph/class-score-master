@@ -837,11 +837,12 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
           <option value="miku">初音未来 · 实时（在线）</option>
           <option value="luoxiaohei">罗小黑 · 实时（在线）</option>
           <option value="luotianyi_fixed">洛天依 · 固定句（离线）</option>
+          <option value="local">本地引擎 · 离线实时（泛尘女声）</option>
           <option value="huihui">微软讲述人 · 慧慧（实时）</option>
           <option value="yunxi">微软讲述人 · 云希（实时）</option>
         </select>
       </div>
-      <div class="setting-note">在线音色会把要朗读的姓名和分数发送到公开语音合成服务，首次会多等几秒；角色声线为参考声线克隆，不是官方声库。网络不稳时可改用系统实时语音或洛天依固定句。</div>
+      <div class="setting-note">在线音色会把要朗读的姓名和分数发送到公开语音合成服务，首次会多等几秒；角色声线为参考声线克隆，不是官方声库。网络不稳时可在下方「下载离线语音包」，把姓名、项目、分值和分数段全部合成到本机，之后断网也能播报。</div>
       <div class="setting-row">
         <div class="label">加分音效</div>
         <button class="switch" id="setSfx" onclick="toggleSetting('sfx')" title="加分音效开关"></button>
@@ -855,6 +856,14 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <button class="btn small" onclick="clearVoiceCache()">清理本地语音</button>
       </div>
       <div class="setting-note" id="voiceCacheState">本地语音缓存：检测中…</div>
+      <div class="setting-row" style="margin-top:.5rem">
+        <div>
+          <div class="label">本地语音引擎（离线实时）</div>
+          <div class="desc">下载一次约 150MB 的 VITS 中文模型到本机，之后断网也能逐句实时合成，不经过任何网络</div>
+        </div>
+        <button class="btn small" onclick="prepareLocalTts()">下载模型</button>
+      </div>
+      <div class="setting-note" id="localTtsState">本地语音引擎：检测中…</div>
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-monitor"></use></svg>界面缩放（DPI 自适应）</div>
@@ -1918,7 +1927,8 @@ const VOICE_PRESETS = {
   teto: { label:'重音テト · 实时（在线）', short:'重音テト', online:true, ref:'teto' },
   miku: { label:'初音未来 · 实时（在线）', short:'初音未来', online:true, ref:'miku' },
   luoxiaohei: { label:'罗小黑 · 实时（在线）', short:'罗小黑', online:true, ref:'luoxiaohei' },
-  luotianyi_fixed: { label:'洛天依 · 固定句（离线）', short:'洛天依固定句', clip:true, limited:true }
+  luotianyi_fixed: { label:'洛天依 · 固定句（离线）', short:'洛天依固定句', clip:true, limited:true },
+  local: { label:'本地引擎 · 离线实时（泛尘女声）', short:'本地引擎', local:true, rate:1.0 }
 };
 const LTY_SUB_CLIPS = {
   '上课讲话':'sub-1',
@@ -1958,20 +1968,20 @@ async function voiceBlobToDisk(key, blob){
     return !!(r && r.ok);
   }catch(e){ return false; }
 }
-/* 切换在线音色时预热一句，作为该音色的本地语音包 */
+/* 切换在线音色时预热一句，作为该音色的本地语音缓存 */
 async function prefetchVoicePack(preset){
   const shell = nativeShell();
   if(!shell || !preset || !preset.online) return;
   try{
     const disk = await shell.voiceDiskCheck(512 * 1024 * 1024);
-    if(!disk.ok){ console.warn('磁盘空间不足，跳过语音包下载'); return; }
-    const text = '语音播报正常，当前 0 分';
+    if(!disk.ok){ console.warn('磁盘空间不足，跳过语音预热'); return; }
+    const text = '语音播报正常，当前0分';
     const key = voiceCacheKey(preset, text);
     if(await voiceBlobFromDisk(key)) return;
     const blob = await generateOnlineBlob(text, preset);
     await voiceBlobToDisk(key, blob);
     updateVoiceCacheState();
-  }catch(e){ console.warn('语音包预热失败', e); }
+  }catch(e){ console.warn('语音预热失败', e); }
 }
 
 function presetOf(key){ return VOICE_PRESETS[key] || VOICE_PRESETS.realtime; }
@@ -2071,6 +2081,17 @@ function playOnlineBlob(blob, preset){
     a.play().catch(err => { try{ URL.revokeObjectURL(url); }catch(e){} reject(err); });
   });
 }
+
+function speakFallback(text){
+  try{
+    if(!('speechSynthesis' in window)) return false;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
 function speakOnline(text, preset){
   const key = state.settings.voice;
   onlineChain = onlineChain.then(async () => {
@@ -2137,6 +2158,7 @@ function speechScore(n){
 function speakGain(name, item, delta, currentScore){
   const text = name + '，' + item + '，加' + speechNum(delta) + '分，当前' + speechScore(currentScore) + '分';
   const preset = presetOf(state.settings.voice);
+  if(preset.local) return speakLocal(text, preset);
   if(preset.online) return speakOnline(text, preset);
   if(preset.clip) return false;
   return speak(text);
@@ -2145,6 +2167,7 @@ function speakDeduction(name, item, delta, currentScore){
   const n = Math.abs(delta);
   const text = name + '，' + item + '，扣' + speechNum(n) + '分，当前' + speechScore(currentScore) + '分';
   const preset = presetOf(state.settings.voice);
+  if(preset.local) return speakLocal(text, preset);
   if(preset.online) return speakOnline(text, preset);
   if(preset.clip){
     const clip = LTY_SUB_CLIPS[item] || (Number.isInteger(n) && n >= 1 && n <= 10 ? 'deduct-' + n : 'deduct-x');
@@ -2242,6 +2265,8 @@ async function refreshNetAccelState(){
   }catch(e){ el.textContent = base; }
 }
 async function updateVoiceCacheState(){
+  bindLocalTtsProgress();
+  updateLocalTtsState();
   const el = $('voiceCacheState');
   if(!el) return;
   const shell = nativeShell();
@@ -2336,6 +2361,7 @@ function bindSettings(){
     const preset = presetOf(state.settings.voice);
     toast('音色已切换：' + preset.label);
     if(preset.online) prefetchVoicePack(preset);
+    if(preset.local) updateLocalTtsState();
   });
   $('setScale').addEventListener('change', e => {
     state.settings.scale = e.target.value;
