@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
 const { app } = require('electron');
+const downloader = require('./downloader');
 
 const BASE = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/';
 const MIRRORS = [
@@ -103,7 +104,19 @@ async function download(id, progress){
     const raw = BASE + m.file + '.tar.bz2';
     for(const wrap of MIRRORS){
       try{
-        await fetchToFile(wrap(raw), archive, progress);
+        const info = await downloader.probe(wrap(raw));
+        const threads = info.size ? Math.min(256, Math.max(1, Math.floor(info.size / (4 * 1024 * 1024)))) : 8;
+        await downloader.downloadFile(wrap(raw), archive, {
+          threads,
+          ai: threads > 1,
+          onProgress: p => progress && progress({
+            stage:'download',
+            percent: p.total ? Math.round(p.received / p.total * 100) : 0,
+            got: p.received,
+            total: p.total,
+            id: m.id
+          })
+        });
         lastErr = null;
         break;
       }catch(err){ lastErr = err; }
@@ -117,44 +130,6 @@ async function download(id, progress){
   }finally{
     downloading.delete(m.id);
   }
-}
-
-function fetchToFile(url, dest, progress, redirects){
-  redirects = redirects || 0;
-  return new Promise((resolve, reject) => {
-    if(redirects > 5) return reject(new Error('重定向过多'));
-    const tmp = dest + '.part';
-    let start = 0;
-    try{ start = fs.statSync(tmp).size; }catch(e){}
-    const headers = start > 0 ? { range:'bytes=' + start + '-' } : {};
-    const req = require('https').request(url, { headers, timeout:60000 }, res => {
-      if([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location){
-        res.resume();
-        const next = res.headers.location.startsWith('http') ? res.headers.location : new URL(res.headers.location, url).toString();
-        return fetchToFile(next, dest, progress, redirects + 1).then(resolve, reject);
-      }
-      if(res.statusCode !== 200 && res.statusCode !== 206){
-        res.resume();
-        return reject(new Error('下载失败：HTTP ' + res.statusCode));
-      }
-      const total = Number(res.headers['content-length'] || 0) + (res.statusCode === 206 ? start : 0);
-      const out = fs.createWriteStream(tmp, { flags: start > 0 ? 'a' : 'w' });
-      let got = start;
-      res.on('data', chunk => {
-        got += chunk.length;
-        if(progress && total) progress({ stage:'download', percent: Math.min(99, Math.round(got / total * 100)), got, total });
-      });
-      res.pipe(out);
-      out.on('finish', () => out.close(() => {
-        try{ fs.renameSync(tmp, dest); }catch(e){ return reject(e); }
-        resolve();
-      }));
-      out.on('error', reject);
-    });
-    req.on('timeout', () => req.destroy(new Error('下载超时')));
-    req.on('error', reject);
-    req.end();
-  });
 }
 
 function extract(archive, dest){
