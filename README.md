@@ -26,7 +26,7 @@
 - `班级积分大师.html`：网页版 / Electron 渲染页主源码
 - `旧版数据导出.html`：读取旧版 localStorage 并生成 JSON
 - `voice/`：洛天依固定句 MP3
-- `桌面源码/`：Electron 的 `main.js`、`preload.js`、`float.html` 等
+- `桌面源码/`：Electron 的 `main.js`、`preload.js`、`float.html`、`net/`（下载引擎、网络加速、升级器）
 - `构建脚本/`：NSIS 安装版 / 便携版脚本
 - `LICENSE`：MIT
 - `THIRD_PARTY_VOICES.md`：第三方声线权利说明
@@ -55,6 +55,13 @@ npx @electron/asar pack 桌面源码/ runtime/resources/app.asar
 makensis 构建脚本/portable.nsi
 makensis 构建脚本/installer.nsi
 ```
+
+下载引擎 `桌面源码/net/downloader.js` 按 Ghost Downloader 3（GPL-3.0）的 HTTP 引擎结构改写：
+单分片起步、按剩余字节拆分最慢分片、5 次 1 秒采样稳定后自动提速、`.ghd` 断点续传、失败回落
+8 线程。该文件为本仓库独立实现的 JS 版本，未拷贝上游源码。
+
+安装目录统一使用英文名：仅当前用户为 `%LOCALAPPDATA%\Programs\ClassScoreMaster`，所有用户为
+`C:\Program Files\ClassScoreMaster`；从旧版（中文目录）升级时会自动迁移数据并清理旧目录。
 
 安装版会检测管理员权限：有管理员权限时显示「仅当前用户 / 所有用户」选择；没有权限时直接使用当前用户模式。安装包默认未使用商业代码签名证书；仓库发布的自签名证书只适合测试或内部信任，公开分发时 Windows SmartScreen 仍可能提示未知发布者。证书与免费可信签名申请说明见 `CODE_SIGNING.md`。
 
