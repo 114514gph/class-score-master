@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const updater = require('./updater');
 const accelerator = require('./net/accelerator');
+const localtts = require('./net/localtts');
 
 let mainWin = null;
 let floatWin = null;
@@ -269,6 +270,18 @@ function registerIpc(){
     }catch(e){}
     return cacheInfo();
   });
+  ipcMain.handle('localtts:status', () => localtts.status());
+  ipcMain.handle('localtts:prepare', async (e) => {
+    const sender = e.sender;
+    return localtts.download(p => {
+      try{ if(!sender.isDestroyed()) sender.send('localtts:progress', p); }catch(err){}
+    });
+  });
+  ipcMain.handle('localtts:speak', async (e, text, speed) => {
+    const buf = await localtts.speak(text, speed);
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  });
+  ipcMain.handle('localtts:clear', () => localtts.clear());
   ipcMain.handle('voice:disk-check', (e, need) => {
     const info = cacheInfo();
     const required = Number(need) || 256 * 1024 * 1024;
