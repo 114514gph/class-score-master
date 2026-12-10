@@ -837,7 +837,11 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
           <option value="miku">初音未来 · 实时（在线）</option>
           <option value="luoxiaohei">罗小黑 · 实时（在线）</option>
           <option value="luotianyi_fixed">洛天依 · 固定句（离线）</option>
-          <option value="local">本地引擎 · 离线实时（泛尘女声）</option>
+          <option value="local">本地 · 泛尘（离线实时）</option>
+          <option value="local_keqing">本地 · 刻晴（离线实时）</option>
+          <option value="local_theresa">本地 · 德丽莎（离线实时）</option>
+          <option value="local_bronya">本地 · 布洛妮娅（离线实时）</option>
+          <option value="local_eula">本地 · 优菈（离线实时）</option>
           <option value="huihui">微软讲述人 · 慧慧（实时）</option>
           <option value="yunxi">微软讲述人 · 云希（实时）</option>
         </select>
@@ -859,10 +863,10 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-row" style="margin-top:.5rem">
         <div>
           <div class="label">本地语音引擎（离线实时）</div>
-          <div class="desc">下载一次约 150MB 的 VITS 中文模型到本机，之后断网也能逐句实时合成，不经过任何网络</div>
+          <div class="desc">每个模型约 120MB，下载到本机后断网也能逐句实时推理，点哪个下哪个</div>
         </div>
-        <button class="btn small" onclick="prepareLocalTts()">下载模型</button>
       </div>
+      <div id="localTtsList"></div>
       <div class="setting-note" id="localTtsState">本地语音引擎：检测中…</div>
     </div>
     <div class="setting-section">
@@ -1928,7 +1932,11 @@ const VOICE_PRESETS = {
   miku: { label:'初音未来 · 实时（在线）', short:'初音未来', online:true, ref:'miku' },
   luoxiaohei: { label:'罗小黑 · 实时（在线）', short:'罗小黑', online:true, ref:'luoxiaohei' },
   luotianyi_fixed: { label:'洛天依 · 固定句（离线）', short:'洛天依固定句', clip:true, limited:true },
-  local: { label:'本地引擎 · 离线实时（泛尘女声）', short:'本地引擎', local:true, rate:1.0 }
+  local: { label:'本地 · 泛尘（离线实时）', short:'泛尘', local:true, model:'fanchen', rate:1.0 },
+  local_keqing: { label:'本地 · 刻晴（离线实时）', short:'刻晴', local:true, model:'keqing', rate:1.0 },
+  local_theresa: { label:'本地 · 德丽莎（离线实时）', short:'德丽莎', local:true, model:'theresa', rate:1.0 },
+  local_bronya: { label:'本地 · 布洛妮娅（离线实时）', short:'布洛妮娅', local:true, model:'bronya', rate:1.0 },
+  local_eula: { label:'本地 · 优菈（离线实时）', short:'优菈', local:true, model:'eula', rate:1.0 }
 };
 const LTY_SUB_CLIPS = {
   '上课讲话':'sub-1',
@@ -2082,6 +2090,83 @@ function playOnlineBlob(blob, preset){
   });
 }
 
+
+async function playWavBuffer(buf, preset){
+  const blob = new Blob([buf], { type:'audio/wav' });
+  await playOnlineBlob(blob, preset || {});
+}
+async function speakLocal(text, preset){
+  const shell = nativeShell();
+  if(!shell || !shell.localTtsSpeak){ speakFallback(text); return false; }
+  try{
+    const buf = await shell.localTtsSpeak((preset && preset.model) || 'fanchen', text, 1.0);
+    await playWavBuffer(buf, preset);
+    return true;
+  }catch(err){
+    const msg = String(err && err.message || err);
+    if(msg.indexOf('尚未下载') >= 0) toast('这个本地模型还没下载，请到设置里点「下载」');
+    else { console.warn('本地语音合成失败', err); toast('本地语音引擎异常：' + msg); }
+    speakFallback(text);
+    return false;
+  }
+}
+let localTtsBound = false;
+function bindLocalTtsProgress(){
+  if(localTtsBound) return;
+  const shell = nativeShell();
+  if(!shell || !shell.onLocalTtsProgress) return;
+  localTtsBound = true;
+  shell.onLocalTtsProgress(p => {
+    const el = $('localTtsState');
+    if(!el || !p) return;
+    el.textContent = p.stage === 'extract'
+      ? '本地语音引擎：正在解压模型…'
+      : ('本地语音引擎：正在下载 ' + p.percent + '%（' + fmtBytes(p.got) + '/' + fmtBytes(p.total) + '）');
+  });
+}
+async function renderLocalTtsList(){
+  const box = $('localTtsList');
+  if(!box) return;
+  const shell = nativeShell();
+  if(!shell || !shell.localTtsList) return;
+  try{
+    const models = await shell.localTtsList();
+    box.innerHTML = models.map(m =>
+      '<div class="setting-row"><div><div class="label">' + m.name + '</div>'
+      + '<div class="desc">' + (m.ready ? ('已下载 ' + fmtBytes(m.size)) : ('未下载 · 约 ' + fmtBytes(m.bytes))) + '</div></div>'
+      + '<button class="btn small" onclick="prepareLocalTts(\'' + m.id + '\')">' + (m.ready ? '重新下载' : '下载') + '</button></div>'
+    ).join('');
+  }catch(e){ box.innerHTML = ''; }
+}
+async function updateLocalTtsState(){
+  const el = $('localTtsState');
+  if(!el) return;
+  const shell = nativeShell();
+  if(!shell || !shell.localTtsStatus){ el.textContent = '本地语音引擎：网页版不支持'; return; }
+  await renderLocalTtsList();
+  try{
+    const st = await shell.localTtsStatus((presetOf(state.settings.voice) || {}).model || 'fanchen');
+    const list = st.models || [];
+    el.textContent = '本地语音引擎：已下载 ' + list.filter(m => m.ready).length + '/' + list.length + ' 个模型 · 磁盘可用 ' + fmtBytes(st.free);
+  }catch(e){ el.textContent = '本地语音引擎：读取失败'; }
+}
+async function prepareLocalTts(id){
+  const shell = nativeShell();
+  if(!shell || !shell.localTtsPrepare){ toast('网页版没有本地语音引擎'); return; }
+  id = id || (presetOf(state.settings.voice) || {}).model || 'fanchen';
+  bindLocalTtsProgress();
+  try{
+    const st = await shell.localTtsStatus(id);
+    if(st.free && st.free < 900 * 1024 * 1024){ toast('磁盘可用空间不足 900MB，已停止下载'); return; }
+    toast('开始下载本地模型：' + st.name);
+    await shell.localTtsPrepare(id);
+    await updateLocalTtsState();
+    toast('模型已就绪：' + st.name);
+  }catch(err){
+    toast('本地模型下载失败：' + String(err && err.message || err));
+    updateLocalTtsState();
+  }
+}
 function speakFallback(text){
   try{
     if(!('speechSynthesis' in window)) return false;
