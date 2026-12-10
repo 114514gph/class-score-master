@@ -31,11 +31,15 @@ const GROUPS = {
     'www.gstatic.com', 'fonts.gstatic.com', 'fonts.googleapis.com', 'ajax.googleapis.com',
     'translate.googleapis.com', 'dl.google.com', 'play.google.com', 'storage.googleapis.com',
     'www.youtube.com', 'i.ytimg.com', 'yt3.ggpht.com'
+  ],
+  huggingface: [
+    'huggingface.co', 'hf.co', 'hf.space', 'cdn-lfs.huggingface.co',
+    'lj1995-gpt-sovits-proplus.hf.space', 'api-inference.huggingface.co'
   ]
 };
 
 function allDomains(){
-  return [...GROUPS.github, ...GROUPS.steam, ...GROUPS.google];
+  return [...GROUPS.github, ...GROUPS.steam, ...GROUPS.google, ...GROUPS.huggingface];
 }
 
 function hostsPath(){
