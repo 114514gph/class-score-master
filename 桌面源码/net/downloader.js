@@ -18,7 +18,6 @@ const path = require('path');
 
 const MAX_SUBWORKERS = 256;
 const FALLBACK_THREADS = 8;
-const RECORD_MAGIC = 0x47484433; // "GHD3"
 const RETRY_DELAY = 5000;
 const FATAL = new Set(['ENOSPC', 'EACCES', 'EPERM', 'EROFS']);
 
@@ -99,10 +98,9 @@ class HttpTask {
   }
 
   checkpoint(){
-    const buf = Buffer.alloc(4 + this.subworkers.length * 24);
-    buf.writeUInt32LE(RECORD_MAGIC, 0);
+    const buf = Buffer.alloc(this.subworkers.length * 24);
     this.subworkers.forEach((sw, i) => {
-      const base = 4 + i * 24;
+      const base = i * 24;
       buf.writeBigUInt64LE(BigInt(sw.start), base);
       buf.writeBigUInt64LE(BigInt(sw.position), base + 8);
       buf.writeBigUInt64LE(BigInt(sw.end), base + 16);
@@ -116,11 +114,11 @@ class HttpTask {
   loadCheckpoint(){
     try{
       const buf = fs.readFileSync(this.record);
-      if(buf.length < 28 || buf.readUInt32LE(0) !== RECORD_MAGIC) return false;
-      const count = Math.floor((buf.length - 4) / 24);
+      if(buf.length < 24) return false;
+      const count = Math.floor(buf.length / 24);
       const list = [];
       for(let i = 0; i < count; i++){
-        const base = 4 + i * 24;
+        const base = i * 24;
         const start = Number(buf.readBigUInt64LE(base));
         const position = Number(buf.readBigUInt64LE(base + 8));
         const end = Number(buf.readBigUInt64LE(base + 16));
@@ -137,7 +135,7 @@ class HttpTask {
   }
 
   /** 挑剩余最多的分片切成 count 段，新段接在右侧 */
-  splitSlowest(count = 2){
+  _splitSlowest(count = 2){
     if(!this.subworkers.length) return [];
     const slowest = this.subworkers.reduce((a, b) => (b.remaining > a.remaining ? b : a));
     const remainingBytes = slowest.remaining;
@@ -161,18 +159,26 @@ class HttpTask {
     return created;
   }
 
+  /** 右侧分片尚未收到数据时返回它（对应 upstream _emptyRightOf） */
+  _emptyRightOf(sw){
+    const i = this.subworkers.indexOf(sw) + 1;
+    const right = this.subworkers[i];
+    if(right && right.position === right.start) return right;
+    return null;
+  }
+
   /** 剩余分片仍然过大时继续拆（对应 _reassignSubworker） */
-  reassign(){
+  _reassignSubworker(){
     if(this.size <= 0 || this.subworkers.length >= MAX_SUBWORKERS) return [];
     const slowest = this.subworkers.reduce((a, b) => (b.remaining > a.remaining ? b : a));
     if(slowest.remaining < 1024 * 1024) return [];
-    const created = this.splitSlowest();
-    for(const sw of created) this.runSubworker(sw);
+    const created = this._splitSlowest();
+    for(const sw of created) this._runSubworker(sw);
     return created;
   }
 
   /** 5 次 1 秒采样稳定后才加速；速度增幅跟不上分片增幅就停 */
-  autoSpeedUpTick(){
+  _autoSpeedUp(){
     if(this.isAccelerated || !this.autoSpeedUp) return;
     this.speedHistory.push(this.speed);
     if(this.speedHistory.length > 5) this.speedHistory.shift();
@@ -186,7 +192,7 @@ class HttpTask {
       this.accelInitialWorkers = this.subworkers.length;
       this.accelInitialSpeed = avg;
       this.accelCheckTime = Date.now();
-      for(let i = 0; i < 4; i++) this.reassign();
+      for(let i = 0; i < 4; i++) this._reassignSubworker();
       return;
     }
     if(Date.now() - this.accelCheckTime <= 5000) return;
@@ -215,7 +221,7 @@ class HttpTask {
       this.speed = received - this.received;
       this.received = received;
       this.checkpoint();
-      this.autoSpeedUpTick();
+      this._autoSpeedUp();
       this.report();
     }, 1000);
   }
@@ -224,7 +230,7 @@ class HttpTask {
     if(this.timer){ clearInterval(this.timer); this.timer = null; }
   }
 
-  async runSubworker(sw){
+  async _runSubworker(sw){
     while(!this.aborted && sw.position <= sw.end){
       try{
         const res = await request(this.url, {
@@ -243,6 +249,13 @@ class HttpTask {
           const { done, value } = await reader.read();
           if(done) break;
           if(this.aborted) return;
+          // 块比剩余区间大时，把右边尚未开始的分片并进来（对应 upstream 的 while 合并）
+          let right;
+          while(sw.remaining < value.length && (right = this._emptyRightOf(sw))){
+            sw.end = right.end;
+            this.subworkers.splice(this.subworkers.indexOf(right), 1);
+            this.subworkers.forEach((x, i) => { x.index = i; });
+          }
           const left = sw.remaining;
           if(left <= 0) break;
           const chunk = value.length > left ? value.subarray(0, left) : value;
@@ -286,12 +299,12 @@ class HttpTask {
     if(!resumed || !this.subworkers.length) this.subworkers = [new Subworker(0, 0, this.size - 1)];
     // 首片先铺开成 N 个分片（对应 upstream 首个 206 后的 _splitSlowest(subworkerCount)）
     while(this.subworkers.length < this.subworkerCount){
-      if(!this.splitSlowest().length) break;
+      if(!this._splitSlowest().length) break;
     }
 
     this.startSupervisor();
     try{
-      await Promise.all(this.subworkers.map(sw => this.runSubworker(sw)));
+      await Promise.all(this.subworkers.map(sw => this._runSubworker(sw)));
       const received = this.subworkers.reduce((n, sw) => n + (sw.position - sw.start), 0);
       if(received !== this.size) throw new Error('分片校验失败：' + received + '/' + this.size);
     }finally{
