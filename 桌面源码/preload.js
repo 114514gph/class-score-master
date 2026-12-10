@@ -30,5 +30,10 @@ contextBridge.exposeInMainWorld('appShell', {
   voiceCachePut: (key, data) => ipcRenderer.invoke('voice:cache-put', key, data),
   voiceCacheInfo: () => ipcRenderer.invoke('voice:cache-info'),
   voiceCacheClear: () => ipcRenderer.invoke('voice:cache-clear'),
-  voiceDiskCheck: (need) => ipcRenderer.invoke('voice:disk-check', need)
+  voiceDiskCheck: (need) => ipcRenderer.invoke('voice:disk-check', need),
+  localTtsStatus: () => ipcRenderer.invoke('localtts:status'),
+  localTtsPrepare: () => ipcRenderer.invoke('localtts:prepare'),
+  localTtsSpeak: (text, speed) => ipcRenderer.invoke('localtts:speak', text, speed),
+  localTtsClear: () => ipcRenderer.invoke('localtts:clear'),
+  onLocalTtsProgress: (cb) => ipcRenderer.on('localtts:progress', (e, p) => cb(p))
 });
