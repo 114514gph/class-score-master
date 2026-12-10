@@ -28,7 +28,7 @@ function modelFile(){ return path.join(modelDir(), MODEL_NAME + '.onnx'); }
 function isReady(){ return fs.existsSync(modelFile()) && fs.existsSync(path.join(modelDir(), 'tokens.txt')); }
 
 function nativeRoot(){
-  if(app.isPackaged) return path.join(process.resourcesPath, 'native', 'node_modules');
+  if(app.isPackaged) return path.join(path.dirname(app.getPath('exe')), 'native', 'node_modules');
   return path.join(__dirname, '..', '..', 'native', 'node_modules');
 }
 
