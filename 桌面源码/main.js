@@ -4,6 +4,7 @@ const fs = require('fs');
 const updater = require('./updater');
 const accelerator = require('./net/accelerator');
 const localtts = require('./net/localtts');
+const downloader = require('./net/downloader');
 
 let mainWin = null;
 let floatWin = null;
@@ -270,18 +271,37 @@ function registerIpc(){
     }catch(e){}
     return cacheInfo();
   });
-  ipcMain.handle('localtts:status', () => localtts.status());
-  ipcMain.handle('localtts:prepare', async (e) => {
+  ipcMain.handle('net:download', async (e, url) => {
+    const crypto = require('crypto');
+    const dir = path.join(app.getPath('userData'), 'downloads');
+    fs.mkdirSync(dir, { recursive:true });
+    const name = crypto.createHash('sha1').update(String(url)).digest('hex').slice(0, 16);
+    const dest = path.join(dir, name + '.bin');
+    try{
+      const info = await downloader.probe(url);
+      const threads = info.size ? Math.min(256, Math.max(1, Math.floor(info.size / (256 * 1024)))) : 8;
+      await downloader.downloadFile(url, dest, { threads, ai: threads > 1 });
+      const buf = fs.readFileSync(dest);
+      try{ fs.unlinkSync(dest); }catch(err){}
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    }catch(err){
+      try{ fs.unlinkSync(dest + '.part'); fs.unlinkSync(dest + '.ghd'); }catch(e2){}
+      throw err;
+    }
+  });
+  ipcMain.handle('localtts:list', () => localtts.list());
+  ipcMain.handle('localtts:status', (e, id) => localtts.status(id));
+  ipcMain.handle('localtts:prepare', async (e, id) => {
     const sender = e.sender;
-    return localtts.download(p => {
-      try{ if(!sender.isDestroyed()) sender.send('localtts:progress', p); }catch(err){}
+    return localtts.download(id, p => {
+      try{ if(!sender.isDestroyed()) sender.send('localtts:progress', { ...p, id }); }catch(err){}
     });
   });
-  ipcMain.handle('localtts:speak', async (e, text, speed) => {
-    const buf = await localtts.speak(text, speed);
+  ipcMain.handle('localtts:speak', async (e, id, text, speed, sid) => {
+    const buf = await localtts.speak(id, text, speed, sid);
     return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   });
-  ipcMain.handle('localtts:clear', () => localtts.clear());
+  ipcMain.handle('localtts:clear', (e, id) => localtts.clear(id));
   ipcMain.handle('voice:disk-check', (e, need) => {
     const info = cacheInfo();
     const required = Number(need) || 256 * 1024 * 1024;
