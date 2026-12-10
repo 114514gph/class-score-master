@@ -32,6 +32,19 @@
 - `THIRD_PARTY_VOICES.md`：第三方声线权利说明
 - `CODE_SIGNING.md`：代码签名政策、自签名说明与免费签名现状
 
+
+## 本地语音引擎
+
+设置页可下载约 150MB 的 VITS 中文模型（sherpa-onnx，来源 k2-fsa/sherpa-onnx 的 tts-models），
+下载后完全在本机推理，断网可用。运行时放在 `native/node_modules`（`sherpa-onnx-node` +
+`sherpa-onnx-win-x64`），构建前从 npmmirror 安装：
+
+```bash
+npm i sherpa-onnx-node --registry=https://registry.npmmirror.com
+npm pack sherpa-onnx-win-x64 --registry=https://registry.npmmirror.com
+# 解压到 native/node_modules/sherpa-onnx-win-x64
+```
+
 ## 在线语音与隐私
 
 在线音色使用公开的 GPT-SoVITS 演示服务：
