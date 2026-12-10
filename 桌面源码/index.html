@@ -2086,6 +2086,14 @@ async function generateOnlineBlob(text, preset){
   }
   try{ reader.cancel(); }catch(e){}
   if(!audioUrl) throw new Error('语音服务没有返回音频');
+  // 音频同样走 Ghost 下载引擎：小文件自动单线程，大文件才拆分片
+  const shell = nativeShell();
+  if(shell && shell.netDownload){
+    try{
+      const buf = await shell.netDownload(audioUrl);
+      if(buf && buf.byteLength) return new Blob([buf], { type:'audio/wav' });
+    }catch(e){ console.warn('引擎下载音频失败，回退直连', e); }
+  }
   const audio = await fetchTimeout(audioUrl, {}, 15000);
   if(!audio.ok) throw new Error('音频下载失败 ' + audio.status);
   return await audio.blob();
