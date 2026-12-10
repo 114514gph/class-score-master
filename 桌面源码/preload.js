@@ -8,5 +8,27 @@ contextBridge.exposeInMainWorld('appShell', {
   openMain: () => ipcRenderer.invoke('float:open'),
   quitApp: () => ipcRenderer.invoke('app:quit'),
   floatMenu: () => ipcRenderer.send('float:menu'),
-  openLegacyExport: () => ipcRenderer.invoke('legacy:open')
+  setFloatZoom: (zoom) => ipcRenderer.invoke('float:zoom', zoom),
+  openLegacyExport: () => ipcRenderer.invoke('legacy:open'),
+
+  appInfo: () => ipcRenderer.invoke('app:info'),
+  getConfig: () => ipcRenderer.invoke('config:get'),
+  setConfig: (patch) => ipcRenderer.invoke('config:set', patch),
+
+  netAccelStatus: () => ipcRenderer.invoke('net:accel-status'),
+  netAccelSet: (on) => ipcRenderer.invoke('net:accel-set', !!on),
+
+  checkUpdate: (opts) => ipcRenderer.invoke('update:check', opts || {}),
+  updateStatus: () => ipcRenderer.invoke('update:status'),
+  onUpdateStatus: (fn) => {
+    const handler = (e, s) => fn(s);
+    ipcRenderer.on('update:status', handler);
+    return () => ipcRenderer.removeListener('update:status', handler);
+  },
+
+  voiceCacheGet: (key) => ipcRenderer.invoke('voice:cache-get', key),
+  voiceCachePut: (key, data) => ipcRenderer.invoke('voice:cache-put', key, data),
+  voiceCacheInfo: () => ipcRenderer.invoke('voice:cache-info'),
+  voiceCacheClear: () => ipcRenderer.invoke('voice:cache-clear'),
+  voiceDiskCheck: (need) => ipcRenderer.invoke('voice:disk-check', need)
 });
