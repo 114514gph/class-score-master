@@ -5,10 +5,10 @@ Unicode true
 !include "x64.nsh"
 !addplugindir "plugins"
 !define APP_NAME "班级积分大师"
-!define APP_VERSION "1.2.0"
+!define APP_VERSION "1.3.0"
 !define APP_PUBLISHER "MengYou Studio 梦犹工作室"
 Name "${APP_NAME}"
-OutFile "班级积分大师-安装版-1.2.0.exe"
+OutFile "班级积分大师-安装版-1.3.0.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 InstallDirRegKey HKCU "Software\${APP_NAME}" "InstallDir"
 RequestExecutionLevel highest
@@ -16,10 +16,10 @@ SetCompressor /SOLID lzma
 CRCCheck on
 Icon "appsrc\icon.ico"
 UninstallIcon "appsrc\icon.ico"
-VIProductVersion "1.2.0.0"
+VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "FileDescription" "${APP_NAME}安装版"
-VIAddVersionKey "FileVersion" "1.2.0.0"
+VIAddVersionKey "FileVersion" "1.3.0.0"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "LegalCopyright" "©MengYou® Studio™ 梦犹®工作室™"
@@ -51,6 +51,19 @@ Function .onInit
   StrCpy $InstallMode "current"
   SetShellVarContext current
   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${APP_NAME}"
+  ${If} ${Silent}
+    ; 静默升级：沿用上次的安装位置，避免自动更新装出第二份
+    ReadRegStr $0 HKCU "Software\${APP_NAME}" "InstallDir"
+    ${If} $0 == ""
+      ReadRegStr $0 HKLM "Software\${APP_NAME}" "InstallDir"
+      ${If} $0 != ""
+        SetShellVarContext all
+      ${EndIf}
+    ${EndIf}
+    ${If} $0 != ""
+      StrCpy $INSTDIR $0
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 Function ModePageCreate
