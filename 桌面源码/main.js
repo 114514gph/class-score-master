@@ -3,6 +3,8 @@ const path = require('path');
 const fs = require('fs');
 const updater = require('./updater');
 const accelerator = require('./net/accelerator');
+const localtts = require('./net/localtts');
+const downloader = require('./net/downloader');
 
 let mainWin = null;
 let floatWin = null;
@@ -26,10 +28,11 @@ function readConfig(){
       floatVisible: data.floatVisible !== false,
       netAccel: data.netAccel !== false,
       autoUpdate: data.autoUpdate !== false,
-      netAccelHosts: data.netAccelHosts === true
+      netAccelHosts: data.netAccelHosts === true,
+      cloudToken: typeof data.cloudToken === 'string' ? data.cloudToken : ''
     };
   }catch(e){
-    return { floatVisible: true, netAccel: true, autoUpdate: true, netAccelHosts: false };
+    return { floatVisible: true, netAccel: true, autoUpdate: true, netAccelHosts: false, cloudToken: '' };
   }
 }
 function writeConfig(patch){
@@ -227,6 +230,11 @@ function registerIpc(){
     autoUpdate: readConfig().autoUpdate,
     floatZoom
   }));
+  ipcMain.handle('shell:open-external', (e, url) => {
+    const target = String(url || '');
+    if(!/^https?:\/\//i.test(target)) throw new Error('只允许打开网页链接');
+    return shell.openExternal(target);
+  });
   ipcMain.handle('legacy:open', async () => {
     // 旧版网页的数据存在浏览器 localStorage 里，Electron 读不到；
     // 把导出页复制到桌面，交给用户用“以前打开旧版的浏览器”打开。
@@ -269,6 +277,37 @@ function registerIpc(){
     }catch(e){}
     return cacheInfo();
   });
+  ipcMain.handle('net:download', async (e, url) => {
+    const crypto = require('crypto');
+    const dir = path.join(app.getPath('userData'), 'downloads');
+    fs.mkdirSync(dir, { recursive:true });
+    const name = crypto.createHash('sha1').update(String(url)).digest('hex').slice(0, 16);
+    const dest = path.join(dir, name + '.bin');
+    try{
+      const info = await downloader.probe(url);
+      const threads = info.size ? Math.min(256, Math.max(1, Math.floor(info.size / (256 * 1024)))) : 8;
+      await downloader.downloadFile(url, dest, { threads, ai: threads > 1 });
+      const buf = fs.readFileSync(dest);
+      try{ fs.unlinkSync(dest); }catch(err){}
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    }catch(err){
+      try{ fs.unlinkSync(dest + '.part'); fs.unlinkSync(dest + '.ghd'); }catch(e2){}
+      throw err;
+    }
+  });
+  ipcMain.handle('localtts:list', () => localtts.list());
+  ipcMain.handle('localtts:status', (e, id) => localtts.status(id));
+  ipcMain.handle('localtts:prepare', async (e, id) => {
+    const sender = e.sender;
+    return localtts.download(id, p => {
+      try{ if(!sender.isDestroyed()) sender.send('localtts:progress', { ...p, id }); }catch(err){}
+    });
+  });
+  ipcMain.handle('localtts:speak', async (e, id, text, speed, sid) => {
+    const buf = await localtts.speak(id, text, speed, sid);
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  });
+  ipcMain.handle('localtts:clear', (e, id) => localtts.clear(id));
   ipcMain.handle('voice:disk-check', (e, need) => {
     const info = cacheInfo();
     const required = Number(need) || 256 * 1024 * 1024;
@@ -349,6 +388,12 @@ if(!gotLock){
     createMainWindow();
     const config = readConfig();
     if(config.floatVisible) createFloatWindow(true);
+    // 升级下载/安装时确保浮窗可见，并在浮窗上显示进度环与百分比
+    updater.onStatus(s => {
+      if(s && (s.state === 'downloading' || s.state === 'installing')){
+        if(!floatVisible()) createFloatWindow(true);
+      }
+    });
     app.on('activate', () => showMainWindow());
     // 启动后静默检查一次更新；失败只记录状态，不打断课堂
     if(config.netAccel && config.netAccelHosts){

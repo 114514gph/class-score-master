@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('appShell', {
   floatMenu: () => ipcRenderer.send('float:menu'),
   setFloatZoom: (zoom) => ipcRenderer.invoke('float:zoom', zoom),
   openLegacyExport: () => ipcRenderer.invoke('legacy:open'),
+  openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
 
   appInfo: () => ipcRenderer.invoke('app:info'),
   getConfig: () => ipcRenderer.invoke('config:get'),
@@ -30,5 +31,12 @@ contextBridge.exposeInMainWorld('appShell', {
   voiceCachePut: (key, data) => ipcRenderer.invoke('voice:cache-put', key, data),
   voiceCacheInfo: () => ipcRenderer.invoke('voice:cache-info'),
   voiceCacheClear: () => ipcRenderer.invoke('voice:cache-clear'),
-  voiceDiskCheck: (need) => ipcRenderer.invoke('voice:disk-check', need)
+  voiceDiskCheck: (need) => ipcRenderer.invoke('voice:disk-check', need),
+  netDownload: (url) => ipcRenderer.invoke('net:download', url),
+  localTtsList: () => ipcRenderer.invoke('localtts:list'),
+  localTtsStatus: (id) => ipcRenderer.invoke('localtts:status', id),
+  localTtsPrepare: (id) => ipcRenderer.invoke('localtts:prepare', id),
+  localTtsSpeak: (id, text, speed, sid) => ipcRenderer.invoke('localtts:speak', id, text, speed, sid),
+  localTtsClear: (id) => ipcRenderer.invoke('localtts:clear', id),
+  onLocalTtsProgress: (cb) => ipcRenderer.on('localtts:progress', (e, p) => cb(p))
 });

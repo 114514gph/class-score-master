@@ -8,38 +8,78 @@
   html,body{width:100%;height:100%;overflow:hidden;background:transparent}
   body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
   .float-wrap{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px}
+  .ring-wrap{position:relative;width:78px;height:78px;display:flex;align-items:center;justify-content:center;flex:none}
+  .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#7c3aed calc(var(--p,0) * 1%), rgba(255,255,255,.30) 0);opacity:0;transition:opacity .2s}
+  .ring-wrap.updating .ring{opacity:1}
+  .ring-wrap.updating{animation:spinPulse 2s linear infinite}
+  @keyframes spinPulse{0%{filter:drop-shadow(0 0 0 rgba(124,58,237,0))}50%{filter:drop-shadow(0 0 6px rgba(124,58,237,.7))}100%{filter:drop-shadow(0 0 0 rgba(124,58,237,0))}}
   .float-btn{
-    width:70px;height:70px;border-radius:50%;padding:0;border:2px solid #ffdf8e;
+    position:relative;z-index:1;width:70px;height:70px;border-radius:50%;padding:0;border:2px solid #ffdf8e;
     background:#f6c453;cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;
     -webkit-app-region:no-drag;
   }
   .float-btn:hover{background:#ffd36a}
   .float-btn:active{transform:scale(.97)}
   .float-btn img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .pct{position:absolute;z-index:2;bottom:-2px;left:50%;transform:translateX(-50%);background:#4c1d95;color:#fff;font-size:10px;font-weight:800;line-height:1;padding:3px 7px;border-radius:9px;display:none;white-space:nowrap;border:1px solid #ffdf8e}
+  .ring-wrap.updating .pct{display:block}
   .grip{
     width:38px;height:15px;border-radius:8px;background:#2e1b4e;opacity:.88;
     display:flex;align-items:center;justify-content:center;gap:3px;cursor:grab;
     -webkit-app-region:drag;
   }
+  .ring-wrap.updating + .grip{opacity:0}
   .grip:active{cursor:grabbing}
   .grip i{display:block;width:3px;height:3px;border-radius:50%;background:#f6c453}
 </style>
 </head>
 <body>
   <div class="float-wrap" id="floatWrap">
-    <button class="float-btn" id="openBtn" title="打开班级积分大师">
-      <img src="float-icon.png" alt="">
-    </button>
+    <div class="ring-wrap" id="ringWrap">
+      <div class="ring" id="ring"></div>
+      <button class="float-btn" id="openBtn" title="打开班级积分大师">
+        <img src="float-icon.png" alt="">
+      </button>
+      <div class="pct" id="pct">0%</div>
+    </div>
     <div class="grip" id="grip" title="按住拖动浮标"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 <script>
   const openBtn = document.getElementById('openBtn');
   const wrap = document.getElementById('floatWrap');
+  const ringWrap = document.getElementById('ringWrap');
+  const ring = document.getElementById('ring');
+  const pct = document.getElementById('pct');
+  let hideTimer = null;
+
   openBtn.addEventListener('click', () => window.appShell.openMain());
   wrap.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     window.appShell.floatMenu();
   });
+
+  function showUpdate(p, text){
+    clearTimeout(hideTimer);
+    ringWrap.classList.add('updating');
+    const v = Math.max(0, Math.min(100, Math.round((Number(p) || 0) * 100)));
+    ring.style.setProperty('--p', String(v));
+    pct.textContent = text || (v + '%');
+  }
+  function endUpdate(text){
+    if(text) pct.textContent = text;
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => ringWrap.classList.remove('updating'), 1600);
+  }
+  if(window.appShell && window.appShell.onUpdateStatus){
+    window.appShell.onUpdateStatus(s => {
+      if(!s) return;
+      if(s.state === 'downloading') showUpdate(s.progress || 0);
+      else if(s.state === 'installing') showUpdate(1, '安装中');
+      else if(s.state === 'ready'){ showUpdate(1, '完成'); endUpdate('完成'); }
+      else if(s.state === 'error') endUpdate('失败');
+      else if(s.state === 'latest') endUpdate('最新');
+    });
+  }
 </script>
 </body>
 </html>

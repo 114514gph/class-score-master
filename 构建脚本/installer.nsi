@@ -5,21 +5,23 @@ Unicode true
 !include "x64.nsh"
 !addplugindir "plugins"
 !define APP_NAME "班级积分大师"
-!define APP_VERSION "1.3.0"
+!define APP_VERSION "2.0.0"
 !define APP_PUBLISHER "MengYou Studio 梦犹工作室"
+; 安装目录统一用英文名，避免中文路径导致的兼容问题
+!define DIR_NAME "ClassScoreMaster"
+!define LEGACY_DIR_NAME "班级积分大师"
 Name "${APP_NAME}"
-OutFile "班级积分大师-安装版-1.3.0.exe"
-InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
-InstallDirRegKey HKCU "Software\${APP_NAME}" "InstallDir"
+OutFile "班级积分大师-安装版-2.0.0.exe"
+InstallDir "$LOCALAPPDATA\Programs\${DIR_NAME}"
 RequestExecutionLevel highest
 SetCompressor /SOLID lzma
 CRCCheck on
 Icon "appsrc\icon.ico"
 UninstallIcon "appsrc\icon.ico"
-VIProductVersion "1.3.0.0"
+VIProductVersion "2.0.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "FileDescription" "${APP_NAME}安装版"
-VIAddVersionKey "FileVersion" "1.3.0.0"
+VIAddVersionKey "FileVersion" "2.0.0.0"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "LegalCopyright" "©MengYou® Studio™ 梦犹®工作室™"
@@ -35,6 +37,36 @@ Var AdminUser
 Var ModeDialog
 Var ModeRadioCurrent
 Var ModeRadioAll
+Var LegacyDir
+Var LegacyMode
+
+!macro ReadLegacyDir
+  StrCpy $LegacyDir ""
+  StrCpy $LegacyMode ""
+  SetShellVarContext all
+  ReadRegStr $LegacyDir HKLM "Software\${LEGACY_DIR_NAME}" "InstallDir"
+  ${If} $LegacyDir != ""
+    StrCpy $LegacyMode "all"
+  ${EndIf}
+  SetShellVarContext current
+  ${If} $LegacyDir == ""
+    ReadRegStr $LegacyDir HKCU "Software\${LEGACY_DIR_NAME}" "InstallDir"
+    ${If} $LegacyDir != ""
+      StrCpy $LegacyMode "current"
+    ${EndIf}
+  ${EndIf}
+  ; 注册表没写但目录还在的情况
+  ${If} $LegacyDir == ""
+    IfFileExists "$LOCALAPPDATA\Programs\${LEGACY_DIR_NAME}\${APP_NAME}.exe" 0 +3
+      StrCpy $LegacyDir "$LOCALAPPDATA\Programs\${LEGACY_DIR_NAME}"
+      StrCpy $LegacyMode "current"
+  ${EndIf}
+  ${If} $LegacyDir == ""
+    IfFileExists "$PROGRAMFILES64\${LEGACY_DIR_NAME}\${APP_NAME}.exe" 0 +3
+      StrCpy $LegacyDir "$PROGRAMFILES64\${LEGACY_DIR_NAME}"
+      StrCpy $LegacyMode "all"
+  ${EndIf}
+!macroend
 
 Function .onInit
   ${If} ${RunningX64}
@@ -50,17 +82,19 @@ Function .onInit
   ${EndIf}
   StrCpy $InstallMode "current"
   SetShellVarContext current
-  StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${APP_NAME}"
-  ${If} ${Silent}
-    ; 静默升级：沿用上次的安装位置，避免自动更新装出第二份
-    ReadRegStr $0 HKCU "Software\${APP_NAME}" "InstallDir"
-    ${If} $0 == ""
-      ReadRegStr $0 HKLM "Software\${APP_NAME}" "InstallDir"
-      ${If} $0 != ""
-        SetShellVarContext all
-      ${EndIf}
-    ${EndIf}
+  StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${DIR_NAME}"
+
+  !insertmacro ReadLegacyDir
+
+  ; 已装过英文目录的新版本：沿用原位置（只会有一份）
+  ReadRegStr $0 HKCU "Software\${DIR_NAME}" "InstallDir"
+  ${If} $0 != ""
+    StrCpy $INSTDIR $0
+  ${Else}
+    ReadRegStr $0 HKLM "Software\${DIR_NAME}" "InstallDir"
     ${If} $0 != ""
+      SetShellVarContext all
+      StrCpy $InstallMode "all"
       StrCpy $INSTDIR $0
     ${EndIf}
   ${EndIf}
@@ -81,13 +115,13 @@ Function ModePageCreate
   ${NSD_CreateRadioButton} 0 34u 100% 30u "仅当前用户安装（推荐）"
   Pop $ModeRadioCurrent
   ${NSD_Check} $ModeRadioCurrent
-  ${NSD_CreateLabel} 14u 57u 88% 26u "安装到当前用户的 LocalAppData，不需要写入系统目录；适合个人电脑。"
+  ${NSD_CreateLabel} 14u 57u 88% 26u "安装到当前用户的 LocalAppData\Programs\ClassScoreMaster，不需要写入系统目录。"
   Pop $0
   ${NSD_CreateRadioButton} 0 88u 100% 30u "所有用户安装"
   Pop $ModeRadioAll
-  ${NSD_CreateLabel} 14u 111u 88% 30u "安装到 Program Files，所有 Windows 用户可见；需要管理员权限。"
+  ${NSD_CreateLabel} 14u 111u 88% 30u "安装到 Program Files\ClassScoreMaster，所有 Windows 用户可见；需要管理员权限。"
   Pop $0
-  ${NSD_CreateLabel} 0 150u 100% 24u "未检测到管理员权限的电脑会自动使用「仅当前用户安装」。"
+  ${NSD_CreateLabel} 0 140u 100% 20u "安装目录使用英文名，兼容性更好；旧版（中文目录）数据会自动迁移。"
   Pop $0
   nsDialogs::Show
 FunctionEnd
@@ -97,11 +131,11 @@ Function ModePageLeave
   ${If} $0 == 1
     StrCpy $InstallMode "all"
     SetShellVarContext all
-    StrCpy $INSTDIR "$PROGRAMFILES64\${APP_NAME}"
+    StrCpy $INSTDIR "$PROGRAMFILES64\${DIR_NAME}"
   ${Else}
     StrCpy $InstallMode "current"
     SetShellVarContext current
-    StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${APP_NAME}"
+    StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${DIR_NAME}"
   ${EndIf}
 FunctionEnd
 
@@ -118,15 +152,33 @@ Section "安装" SecInstall
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
   File /oname=$PLUGINSDIR\app-64.7z "app-64-new.7z"
+  File /oname=$PLUGINSDIR\app.asar "runtime\resources\app.asar"
   RMDir /r "$INSTDIR"
   CreateDirectory "$INSTDIR"
   SetOutPath "$INSTDIR"
+  File /r /x "sherpa-onnx-linux-x64" "pkgstage\*.*"
   Nsis7z::Extract "$PLUGINSDIR\app-64.7z"
+  CopyFiles /SILENT "$PLUGINSDIR\app.asar" "$INSTDIR\resources\app.asar"
+
+  ; —— 旧版数据迁移 ——
+  ; 1) 旧版（中文安装目录）里若带 data 文件夹（便携数据），搬到新目录
+  ${If} $LegacyDir != ""
+  ${AndIf} $LegacyDir != $INSTDIR
+    IfFileExists "$LegacyDir\data\*.*" 0 +3
+      CreateDirectory "$INSTDIR\data"
+      CopyFiles /SILENT "$LegacyDir\data\*.*" "$INSTDIR\data"
+  ${EndIf}
+  ; 2) 旧版若把用户数据放在中文 AppData 目录，补一份到当前数据目录
+  ${If} ${FileExists} "$APPDATA\${LEGACY_DIR_NAME}\*.*"
+  ${AndIfNot} ${FileExists} "$APPDATA\class-score-master\*.*"
+    CreateDirectory "$APPDATA\class-score-master"
+    CopyFiles /SILENT "$APPDATA\${LEGACY_DIR_NAME}\*.*" "$APPDATA\class-score-master"
+  ${EndIf}
 
   ${If} $InstallMode == "all"
     SetShellVarContext all
-    WriteRegStr HKLM "Software\${APP_NAME}" "InstallDir" "$INSTDIR"
-    WriteRegStr HKLM "Software\${APP_NAME}" "InstallMode" "all"
+    WriteRegStr HKLM "Software\${DIR_NAME}" "InstallDir" "$INSTDIR"
+    WriteRegStr HKLM "Software\${DIR_NAME}" "InstallMode" "all"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "DisplayName" "${APP_NAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "DisplayVersion" "${APP_VERSION}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "InstallLocation" "$INSTDIR"
@@ -137,8 +189,8 @@ Section "安装" SecInstall
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "NoRepair" 1
   ${Else}
     SetShellVarContext current
-    WriteRegStr HKCU "Software\${APP_NAME}" "InstallDir" "$INSTDIR"
-    WriteRegStr HKCU "Software\${APP_NAME}" "InstallMode" "current"
+    WriteRegStr HKCU "Software\${DIR_NAME}" "InstallDir" "$INSTDIR"
+    WriteRegStr HKCU "Software\${DIR_NAME}" "InstallMode" "current"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "DisplayName" "${APP_NAME}"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "DisplayVersion" "${APP_VERSION}"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "InstallLocation" "$INSTDIR"
@@ -153,22 +205,43 @@ Section "安装" SecInstall
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
   CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_NAME}.exe"
   CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_NAME}.exe"
+
+  ; 3) 清掉旧版残留（中文目录/旧注册表/旧快捷方式），用户数据已迁移
+  ${If} $LegacyDir != ""
+  ${AndIf} $LegacyDir != $INSTDIR
+    ${If} $LegacyMode == "all"
+      SetShellVarContext all
+    ${Else}
+      SetShellVarContext current
+    ${EndIf}
+    Delete "$DESKTOP\${APP_NAME}.lnk"
+    Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
+    RMDir "$SMPROGRAMS\${APP_NAME}"
+    RMDir /r "$LegacyDir"
+    DeleteRegKey HKLM "Software\${LEGACY_DIR_NAME}"
+    DeleteRegKey HKCU "Software\${LEGACY_DIR_NAME}"
+    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${LEGACY_DIR_NAME}"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${LEGACY_DIR_NAME}"
+  ${EndIf}
 SectionEnd
 
 Function un.onInit
   ${If} ${RunningX64}
     SetRegView 64
   ${EndIf}
-  ReadRegStr $0 HKLM "Software\${APP_NAME}" "InstallDir"
+  ReadRegStr $0 HKLM "Software\${DIR_NAME}" "InstallDir"
   ${If} $0 != ""
     SetShellVarContext all
     StrCpy $INSTDIR $0
   ${Else}
     SetShellVarContext current
-    ReadRegStr $0 HKCU "Software\${APP_NAME}" "InstallDir"
+    ReadRegStr $0 HKCU "Software\${DIR_NAME}" "InstallDir"
     ${If} $0 != ""
       StrCpy $INSTDIR $0
     ${EndIf}
+  ${EndIf}
+  ${If} $INSTDIR == ""
+    StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${DIR_NAME}"
   ${EndIf}
 FunctionEnd
 
@@ -178,7 +251,9 @@ Section "Uninstall"
   RMDir "$SMPROGRAMS\${APP_NAME}"
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
-  DeleteRegKey HKLM "Software\${APP_NAME}"
-  DeleteRegKey HKCU "Software\${APP_NAME}"
+  DeleteRegKey HKLM "Software\${DIR_NAME}"
+  DeleteRegKey HKCU "Software\${DIR_NAME}"
+  DeleteRegKey HKLM "Software\${LEGACY_DIR_NAME}"
+  DeleteRegKey HKCU "Software\${LEGACY_DIR_NAME}"
   RMDir /r "$INSTDIR"
 SectionEnd

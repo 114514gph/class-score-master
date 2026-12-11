@@ -2,10 +2,20 @@
 
 一个给中小学课堂用的本地学生积分管理应用。支持加减分、撤销上一步、随机点名、家长反馈、桌面浮标、旧版数据迁移，以及系统语音 / 在线角色音色播报。
 
-当前版本：**1.2.0**  
+当前版本：**2.0.0**  
 作者：**©MengYou® Studio™ 梦犹®工作室™**  
 仓库：https://github.com/114514gph/class-score-master  
 代码许可证：**MIT**（第三方声线除外，见 `THIRD_PARTY_VOICES.md`）
+
+## 2.0 新增
+
+- **手机网页版**：<https://score.pmco.dpdns.org>，手机端可加减分，与电脑端实时同步
+- **手机悬浮菜单**：最近操作记录（按拼音首字母 A–Z / # 筛选）、积分排行榜、我的账号
+- **登录 / 注册**：第一位注册老师必须是「董子琪」，自动成为管理员；管理员密码即她的登录密码
+- **电脑端登录保持**：登录一次后下次自动同步
+- **随机点名记录可删除**：需要输入管理员密码
+- **下载/升级进度**：语音模型下载显示进度条与百分比，升级时桌面浮标显示进度环
+- **GitHub 下载统一走 GH Proxy**：`gh-proxy.com` / `ghfast.top`
 
 ## 功能
 
@@ -26,11 +36,35 @@
 - `班级积分大师.html`：网页版 / Electron 渲染页主源码
 - `旧版数据导出.html`：读取旧版 localStorage 并生成 JSON
 - `voice/`：洛天依固定句 MP3
-- `桌面源码/`：Electron 的 `main.js`、`preload.js`、`float.html` 等
+- `桌面源码/`：Electron 的 `main.js`、`preload.js`、`float.html`、`net/`（下载引擎、网络加速、升级器）
 - `构建脚本/`：NSIS 安装版 / 便携版脚本
 - `LICENSE`：MIT
 - `THIRD_PARTY_VOICES.md`：第三方声线权利说明
 - `CODE_SIGNING.md`：代码签名政策、自签名说明与免费签名现状
+
+
+## 云端同步 / 手机版
+
+云端服务是一个 Cloudflare Worker（KV 存储），地址 `https://score.pmco.dpdns.org`，提供登录注册、班级状态同步、加减分操作和记录删除。手机直接用浏览器打开该地址；电脑端在顶栏「登录」或菜单「手机网页版」进入。
+
+- 第一次使用时，手机端注册「董子琪」，设置 6 位以上密码；这个密码同时作为管理员密码。
+- 之后其他老师可注册为普通老师，登录同一账号即可同步。
+- 手机端不播放语音；电脑端语音设置不受影响。
+- 删除随机点名记录时必须再次输入管理员密码，服务端校验。
+
+接口概览：`POST /api/register`、`POST /api/login`、`GET /api/state`、`POST /api/op`、`POST /api/roster`。
+
+## 本地语音引擎
+
+设置页可下载约 150MB 的 VITS 中文模型（sherpa-onnx，来源 k2-fsa/sherpa-onnx 的 tts-models），
+下载后完全在本机推理，断网可用。运行时放在 `native/node_modules`（`sherpa-onnx-node` +
+`sherpa-onnx-win-x64`），构建前从 npmmirror 安装：
+
+```bash
+npm i sherpa-onnx-node --registry=https://registry.npmmirror.com
+npm pack sherpa-onnx-win-x64 --registry=https://registry.npmmirror.com
+# 解压到 native/node_modules/sherpa-onnx-win-x64
+```
 
 ## 在线语音与隐私
 
@@ -55,6 +89,13 @@ npx @electron/asar pack 桌面源码/ runtime/resources/app.asar
 makensis 构建脚本/portable.nsi
 makensis 构建脚本/installer.nsi
 ```
+
+下载引擎 `桌面源码/net/downloader.js` 按 Ghost Downloader 3（GPL-3.0）的 HTTP 引擎结构改写：
+单分片起步、按剩余字节拆分最慢分片、5 次 1 秒采样稳定后自动提速、`.ghd` 断点续传、失败回落
+8 线程。该文件为本仓库独立实现的 JS 版本，未拷贝上游源码。
+
+安装目录统一使用英文名：仅当前用户为 `%LOCALAPPDATA%\Programs\ClassScoreMaster`，所有用户为
+`C:\Program Files\ClassScoreMaster`；从旧版（中文目录）升级时会自动迁移数据并清理旧目录。
 
 安装版会检测管理员权限：有管理员权限时显示「仅当前用户 / 所有用户」选择；没有权限时直接使用当前用户模式。安装包默认未使用商业代码签名证书；仓库发布的自签名证书只适合测试或内部信任，公开分发时 Windows SmartScreen 仍可能提示未知发布者。证书与免费可信签名申请说明见 `CODE_SIGNING.md`。
 

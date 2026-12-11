@@ -16,8 +16,8 @@ const REPO = '114514gph/class-score-master';
 const BRANCH = 'main';
 const RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/';
 const RAW_MIRRORS = [
-  'https://ghfast.top/https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/',
-  'https://gh-proxy.com/https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/'
+  'https://gh-proxy.com/https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/',
+  'https://ghfast.top/https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/'
 ];
 const HTML_PATH = '班级积分大师.html';
 const MAINJS_PATH = '桌面源码/main.js';
@@ -61,7 +61,7 @@ function overlayIndex(){
 }
 
 async function fetchText(url, accel){
-  const urls = accel ? [url, ...RAW_MIRRORS.map(m => m + url.slice(RAW_BASE.length))] : [url];
+  const urls = accel ? [...RAW_MIRRORS.map(m => m + url.slice(RAW_BASE.length)), url] : [url];
   let lastErr;
   for(const u of urls){
     try{
@@ -136,12 +136,22 @@ async function applyFullInstaller(release, accel, onProgress){
   const asset = assets.find(a => /安装版.*\.exe$/i.test(a.name)) || assets.find(a => /setup|installer/i.test(a.name));
   if(!asset) throw new Error('Release 中没有找到安装版 exe');
   const dest = path.join(app.getPath('temp'), asset.name);
-  emit({ state:'downloading', message:'正在下载完整安装包…', progress:0 });
-  await downloadFile(asset.browser_download_url, dest, {
-    threads:256,
-    ai:true,
-    onProgress: p => emit({ progress: p.total ? p.received / p.total : 0 })
-  });
+  emit({ state:'downloading', message:'正在通过 GH Proxy 下载完整安装包…', progress:0 });
+  // 2.0 起 GitHub 下载一律走 GH Proxy，避免直连超时
+  const proxies = ['https://gh-proxy.com/', 'https://ghfast.top/'];
+  let lastErr = null, ok = false;
+  for(const prefix of proxies){
+    try{
+      await downloadFile(prefix + asset.browser_download_url, dest, {
+        threads:256,
+        ai:true,
+        onProgress: p => emit({ progress: p.total ? p.received / p.total : 0 })
+      });
+      ok = true;
+      break;
+    }catch(e){ lastErr = e; try{ fs.unlinkSync(dest); }catch(e2){} }
+  }
+  if(!ok) throw lastErr || new Error('GH Proxy 下载失败');
   emit({ state:'installing', message:'正在静默安装…', progress:1 });
   const child = spawn(dest, ['/S'], { detached:true, stdio:'ignore' });
   child.unref();
