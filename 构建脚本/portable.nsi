@@ -3,7 +3,7 @@ Unicode true
 !include "WinVer.nsh"
 !addplugindir "plugins"
 Name "班级积分大师"
-OutFile "班级积分大师-便携版-2.0.0.exe"
+OutFile "班级积分大师-便携版-2.1.0.exe"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompress off
@@ -11,13 +11,14 @@ CRCCheck off
 WindowIcon Off
 AutoCloseWindow True
 Icon "appsrc\icon.ico"
-VIProductVersion "2.0.0.0"
+VIProductVersion "2.1.0.0"
 VIAddVersionKey "ProductName" "班级积分大师"
 VIAddVersionKey "FileDescription" "班级积分大师便携版"
-VIAddVersionKey "FileVersion" "2.0.0.0"
-VIAddVersionKey "ProductVersion" "2.0.0"
+VIAddVersionKey "FileVersion" "2.1.0.0"
+VIAddVersionKey "ProductVersion" "2.1.0"
 VIAddVersionKey "CompanyName" "MengYou Studio 梦犹工作室"
 VIAddVersionKey "LegalCopyright" "©MengYou® Studio™ 梦犹®工作室™"
+VIAddVersionKey "Language" "2052"
 
 Section
   SetSilent silent

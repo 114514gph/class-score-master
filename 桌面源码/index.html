@@ -338,6 +338,46 @@ textarea{resize:vertical}
 .color-row{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.85rem}
 .swatch{width:1.7rem;height:1.7rem;border-radius:.45rem;border:2px solid #fff;outline:1px solid var(--line);cursor:pointer;padding:0}
 .swatch.active{outline:2px solid var(--accent);outline-offset:1px}
+.shop-cost-hint{
+  font-size:.76rem;line-height:1.65;color:#7a5a12;background:#fff8e6;border:1px solid #f2dfae;
+  border-radius:.55rem;padding:.55rem .65rem;margin:.15rem 0 .2rem;
+}
+.shop-cost-hint b{color:#b45309}
+.shop-modal{max-width:34rem}
+.shop-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.7rem 0 1rem}
+.shop-card{
+  display:flex;align-items:center;gap:.55rem;border:1px solid var(--line);border-radius:.75rem;
+  background:#fbf9ff;padding:.68rem .7rem;min-width:0;
+}
+.shop-card-icon{width:2.2rem;height:2.2rem;border-radius:.6rem;display:flex;align-items:center;justify-content:center;flex:none}
+.shop-card-icon .i{width:1.1rem;height:1.1rem}
+.shop-card-icon.avatar-icon{background:#e9f7ff;color:#0369a1}
+.shop-card-icon.name-icon{background:#fff1dc;color:#b45309}
+.shop-card b{display:block;font-size:.86rem;line-height:1.3}
+.shop-card span{display:block;font-size:.66rem;color:var(--muted-2);line-height:1.45;margin-top:.1rem}
+.shop-card em{margin-left:auto;font-style:normal;font-weight:900;color:var(--accent);font-size:.8rem;white-space:nowrap}
+.shop-list-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.2rem 0 .45rem}
+.shop-list-head b{font-size:.84rem}
+.shop-list-head span{font-size:.68rem;color:var(--muted-2)}
+.shop-list{max-height:19rem;overflow-y:auto;border:1px solid var(--line-soft);border-radius:.7rem;padding:.25rem}
+.shop-list::-webkit-scrollbar{width:5px}
+.shop-list::-webkit-scrollbar-thumb{background:#c9bee0;border-radius:3px}
+.shop-row{display:flex;align-items:center;gap:.55rem;padding:.45rem .5rem;border-radius:.55rem}
+.shop-row:hover{background:#faf8ff}
+.shop-row.focus{background:#f1e8ff;outline:1px solid #d9c8ff}
+.shop-row .avatar{width:2.1rem;height:2.1rem;border-radius:.55rem;font-size:.82rem;border:1px solid #f1ecfb}
+.shop-row-info{flex:1;min-width:0}
+.shop-row-info b{display:block;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-row-info span{display:block;font-size:.68rem;color:var(--muted-2);margin-top:.08rem}
+.shop-buy{
+  flex:none;height:1.95rem;border-radius:.45rem;border:1px solid #d9c8ff;background:#f6f0ff;
+  color:#6d28d9;font-size:.72rem;font-weight:800;padding:0 .55rem;cursor:pointer;
+}
+.shop-buy:hover{background:#efe5ff}
+.shop-buy:disabled{opacity:.42;cursor:not-allowed;background:#f4f1f7;border-color:var(--line);color:var(--muted-2)}
+.record.shop{background:#fffbeb;border-radius:.45rem;border-bottom-color:transparent;padding-left:.3rem;padding-right:.3rem}
+.record.shop .rec-tag{color:#92400e;background:#fef3c7;border-color:#fde68a}
+.record.shop .rec-lock{width:1.25rem;height:1.25rem;color:#b45309;display:flex;align-items:center;justify-content:center;flex:none}
 
 /* ============ 菜单项目 / 设置 ============ */
 .settings-modal{display:flex;flex-direction:column;overflow:hidden}
@@ -611,6 +651,9 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v6"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.6 2.8 17a2 2 0 0 0 1.7 3h14.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 13H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zM12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z"/></symbol>
   <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
   <symbol id="i-panel-close" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M10 10l2 2-2 2"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
@@ -659,6 +702,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="menu-pop" id="menuPop">
         <button class="menu-item" onclick="menuAction('import')"><svg class="i"><use href="#i-upload"></use></svg>导入学生名单</button>
         <button class="menu-item" onclick="menuAction('add')"><svg class="i"><use href="#i-user-plus"></use></svg>添加学生</button>
+        <button class="menu-item" onclick="menuAction('shop')"><svg class="i"><use href="#i-gift"></use></svg>积分商店</button>
         <button class="menu-item" onclick="menuAction('sort')"><svg class="i"><use href="#i-sort"></use></svg>按积分排序<span class="val" id="sortState">未开启</span></button>
         <div class="menu-sep"></div>
         <button class="menu-item" onclick="menuAction('report')"><svg class="i"><use href="#i-file-text"></use></svg>家长反馈</button>
@@ -776,6 +820,9 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <button class="icon-btn" onclick="openEditStudent(currentStudentId)" title="编辑学生">
           <svg class="i"><use href="#i-pencil"></use></svg>
         </button>
+        <button class="icon-btn" onclick="openShopFor(currentStudentId)" title="积分商店">
+          <svg class="i"><use href="#i-gift"></use></svg>
+        </button>
         <button class="icon-btn" onclick="openReportModalByStudent()" title="家长反馈">
           <svg class="i"><use href="#i-file-text"></use></svg>
         </button>
@@ -824,8 +871,8 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <!-- 编辑学生 -->
 <div class="modal-mask" id="editModal">
   <div class="modal modal-pad">
-    <h3><svg class="i"><use href="#i-pencil"></use></svg>编辑学生</h3>
-    <div class="avatar-edit">
+    <h3 id="editTitle"><svg class="i"><use href="#i-pencil"></use></svg>编辑学生</h3>
+    <div class="avatar-edit" id="editAvatarSection">
       <div class="avatar" id="editAvatar"></div>
       <div class="avatar-btns">
         <button class="btn ghost" onclick="document.getElementById('editAvatarFile').click()">
@@ -837,19 +884,43 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <input type="file" id="editAvatarFile" accept="image/*" hidden onchange="handleAvatarFile(this)">
       </div>
     </div>
-    <div class="avatar-hint">点击下方色块可更换头像底色；上传图片会自动裁切压缩。</div>
+    <div class="avatar-hint" id="editAvatarHint">点击下方色块可更换头像底色；上传图片会自动裁切压缩。</div>
     <div class="color-row" id="editColorRow"></div>
-    <div class="field">
+    <div class="field" id="editNameField">
       <label>学生姓名</label>
       <input class="input" id="editName" type="text">
     </div>
+    <div class="shop-cost-hint" id="editCostHint"></div>
     <div class="actions">
-      <button class="btn danger-soft left" onclick="deleteStudentFromEdit()">
+      <button class="btn danger-soft left" id="editDeleteBtn" onclick="deleteStudentFromEdit()">
         <svg class="i"><use href="#i-trash"></use></svg>删除学生
       </button>
       <button class="btn" onclick="closeModal('editModal')">取消</button>
-      <button class="btn primary-solid" onclick="saveStudentEdit()">保存</button>
+      <button class="btn primary-solid" id="editSaveBtn" onclick="saveStudentEdit()">保存</button>
     </div>
+  </div>
+</div>
+
+<!-- 积分商店 -->
+<div class="modal-mask" id="shopModal">
+  <div class="modal modal-pad shop-modal">
+    <h3><svg class="i"><use href="#i-gift"></use></svg>积分商店</h3>
+    <div class="sub">用学生自己的积分兑换头像和昵称。兑换后该笔消费会记入记录，且不可删除。</div>
+    <div class="shop-cards">
+      <div class="shop-card">
+        <div class="shop-card-icon avatar-icon"><svg class="i"><use href="#i-image"></use></svg></div>
+        <div><b>换头像</b><span>上传图片或更换底色</span></div>
+        <em>25 积分</em>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon name-icon"><svg class="i"><use href="#i-pencil"></use></svg></div>
+        <div><b>换昵称</b><span>改一个新名字</span></div>
+        <em>20 积分</em>
+      </div>
+    </div>
+    <div class="shop-list-head"><b>选择学生</b><span id="shopHint">积分足够才能兑换</span></div>
+    <div class="shop-list" id="shopList"></div>
+    <div class="actions"><button class="btn" onclick="closeModal('shopModal')">关闭</button></div>
   </div>
 </div>
 
@@ -1149,6 +1220,8 @@ const AVATAR_STYLES = [
   { bg:'#9333ea', fg:'#ffffff', strip:'#9333ea' }
 ];
 const AVATAR_COLORS = AVATAR_STYLES.map(x => x.bg);
+const SHOP_PRICES = { avatar: 25, name: 20 };
+const SHOP_LABELS = { avatar: '换头像', name: '换昵称' };
 const LEGACY_AVATAR_MAP = {
   '#ffe29a':'#6d28d9', '#ffd3b6':'#b45309', '#c9f0e4':'#0f7b4f', '#c7ebff':'#0e7490',
   '#ffd9e2':'#be185d', '#e4f4b8':'#4d7c0f', '#eadfff':'#7c3aed', '#ffecc2':'#b45309',
@@ -1170,6 +1243,8 @@ let filterKeyword = '';
 let currentStudentId = null;
 let editingStudentId = null;
 let avatarDraft = null;
+let editShopKind = '';
+let shopFocusId = null;
 let editingItem = null;
 let pickTimer = null;
 let pickFinalTimer = null;
@@ -1523,6 +1598,13 @@ function renderRecords(){
         + '<button class="rec-del pick-del" title="删除点名记录（需管理员密码）" onclick="askDeleteRecord(\'' + r.rid + '\')">' + icon('x') + '</button>'
         + '</div>';
     }
+    if(r.kind === 'shop'){
+      return '<div class="record shop">'
+        + '<span class="txt"><span class="rec-tag">兑换</span><span class="rec-name">' + esc(r.name) + '</span><span class="rec-item">' + esc(r.item) + '</span><span class="rec-time">' + time + '</span></span>'
+        + '<span class="delta neg">' + fmtDelta(r.delta) + '</span>'
+        + '<span class="rec-lock" title="积分商店消费记录不可删除">' + icon('lock') + '</span>'
+        + '</div>';
+    }
     return '<div class="record">'
       + '<span class="txt"><span class="rec-name">' + esc(r.name) + '</span><span class="rec-item">' + esc(r.item) + '</span><span class="rec-time">' + time + '</span></span>'
       + '<span class="delta ' + (r.delta > 0 ? 'pos' : 'neg') + '">' + fmtDelta(r.delta) + '</span>'
@@ -1536,6 +1618,7 @@ function render(){
   renderStudents();
   renderRank();
   renderRecords();
+  if($('shopModal').classList.contains('show')) renderShop();
   updateFloatButton();
   refreshPip();
 }
@@ -1555,6 +1638,7 @@ document.addEventListener('keydown', e => {
     currentStudentId = null;
     editingStudentId = null;
     avatarDraft = null;
+    editShopKind = '';
     if(pipWin && !pipWin.closed) setPipCollapsed(true);
   }
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
@@ -1675,6 +1759,7 @@ function deleteRecord(rid, silent){
   const idx = state.records.findIndex(r => r.rid === rid);
   if(idx < 0){ if(!silent) toast('该记录已不存在'); return; }
   const r = state.records[idx];
+  if(r.kind === 'shop' || r.locked){ if(!silent) toast('积分商店消费记录不能删除，避免刷分'); return; }
   if(r.undeletable || r.kind === 'pick'){ if(!silent) askDeleteRecord(rid); return; }
   const s = state.students.find(x => x.id === r.studentId);
   if(s) s.score = round1(s.score - r.delta);
@@ -1696,7 +1781,7 @@ function deleteRecord(rid, silent){
   }
 }
 function undoLast(){
-  const last = [...state.records].reverse().find(r => r.kind !== 'pick');
+  const last = [...state.records].reverse().find(r => r.kind !== 'pick' && r.kind !== 'shop' && !r.locked);
   if(!last){ toast('没有可撤销的加减分操作'); return; }
   deleteRecord(last.rid, true);
   toast('已撤销：' + last.name + ' · ' + last.item + '（' + fmtDelta(last.delta) + ' 分）');
@@ -1717,16 +1802,92 @@ function doAddStudent(){
   save(); cloudRosterSoon(); render(); closeModal('addStudentModal');
   toast('已添加：' + name);
 }
-function openEditStudent(id){
+function openShop(){
+  if(!state.students.length){ toast('先添加学生，再使用积分商店'); return; }
+  shopFocusId = null;
+  renderShop();
+  openModal('shopModal');
+}
+function openShopFor(id){
+  if(!state.students.some(x => x.id === id)) return;
+  shopFocusId = id;
+  openShop();
+  shopFocusId = id;
+  setTimeout(() => {
+    const row = document.querySelector('#shopList .shop-row[data-id="' + id + '"]');
+    if(row){
+      row.classList.add('focus');
+      if(row.scrollIntoView) row.scrollIntoView({ block:'center' });
+    }
+  }, 60);
+}
+function renderShop(){
+  const list = [...state.students].sort((a,b) => (b.score || 0) - (a.score || 0));
+  $('shopList').innerHTML = list.length ? list.map(s => {
+    const avatar = avatarHTML(s);
+    const canAvatar = (Number(s.score) || 0) >= SHOP_PRICES.avatar;
+    const canName = (Number(s.score) || 0) >= SHOP_PRICES.name;
+    return '<div class="shop-row" data-id="' + s.id + '">'
+      + avatar
+      + '<div class="shop-row-info"><b>' + esc(s.name) + '</b><span>当前 ' + fmtScore(s.score) + ' 分</span></div>'
+      + '<button class="shop-buy" ' + (canAvatar ? '' : 'disabled') + ' onclick="startShop(\'avatar\',' + s.id + ')">换头像 ' + SHOP_PRICES.avatar + '</button>'
+      + '<button class="shop-buy" ' + (canName ? '' : 'disabled') + ' onclick="startShop(\'name\',' + s.id + ')">换昵称 ' + SHOP_PRICES.name + '</button>'
+      + '</div>';
+  }).join('') : '<div class="empty-tip" style="padding:1rem 0">暂无学生</div>';
+  if($('shopHint')) $('shopHint').textContent = '共 ' + list.length + ' 人 · 积分足够才能兑换';
+}
+function startShop(kind, id){
   const s = state.students.find(x => x.id === id);
   if(!s) return;
+  const cost = SHOP_PRICES[kind];
+  if(!cost) return;
+  if((Number(s.score) || 0) < cost){
+    toast('「' + s.name + '」积分不足，需要 ' + cost + ' 分');
+    return;
+  }
+  closeModal('shopModal');
+  openEditStudent(id, kind);
+}
+function openEditStudent(id, shopKind){
+  const s = state.students.find(x => x.id === id);
+  if(!s) return;
+  if(shopKind && (Number(s.score) || 0) < SHOP_PRICES[shopKind]){
+    toast('积分不足，需要 ' + SHOP_PRICES[shopKind] + ' 分');
+    return;
+  }
   editingStudentId = id;
+  editShopKind = shopKind || '';
   avatarDraft = s.avatar ? JSON.parse(JSON.stringify(s.avatar)) : null;
   $('editName').value = s.name;
   renderEditAvatar();
   renderColorRow();
+  updateEditModeUI();
   openModal('editModal');
-  setTimeout(() => $('editName').focus(), 30);
+  setTimeout(() => {
+    if(editShopKind === 'avatar') $('editAvatar').scrollIntoView({ block:'nearest' });
+    else $('editName').focus();
+  }, 30);
+}
+function updateEditModeUI(){
+  const s = state.students.find(x => x.id === editingStudentId);
+  if(!s) return;
+  const isAvatar = editShopKind === 'avatar';
+  const isName = editShopKind === 'name';
+  $('editTitle').innerHTML = icon(isAvatar ? 'image' : isName ? 'pencil' : 'pencil')
+    + (isAvatar ? '积分商店 · 换头像' : isName ? '积分商店 · 换昵称' : '编辑学生');
+  $('editAvatarSection').style.display = isName ? 'none' : '';
+  $('editAvatarHint').style.display = isName ? 'none' : '';
+  $('editColorRow').style.display = isName ? 'none' : '';
+  $('editNameField').style.display = isAvatar ? 'none' : '';
+  $('editDeleteBtn').style.display = editShopKind ? 'none' : '';
+  $('editSaveBtn').textContent = isAvatar ? ('扣 ' + SHOP_PRICES.avatar + ' 分更换')
+    : isName ? ('扣 ' + SHOP_PRICES.name + ' 分更换') : '保存';
+  const score = fmtScore(s.score);
+  $('editCostHint').innerHTML = isAvatar
+    ? '本次兑换将扣除 <b>' + SHOP_PRICES.avatar + ' 积分</b>，当前 ' + score + ' 分，兑换后剩余 ' + fmtScore((Number(s.score)||0) - SHOP_PRICES.avatar) + ' 分。'
+    : isName
+      ? '本次兑换将扣除 <b>' + SHOP_PRICES.name + ' 积分</b>，当前 ' + score + ' 分，兑换后剩余 ' + fmtScore((Number(s.score)||0) - SHOP_PRICES.name) + ' 分。'
+      : '修改头像扣 <b>' + SHOP_PRICES.avatar + ' 分</b>，修改昵称扣 <b>' + SHOP_PRICES.name + ' 分</b>；两项都改共 <b>' + (SHOP_PRICES.avatar + SHOP_PRICES.name) + ' 分</b>。当前 ' + score + ' 分，未修改不扣分。';
 }
 function renderEditAvatar(){
   const s = state.students.find(x => x.id === editingStudentId);
@@ -1784,18 +1945,65 @@ function saveStudentEdit(){
   const name = $('editName').value.trim();
   if(!name){ toast('姓名不能为空'); return; }
   if(state.students.some(x => x.id !== s.id && x.name === name)){ toast('已存在同名学生，请换一个姓名'); return; }
-  if(name !== s.name){
-    state.records.forEach(r => { if(r.studentId === s.id) r.name = name; });
-    state.history.forEach(r => { if(r.studentId === s.id) r.name = name; });
-    s.name = name;
+  const oldAvatar = s.avatar ? JSON.stringify(s.avatar) : '';
+  const newAvatar = avatarDraft ? JSON.stringify(avatarDraft) : '';
+  const avatarChanged = oldAvatar !== newAvatar;
+  const nameChanged = name !== s.name;
+  if(editShopKind === 'avatar'){
+    if(!avatarChanged){ toast('头像没有变化，不扣积分'); return; }
+    redeemShop(s, { kind:'avatar', cost:SHOP_PRICES.avatar, item:'积分商店 · 换头像', patch:{ avatar: avatarDraft ? JSON.parse(JSON.stringify(avatarDraft)) : null } });
+    return;
   }
-  s.avatar = avatarDraft ? JSON.parse(JSON.stringify(avatarDraft)) : null;
-  save(); cloudRosterSoon(); render();
+  if(editShopKind === 'name'){
+    if(!nameChanged){ toast('昵称没有变化，不扣积分'); return; }
+    redeemShop(s, { kind:'name', cost:SHOP_PRICES.name, item:'积分商店 · 换昵称', patch:{ name } });
+    return;
+  }
+  if(!avatarChanged && !nameChanged){
+    closeModal('editModal'); editingStudentId = null; avatarDraft = null; editShopKind = '';
+    toast('学生信息未变化，不扣积分');
+    return;
+  }
+  const kind = avatarChanged && nameChanged ? 'combo' : avatarChanged ? 'avatar' : 'name';
+  const cost = (avatarChanged ? SHOP_PRICES.avatar : 0) + (nameChanged ? SHOP_PRICES.name : 0);
+  const label = kind === 'combo' ? '积分商店 · 换头像+换昵称' : kind === 'avatar' ? '积分商店 · 换头像' : '积分商店 · 换昵称';
+  redeemShop(s, { kind, cost, item:label, patch:{ ...(nameChanged ? { name } : {}), ...(avatarChanged ? { avatar: avatarDraft ? JSON.parse(JSON.stringify(avatarDraft)) : null } : {}) } });
+}
+function redeemShop(s, opts){
+  const cost = round1(opts.cost);
+  if((Number(s.score) || 0) < cost){
+    toast('积分不足：需要 ' + cost + ' 分，当前只有 ' + fmtScore(s.score) + ' 分');
+    return false;
+  }
+  const rid = newRid();
+  const now = Date.now();
+  s.score = round1((Number(s.score) || 0) - cost);
+  if(opts.patch && Object.prototype.hasOwnProperty.call(opts.patch, 'name')) s.name = opts.patch.name;
+  if(opts.patch && Object.prototype.hasOwnProperty.call(opts.patch, 'avatar')) s.avatar = opts.patch.avatar ? JSON.parse(JSON.stringify(opts.patch.avatar)) : null;
+  const initial = initialOfName(s.name);
+  state.records.forEach(r => { if(String(r.studentId) === String(s.id)){ r.name = s.name; r.initial = initial; } });
+  state.history.forEach(r => { if(String(r.studentId) === String(s.id)){ r.name = s.name; r.initial = initial; } });
+  const rec = {
+    rid, time:now, name:s.name, studentId:s.id, item:opts.item, delta:-cost,
+    initial, kind:'shop', locked:true, shopKind:opts.kind, cost
+  };
+  state.records.push(rec);
+  if(state.records.length > 300) state.records = state.records.slice(-300);
+  state.history.push({ ...rec });
+  if(state.history.length > 1500) state.history = state.history.slice(-1500);
+  save();
+  cloudQueueOp({
+    type:'shop', rid, time:now, studentId:s.id, item:opts.item, delta:-cost,
+    initial, shopKind:opts.kind, cost, name:s.name, avatar:s.avatar || null
+  });
+  render();
   if(currentStudentId === s.id) renderScoreModal();
   closeModal('editModal');
   editingStudentId = null;
   avatarDraft = null;
-  toast('学生信息已保存');
+  editShopKind = '';
+  toast('兑换成功：' + s.name + ' · ' + opts.item.replace('积分商店 · ', '') + '，扣除 ' + cost + ' 分，剩余 ' + fmtScore(s.score) + ' 分');
+  return true;
 }
 function deleteStudentFromEdit(){
   if(editingStudentId) removeStudent(editingStudentId);
@@ -1808,7 +2016,7 @@ function removeStudent(id){
   state.records = state.records.filter(r => r.studentId !== id);
   state.history = state.history.filter(r => r.studentId !== id);
   if(currentStudentId === id) closeScoreModal();
-  if(editingStudentId === id){ closeModal('editModal'); editingStudentId = null; avatarDraft = null; }
+  if(editingStudentId === id){ closeModal('editModal'); editingStudentId = null; avatarDraft = null; editShopKind = ''; }
   if($('reportModal').classList.contains('show')){
     if(currentReportId === id){ closeModal('reportModal'); currentReportId = null; }
     else openReportModal(currentReportId);
@@ -2840,6 +3048,7 @@ function menuAction(action){
   switch(action){
     case 'import': openImportModal(); break;
     case 'add': openAddStudentModal(); break;
+    case 'shop': openShop(); break;
     case 'sort': toggleSort(); break;
     case 'report': openReportList(); break;
     case 'sound': soundTest(); break;
@@ -2915,7 +3124,11 @@ async function cloudRequest(path, opts){
     stopCloudPolling();
     updateAccountUI();
   }
-  if(!body || body.ok === false) throw new Error((body && body.error) || ('云端错误 ' + res.status));
+  if(!body || body.ok === false){
+    const err = new Error((body && body.error) || ('云端错误 ' + res.status));
+    err.status = res.status;
+    throw err;
+  }
   return body;
 }
 
@@ -2946,6 +3159,13 @@ async function flushCloudOps(){
         writePendingOps(list);
         cloudApplyState(body);
       }catch(err){
+        if(err && [400,403,404,409].includes(err.status)){
+          list.shift();
+          writePendingOps(list);
+          toast(err.message || '有一条同步操作被云端拒绝');
+          cloudPull(true);
+          break;
+        }
         break;
       }
     }
@@ -3139,6 +3359,7 @@ async function cloudInit(){
 function askDeleteRecord(rid){
   const rec = state.records.find(r => r.rid === rid);
   if(!rec) return;
+  if(rec.kind === 'shop' || rec.locked){ toast('积分商店消费记录不能删除，避免刷分'); return; }
   const isPick = rec.kind === 'pick' || rec.undeletable;
   if(!isPick){ deleteRecord(rid, false); return; }
   if(!cloudToken){
