@@ -602,22 +602,35 @@ function migrateLegacyProfile(forceSource){
       const probe = scoreFolderOf(dir);
       if(!probe) continue;
       if(path.resolve(probe) === path.resolve(userData)) continue;
+      // 先确认源数据可读：能解析出 JSON 或有 leveldb 文件；两者都无就换下一个
+      const parsedFirst = extractLegacyState(probe);
+      if(!parsedFirst && !fs.existsSync(leveldbPathOf(probe))) continue;
       // 先把当前空的 Local Storage 挪走做备份，再整份搬入旧数据
       const cur = path.join(userData, 'Local Storage');
+      const bak = path.join(userData, 'Local Storage.迁移前备份');
+      let didBak = false;
       if(fs.existsSync(cur)){
-        const bak = path.join(userData, 'Local Storage.迁移前备份');
         try{
           fs.rmSync(bak, { recursive: true, force: true });
           fs.renameSync(cur, bak);
+          didBak = true;
         }catch(e){
-          try{ fs.cpSync(cur, bak, { recursive: true, force: true }); }catch(e2){}
+          try{ fs.cpSync(cur, bak, { recursive: true, force: true }); didBak = true; }catch(e2){}
           try{ fs.rmSync(cur, { recursive: true, force: true }); }catch(e3){}
         }
       }
       const legacyJsonFile = path.join(userData, 'legacy-state.json');
       try{ fs.rmSync(legacyJsonFile, { force: true }); }catch(e){}
-      copyLeveldbInto(probe, userData);
-      const parsed = extractLegacyState(probe);
+      const copied = copyLeveldbInto(probe, userData);
+      const parsed = parsedFirst;
+      if(!copied && !parsed){
+        // 复制和解析都失败：把备份挪回原位，别让用户看到空数据
+        if(didBak){
+          try{ fs.rmSync(cur, { recursive: true, force: true }); }catch(e){}
+          try{ fs.renameSync(bak, cur); }catch(e){}
+        }
+        continue;
+      }
       if(parsed){
         try{ fs.writeFileSync(legacyJsonFile, JSON.stringify(parsed)); }catch(e){}
       }
