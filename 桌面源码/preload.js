@@ -10,6 +10,11 @@ contextBridge.exposeInMainWorld('appShell', {
   floatMenu: () => ipcRenderer.send('float:menu'),
   setFloatZoom: (zoom) => ipcRenderer.invoke('float:zoom', zoom),
   openLegacyExport: () => ipcRenderer.invoke('legacy:open'),
+  legacyInfo: () => ipcRenderer.invoke('legacy:info'),
+  readLegacyState: () => ipcRenderer.sendSync('legacy:state-sync'),
+  consumeLegacyState: () => ipcRenderer.invoke('legacy:state-consume'),
+  legacyPickDir: () => ipcRenderer.invoke('legacy:pick-dir'),
+  importLegacyDir: (dir) => ipcRenderer.invoke('legacy:import-dir', dir),
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
 
   appInfo: () => ipcRenderer.invoke('app:info'),
