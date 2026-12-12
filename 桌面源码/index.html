@@ -201,6 +201,9 @@ header .btn.ghost:hover{background:var(--header-2);border-color:#8d78b1}
 .empty-tip .i{width:1.8rem;height:1.8rem;color:var(--muted-2)}
 
 /* ============ 排行榜 / 记录 ============ */
+.sheet-scroll{max-height:22rem;overflow-y:auto}
+.sheet-scroll::-webkit-scrollbar{width:5px}
+.sheet-scroll::-webkit-scrollbar-thumb{background:#c9bee0;border-radius:3px}
 .rank-row{display:flex;align-items:center;gap:.55rem;padding:.42rem .3rem;border-radius:.55rem;border:1px solid transparent;margin-bottom:.12rem}
 .rank-row:hover{background:#faf7ff;border-color:#e8e1f4}
 .rank-row.top1{background:#fff8e6;border-color:#f4dfae}
@@ -701,6 +704,9 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <svg class="i"><use href="#i-chevron-down"></use></svg>
       </button>
       <div class="menu-pop" id="menuPop">
+        <button class="menu-item" onclick="menuAction('rank')"><svg class="i"><use href="#i-trophy"></use></svg>积分排行榜</button>
+        <button class="menu-item" onclick="menuAction('records')"><svg class="i"><use href="#i-clock"></use></svg>最近操作记录</button>
+        <div class="menu-sep"></div>
         <button class="menu-item" onclick="menuAction('import')"><svg class="i"><use href="#i-upload"></use></svg>导入学生名单</button>
         <button class="menu-item" onclick="menuAction('add')"><svg class="i"><use href="#i-user-plus"></use></svg>添加学生</button>
         <button class="menu-item" onclick="menuAction('shop')"><svg class="i"><use href="#i-gift"></use></svg>积分商店</button>
@@ -738,29 +744,29 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <h2><svg class="i"><use href="#i-users"></use></svg>学生名单</h2>
         <span class="count-pill" id="stuCount">0 人</span>
         <span class="spacer"></span>
-        <span class="panel-hint">点击学生卡片即可加减分</span>
+        
       </div>
       <div class="students" id="studentGrid"></div>
     </div>
   </main>
 
-  <div class="side">
-    <div class="panel">
-      <div class="panel-head">
-        <h2><svg class="i"><use href="#i-trophy"></use></svg>积分排行榜</h2>
-        <span class="spacer"></span>
-        <span class="panel-hint">前 10 名</span>
-      </div>
-      <div id="rankList"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-head">
-        <h2><svg class="i"><use href="#i-clock"></use></svg>最近操作记录</h2>
-        <span class="spacer"></span>
-        <span class="panel-hint">悬停可删除</span>
-      </div>
-      <div class="records" id="records"></div>
-    </div>
+</div>
+
+<!-- 积分排行榜 -->
+<div class="modal-mask" id="rankModal">
+  <div class="modal modal-pad" style="max-width:26rem">
+    <h3><svg class="i"><use href="#i-trophy"></use></svg>积分排行榜</h3>
+    <div class="sheet-scroll"><div id="rankList"></div></div>
+    <div class="actions"><button class="btn" onclick="closeModal('rankModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 最近操作记录 -->
+<div class="modal-mask" id="recordsModal">
+  <div class="modal modal-pad" style="max-width:34rem">
+    <h3><svg class="i"><use href="#i-clock"></use></svg>最近操作记录</h3>
+    <div class="records" id="records"></div>
+    <div class="actions"><button class="btn" onclick="closeModal('recordsModal')">关闭</button></div>
   </div>
 </div>
 
@@ -771,7 +777,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="badge">分</div>
       <div>
         <h3>登录班级积分大师</h3>
-        <p>与手机网页版实时同步加减分 · 登录状态会保持</p>
+        <p>与手机端实时同步</p>
       </div>
     </div>
     <div class="auth-tabs">
@@ -843,7 +849,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
           <input class="input" id="customScore" type="number" min="0.1" step="0.5" placeholder="分值">
           <button class="btn add" onclick="applyCustom('add')">加分</button>
           <button class="btn sub" onclick="applyCustom('sub')">扣分</button>
-          <span class="custom-hint">输入任意分值后加/扣</span>
+          
         </div>
       </div>
       <div class="score-foot">
@@ -906,7 +912,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <div class="modal-mask" id="shopModal">
   <div class="modal modal-pad shop-modal">
     <h3><svg class="i"><use href="#i-gift"></use></svg>积分商店</h3>
-    <div class="sub">用学生自己的积分兑换头像和昵称。兑换后该笔消费会记入记录，且不可删除。</div>
+    <div class="sub">兑换后记入记录，不可删除。</div>
     <div class="shop-cards">
       <div class="shop-card">
         <div class="shop-card-icon avatar-icon"><svg class="i"><use href="#i-image"></use></svg></div>
@@ -929,7 +935,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <div class="modal-mask" id="importModal">
   <div class="modal modal-pad">
     <h3><svg class="i"><use href="#i-upload"></use></svg>导入学生名单</h3>
-    <div class="sub">粘贴名单（每行一个姓名，也可用逗号、空格分隔），或上传 .txt / .csv 文件，自动提取每行第一列姓名。</div>
+    <div class="sub">每行一个姓名，可用逗号或空格分隔，也可上传 .txt / .csv。</div>
     <input class="file-input" type="file" id="fileInput" accept=".txt,.csv,text/plain" onchange="handleFile(this)">
     <textarea id="importText" placeholder="例如：&#10;张三&#10;李四&#10;王五"></textarea>
     <div class="actions">
@@ -943,7 +949,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <div class="modal-mask" id="itemModal">
   <div class="modal modal-pad" style="max-width:32rem">
     <h3 id="itemModalTitle"><svg class="i"><use href="#i-sliders"></use></svg>管理加减分项目</h3>
-    <div class="sub">在这里新增、修改或删除加减分选项，保存后学生评分面板会同步更新。</div>
+    
     <div class="item-form">
       <div class="field">
         <label>项目名称</label>
@@ -984,7 +990,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-row">
         <div>
           <div class="label">播报音色</div>
-          <div class="desc">洛天依、重音テト、初音未来、罗小黑实时都会逐句联网合成，读姓名、项目、本次分值和当前总分；固定句只有洛天依，离线可用</div>
+          <div class="desc">在线音色联网合成，本地音色断网可用</div>
         </div>
         <select id="setVoice">
           <option value="realtime">实时语音 · 读姓名和当前分数</option>
@@ -1002,7 +1008,6 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
           <option value="yunxi">微软讲述人 · 云希（实时）</option>
         </select>
       </div>
-      <div class="setting-note">在线音色会把要朗读的姓名和分数发送到公开语音合成服务，首次会多等几秒；角色声线为参考声线克隆，不是官方声库。网络不稳时可在下方「下载离线语音包」，把姓名、项目、分值和分数段全部合成到本机，之后断网也能播报。</div>
       <div class="setting-row">
         <div class="label">加分音效</div>
         <button class="switch" id="setSfx" onclick="toggleSetting('sfx')" title="加分音效开关"></button>
@@ -1014,7 +1019,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-row">
         <div>
           <div class="label">在线连不上时用本地声线</div>
-          <div class="desc">在线合成超时或失败时，直接用已下载的本地模型接力，不再干等</div>
+          <div class="desc">在线失败时自动改用本地模型</div>
         </div>
         <button class="switch" id="setVoiceFallback" onclick="toggleSetting('voiceFallback')" title="在线失败自动本地"></button>
       </div>
@@ -1026,7 +1031,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-row" style="margin-top:.5rem">
         <div>
           <div class="label">本地语音引擎（离线实时）</div>
-          <div class="desc">每个模型约 120MB，下载到本机后断网也能逐句实时推理，点哪个下哪个</div>
+          <div class="desc">每个模型约 120MB，按需下载</div>
         </div>
       </div>
       <div id="localTtsList"></div>
@@ -1039,7 +1044,6 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-row">
         <div>
           <div class="label">缩放方式</div>
-          <div class="desc">自动模式会根据屏幕 DPI 和窗口宽度调整</div>
         </div>
         <select id="setScale">
           <option value="auto">自动（推荐）</option>
@@ -1060,12 +1064,9 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-row">
         <div>
           <div class="label">桌面浮标</div>
-          <div class="desc" id="floatHint">关闭主界面后仍留在桌面，单击打开</div>
+          <div class="desc" id="floatHint">开启后会显示置顶悬浮球</div>
         </div>
         <button class="btn small ghost" id="floatToggleBtn" onclick="toggleDesktopFloat()">开启</button>
-      </div>
-      <div class="setting-note">
-        应用版内置独立桌面浮标，不依赖浏览器，也不需要额外的 PowerShell 脚本；浏览器版会退化为网页置顶面板，关闭页面后会消失。浮标大小会跟随上面的界面缩放一起变化。
       </div>
     </div>
     <div class="setting-section">
@@ -1073,29 +1074,29 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-row">
         <div>
           <div class="label">网络加速</div>
-          <div class="desc">多线程下载 + 镜像回退，并把 GitHub / Steam / Google 写入本机 hosts 加速</div>
+          <div class="desc">多线程下载 + hosts 加速</div>
         </div>
         <button class="switch" id="setNetAccel" onclick="toggleSetting('netAccel')" title="网络加速开关"></button>
       </div>
-      <div class="setting-note" id="netAccelState">加速项：GitHub、Steam、Google、Hugging Face 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。没有管理员权限时只启用应用内多线路。</div>
+      <div class="setting-note" id="netAccelState">加速项：GitHub、Steam、Google、Hugging Face</div>
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-users"></use></svg>云端同步 / 手机网页版</div>
       <div class="setting-row">
         <div>
           <div class="label">手机网页版</div>
-          <div class="desc">score.pmco.dpdns.org · 手机加减分、首字母筛选记录、排行榜、悬浮菜单</div>
+          <div class="desc">手机加减分与电脑端实时同步</div>
         </div>
         <button class="btn small" onclick="openMobileSite()"><svg class="i"><use href="#i-external"></use></svg>打开</button>
       </div>
       <div class="setting-row">
         <div>
           <div class="label">当前账号</div>
-          <div class="desc" id="cloudAccountState">未登录（点右侧登录，登录状态会保持）</div>
+          <div class="desc" id="cloudAccountState">未登录</div>
         </div>
         <button class="btn small" onclick="openAuthOverlay()"><svg class="i"><use href="#i-users"></use></svg>登录 / 切换</button>
       </div>
-      <div class="setting-note">电脑端和手机端使用同一套学生与积分数据；手机端不播放语音。删除随机点名记录需要董子琪设定的管理员密码。</div>
+      
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-refresh"></use></svg>版本更新</div>
@@ -1109,7 +1110,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="setting-actions">
         <button class="btn small" id="btnCheckUpdate" onclick="checkUpdateNow()"><svg class="i"><use href="#i-refresh"></use></svg>立即检查更新</button>
       </div>
-      <div class="setting-note">从 GitHub 检查新版本：只改页面时走增量更新（约 1.5 MB），主程序变化时下载安装包并静默安装。</div>
+      
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-database"></use></svg>数据备份</div>
@@ -1118,21 +1119,20 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <button class="btn small" onclick="document.getElementById('importDataFile').click()"><svg class="i"><use href="#i-upload"></use></svg>导入备份</button>
         <input type="file" id="importDataFile" accept=".json,application/json" hidden onchange="handleDataImport(this)">
       </div>
-      <div class="setting-note">数据保存在本机；应用版保存在应用数据目录，浏览器版保存在浏览器本地存储。建议定期导出备份。</div>
+      <div class="setting-note">数据保存在本机，建议定期导出备份。</div>
     </div>
     <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-database"></use></svg>迁移旧版数据</div>
       <div class="setting-row" id="legacyAutoRow">
         <div>
           <div class="label">旧版电脑端数据（自动迁移）</div>
-          <div class="desc" id="legacyMigrateDesc">首次启动会自动查找旧版安装版、便携版的数据文件夹并迁入；找不到时点右侧手动选择。</div>
+          <div class="desc" id="legacyMigrateDesc">首次启动自动迁移，已有数据不覆盖</div>
         </div>
         <button class="btn small" onclick="importLegacyDirNative()"><svg class="i"><use href="#i-folder"></use></svg>选择旧数据</button>
       </div>
       <div class="setting-row">
         <div>
           <div class="label">导入旧版备份</div>
-          <div class="desc">旧版没有导出按钮？先打开「旧版导出页」下载 JSON，再在这里选择文件</div>
         </div>
       </div>
       <div class="setting-actions">
@@ -1140,7 +1140,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <button class="btn small" onclick="document.getElementById('legacyDataFile').click()"><svg class="i"><use href="#i-upload"></use></svg>选择文件</button>
         <input type="file" id="legacyDataFile" accept=".json,application/json" hidden onchange="handleLegacyImport(this)">
       </div>
-      <div class="setting-note">旧版导出页会读取浏览器里的旧数据并生成 JSON；应用版会在桌面生成这个文件并尝试打开。请用你以前打开旧版 HTML 的那个浏览器打开它。迁移会覆盖当前学生、积分、项目和记录，导入前建议先导出当前备份。</div>
+      <div class="setting-note">导入会覆盖当前学生、积分和记录。</div>
     </div>
     </div>
     <div class="actions">
@@ -1153,7 +1153,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <div class="modal-mask" id="reportModal">
   <div class="modal report-modal modal-pad">
     <h3><svg class="i"><use href="#i-file-text"></use></svg>个人积分档案 · 家长反馈</h3>
-    <div class="sub">根据加减分记录自动生成委婉的家长反馈，可直接编辑后复制。</div>
+    
     <select id="reportStuSel" onchange="openReportModal(Number(this.value))"></select>
     <div class="report-stats" id="reportStats"></div>
     <div class="rs-detail" id="reportDetail"></div>
@@ -1170,7 +1170,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <div class="modal-mask" id="resetModal">
   <div class="modal modal-pad">
     <h3><svg class="i"><use href="#i-rotate"></use></svg>积分清零</h3>
-    <div class="sub">确定要把所有学生的积分清零吗？学生名单和项目设置会保留，此操作不可撤销。</div>
+    <div class="sub">清空所有学生积分，名单和项目保留，不可撤销。</div>
     <label class="check-line">
       <input type="checkbox" id="alsoClearHistory">
       同时清空历史行为档案（清空后将无法生成家长反馈，请谨慎勾选）
@@ -1602,7 +1602,7 @@ function renderStudents(){
   }).join('');
 }
 function renderRank(){
-  const rank = sortByScoreList(state.students).slice(0,10);
+  const rank = sortByScoreList(state.students);
   const hasScores = state.students.some(s => s.score !== 0);
   $('rankList').innerHTML = rank.length ? rank.map((s, i) => {
     const top = i < 3 && hasScores;
@@ -2797,11 +2797,11 @@ async function refreshNetAccelState(){
   const el = $('netAccelState');
   if(!el) return;
   const shell = nativeShell();
-  const base = '加速项：GitHub、Steam、Google、Hugging Face 及其常用子域。开启后会写入本机 hosts（需要管理员权限），并在每次启动时刷新 IP；关闭会精确移除，不碰其它记录。';
-  if(!shell || !shell.netAccelStatus){ el.textContent = base + ' 网页版只使用系统网络。'; return; }
+  const base = '加速项：GitHub、Steam、Google、Hugging Face';
+  if(!shell || !shell.netAccelStatus){ el.textContent = base; return; }
   try{
     const st = await shell.netAccelStatus();
-    el.textContent = st.applied ? (base + ' 当前状态：已写入 hosts。') : (base + ' 当前状态：未写入 hosts。');
+    el.textContent = base + (st.applied ? ' · 已写入 hosts' : ' · 未写入 hosts');
   }catch(e){ el.textContent = base; }
 }
 async function updateVoiceCacheState(){
@@ -3072,6 +3072,8 @@ document.addEventListener('click', e => {
 function menuAction(action){
   closeMenu();
   switch(action){
+    case 'rank': renderRank(); openModal('rankModal'); break;
+    case 'records': renderRecords(); openModal('recordsModal'); break;
     case 'import': openImportModal(); break;
     case 'add': openAddStudentModal(); break;
     case 'shop': openShop(); break;
@@ -3281,7 +3283,7 @@ function updateAccountUI(){
   const btn = $('accountBtn');
   if(btn) btn.title = cloudMe ? ('已登录：' + cloudMe.name + (cloudMe.role === 'admin' ? '（管理员）' : '') + '，点此退出') : '登录后与手机端同步';
   const st = $('cloudAccountState');
-  if(st) st.textContent = cloudMe ? ('已登录：' + cloudMe.name + (cloudMe.role === 'admin' ? '（管理员 · 删除点名记录需管理员密码）' : '（老师）')) : '未登录（点右侧登录，登录状态会保持）';
+  if(st) st.textContent = cloudMe ? ('已登录：' + cloudMe.name + (cloudMe.role === 'admin' ? '（管理员）' : '')) : '未登录';
 }
 function openMobileSite(){
   const url = 'https://score.pmco.dpdns.org';
@@ -3431,13 +3433,13 @@ function updateFloatButton(){
     nativeShell().getFloatState().then(open => {
       btn.disabled = false;
       btn.textContent = open ? '已开启' : '开启';
-      if(hint) hint.textContent = open ? '桌面浮标运行中，单击可打开主界面' : '关闭主界面后仍留在桌面，单击打开';
+      if(hint) hint.textContent = open ? '显示中，单击可打开主界面' : '开启后会显示置顶悬浮球';
     }).catch(() => { btn.disabled = false; btn.textContent = '开启'; });
     return;
   }
   const open = !!(pipWin && !pipWin.closed);
   btn.textContent = open ? '已开启' : '开启';
-  if(hint) hint.textContent = open ? '悬浮图标运行中，点击可展开或聚焦' : '浏览器运行期间常驻其他窗口之上';
+  if(hint) hint.textContent = open ? '显示中，单击可打开主界面' : '开启后会显示置顶悬浮球';
 }
 async function toggleDesktopFloat(){
   const shell = nativeShell();
