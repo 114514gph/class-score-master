@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, screen, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const updater = require('./updater');
@@ -235,6 +235,68 @@ function registerIpc(){
     if(!/^https?:\/\//i.test(target)) throw new Error('只允许打开网页链接');
     return shell.openExternal(target);
   });
+  ipcMain.handle('legacy:info', () => {
+    let userData = '';
+    try{ userData = app.getPath('userData'); }catch(e){}
+    return { thisRun: legacyMigratedThisRun, last: userData ? readMigrationMark(userData) : null };
+  });
+  ipcMain.on('legacy:state-sync', (e) => {
+    try{
+      const p = path.join(app.getPath('userData'), 'legacy-state.json');
+      e.returnValue = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+    }catch(err){ e.returnValue = null; }
+  });
+  ipcMain.handle('legacy:state-consume', () => {
+    try{ fs.rmSync(path.join(app.getPath('userData'), 'legacy-state.json'), { force: true }); }catch(e){}
+    return true;
+  });
+  ipcMain.handle('legacy:pick-dir', async () => {
+    let picked = '';
+    try{
+      const r = await dialog.showOpenDialog(mainWin, {
+        title: '选择旧版「班级积分大师」数据文件夹',
+        message: '可选旧版便携版 exe 旁边的 data 文件夹，或旧版应用数据文件夹',
+        properties: ['openDirectory'],
+        buttonLabel: '使用这个文件夹'
+      });
+      if(r.canceled || !r.filePaths.length) return { ok:false, message:'已取消选择' };
+      picked = r.filePaths[0];
+    }catch(e){
+      return { ok:false, message:'无法打开选择窗口' };
+    }
+    if(!fs.existsSync(picked)) return { ok:false, message:'文件夹不存在：' + picked };
+    const probe = scoreFolderOf(picked);
+    if(!probe) return { ok:false, message:'这个文件夹里没有找到旧版班级数据（需要包含 Local Storage 或 data 文件夹）' };
+    const parsed = extractLegacyState(probe);
+    return {
+      ok: true,
+      dir: picked,
+      probe,
+      students: parsed && Array.isArray(parsed.students) ? parsed.students.length : null
+    };
+  });
+  ipcMain.handle('legacy:import-dir', async (e, dir) => {
+    let target = typeof dir === 'string' ? dir : '';
+    if(!target){
+      try{
+        const r = await dialog.showOpenDialog(mainWin, {
+          title: '选择旧版「班级积分大师」数据文件夹',
+          message: '可选旧版便携版 exe 旁边的 data 文件夹，或旧版应用数据文件夹',
+          properties: ['openDirectory'],
+          buttonLabel: '使用这个文件夹'
+        });
+        if(r.canceled || !r.filePaths.length) return { ok:false, message:'已取消选择' };
+        target = r.filePaths[0];
+      }catch(err){
+        return { ok:false, message:'无法打开选择窗口' };
+      }
+    }
+    const info = migrateLegacyProfile(target);
+    if(!info){
+      return { ok:false, message:'这个文件夹里没有找到旧版班级数据（需要包含 Local Storage 或 data 文件夹）' };
+    }
+    return { ok:true, ...info };
+  });
   ipcMain.handle('legacy:open', async () => {
     // 旧版网页的数据存在浏览器 localStorage 里，Electron 读不到；
     // 把导出页复制到桌面，交给用户用“以前打开旧版的浏览器”打开。
@@ -375,6 +437,205 @@ try{
     app.setPath('userData', dataDir);
   }
 }catch(e){}
+
+/* ================= 旧版电脑端数据自动迁移 =================
+ * 班级数据保存在 Electron 的 localStorage（userData/Local Storage/leveldb）里。
+ * 旧版本可能把数据放在：中文 AppData、英文 AppData、便携版 exe 旁的 data、
+ * 旧中文安装目录的 data 等位置。这里在 Chromium 打开数据库之前把文件搬过来，
+ * 并额外解析一份 JSON 兜底，保证换安装方式（便携版 ⇄ 安装版）也不丢数据。
+ */
+function leveldbPathOf(dir){
+  return path.join(dir, 'Local Storage', 'leveldb');
+}
+function leveldbStateFiles(dir){
+  const p = leveldbPathOf(dir);
+  try{
+    return fs.readdirSync(p).filter(f => /\.(ldb|log)$/.test(f)).map(f => path.join(p, f));
+  }catch(e){ return []; }
+}
+function dirHasScoreData(dir){
+  for(const f of leveldbStateFiles(dir)){
+    try{
+      const buf = fs.readFileSync(f);
+      if(buf.toString('latin1').includes('classScoreData')) return true;
+      if(buf.toString('utf16le').includes('classScoreData')) return true;
+    }catch(e){}
+  }
+  return false;
+}
+function balancedJsonAt(text, at){
+  let depth = 0, inStr = false, esc = false;
+  for(let i = at; i < text.length; i++){
+    const c = text[i];
+    if(inStr){
+      if(esc) esc = false;
+      else if(c === '\\') esc = true;
+      else if(c === '"') inStr = false;
+      continue;
+    }
+    if(c === '"') inStr = true;
+    else if(c === '{') depth++;
+    else if(c === '}'){
+      depth--;
+      if(depth === 0) return text.slice(at, i + 1);
+    }
+  }
+  return '';
+}
+function extractLegacyState(dir){
+  for(const f of leveldbStateFiles(dir)){
+    let buf;
+    try{ buf = fs.readFileSync(f); }catch(e){ continue; }
+    for(const enc of ['utf8', 'utf16le']){
+      const text = buf.toString(enc);
+      const at = text.indexOf('{"students"');
+      if(at < 0) continue;
+      const json = balancedJsonAt(text, at);
+      if(!json) continue;
+      try{
+        const obj = JSON.parse(json);
+        if(obj && Array.isArray(obj.students)) return obj;
+      }catch(e){}
+    }
+  }
+  return null;
+}
+function copyLeveldbInto(srcDir, dstDir){
+  const src = leveldbPathOf(srcDir);
+  if(!fs.existsSync(src)) return false;
+  const dst = leveldbPathOf(dstDir);
+  fs.mkdirSync(dst, { recursive: true });
+  let files = [];
+  try{ files = fs.readdirSync(src); }catch(e){ return false; }
+  for(const f of files){
+    if(/^(LOCK|LOG|LOG\.old)$/.test(f)) continue;
+    try{ fs.copyFileSync(path.join(src, f), path.join(dst, f)); }catch(e){}
+  }
+  for(const f of ['LOCK', 'LOG', 'LOG.old']){
+    try{ fs.rmSync(path.join(dst, f), { force: true }); }catch(e){}
+  }
+  return true;
+}
+function scoreFolderOf(dir){
+  if(!dir) return null;
+  try{
+    if(dirHasScoreData(dir)) return dir;
+    const sub = path.join(dir, 'data');
+    if(dirHasScoreData(sub)) return sub;
+  }catch(e){}
+  return null;
+}
+function legacyCandidates(){
+  const out = [];
+  const add = p => { if(p && !out.includes(p)) out.push(p); };
+  const env = process.env;
+  let appData = '';
+  try{ appData = app.getPath('appData'); }catch(e){}
+  if(appData){
+    for(const n of ['班级积分大师', 'class-score-master', 'ClassScoreMaster', '班级积分大师-data', 'ClassScoreMaster-data']){
+      add(path.join(appData, n));
+    }
+    try{
+      for(const n of fs.readdirSync(appData)){
+        if(/班级积分大师|class[-_ ]?score/i.test(n)) add(path.join(appData, n));
+      }
+    }catch(e){}
+  }
+  let exeDir = '';
+  try{ exeDir = path.dirname(app.getPath('exe')); }catch(e){}
+  if(exeDir){
+    add(path.join(exeDir, 'data'));
+    add(path.join(exeDir, '班级积分大师-data'));
+  }
+  if(env.LOCALAPPDATA){
+    add(path.join(env.LOCALAPPDATA, 'Programs', '班级积分大师'));
+    add(path.join(env.LOCALAPPDATA, 'Programs', '班级积分大师', 'data'));
+  }
+  const pf = env.ProgramW6432 || env.ProgramFiles;
+  if(pf){
+    add(path.join(pf, '班级积分大师'));
+    add(path.join(pf, '班级积分大师', 'data'));
+  }
+  const bases = [];
+  try{ bases.push(app.getPath('desktop')); }catch(e){}
+  try{ bases.push(app.getPath('documents')); }catch(e){}
+  try{ bases.push(app.getPath('downloads')); }catch(e){}
+  if(env.USERPROFILE){
+    bases.push(path.join(env.USERPROFILE, 'Desktop'), path.join(env.USERPROFILE, 'Documents'), path.join(env.USERPROFILE, 'Downloads'));
+  }
+  for(const base of bases){
+    try{
+      for(const n of fs.readdirSync(base)){
+        if(!/班级积分大师|class[-_ ]?score/i.test(n)) continue;
+        const full = path.join(base, n);
+        let st = null;
+        try{ st = fs.statSync(full); }catch(e){ continue; }
+        if(!st.isDirectory()) continue;
+        add(full);
+        add(path.join(full, 'data'));
+      }
+    }catch(e){}
+  }
+  return out;
+}
+function readMigrationMark(userData){
+  try{
+    const p = path.join(userData, 'legacy-migration.json');
+    if(fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+  }catch(e){}
+  return null;
+}
+let legacyMigratedThisRun = null;
+function migrateLegacyProfile(forceSource){
+  let userData = '';
+  try{ userData = app.getPath('userData'); }catch(e){ return null; }
+  if(!userData) return null;
+  if(!forceSource){
+    if(readMigrationMark(userData)) return null;        // 已迁移过，不再重复
+    if(dirHasScoreData(userData)) return null;          // 本机已有数据，绝不覆盖
+  }
+  const sources = forceSource ? [forceSource] : legacyCandidates();
+  for(const dir of sources){
+    try{
+      if(!dir || path.resolve(dir) === path.resolve(userData)) continue;
+      if(!fs.existsSync(dir)) continue;
+      const probe = scoreFolderOf(dir);
+      if(!probe) continue;
+      if(path.resolve(probe) === path.resolve(userData)) continue;
+      // 先把当前空的 Local Storage 挪走做备份，再整份搬入旧数据
+      const cur = path.join(userData, 'Local Storage');
+      if(fs.existsSync(cur)){
+        const bak = path.join(userData, 'Local Storage.迁移前备份');
+        try{
+          fs.rmSync(bak, { recursive: true, force: true });
+          fs.renameSync(cur, bak);
+        }catch(e){
+          try{ fs.cpSync(cur, bak, { recursive: true, force: true }); }catch(e2){}
+          try{ fs.rmSync(cur, { recursive: true, force: true }); }catch(e3){}
+        }
+      }
+      const legacyJsonFile = path.join(userData, 'legacy-state.json');
+      try{ fs.rmSync(legacyJsonFile, { force: true }); }catch(e){}
+      copyLeveldbInto(probe, userData);
+      const parsed = extractLegacyState(probe);
+      if(parsed){
+        try{ fs.writeFileSync(legacyJsonFile, JSON.stringify(parsed)); }catch(e){}
+      }
+      const info = {
+        migrated: true,
+        from: probe,
+        at: Date.now(),
+        students: parsed && Array.isArray(parsed.students) ? parsed.students.length : null,
+        records: parsed && Array.isArray(parsed.records) ? parsed.records.length : null
+      };
+      legacyMigratedThisRun = info;
+      try{ fs.writeFileSync(path.join(userData, 'legacy-migration.json'), JSON.stringify(info)); }catch(e){}
+      return info;
+    }catch(e){}
+  }
+  return null;
+}
+try{ migrateLegacyProfile(); }catch(e){}
 
 const gotLock = app.requestSingleInstanceLock();
 if(!gotLock){
