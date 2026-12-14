@@ -815,7 +815,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <div class="modal-mask" id="pickPwdModal">
   <div class="modal modal-pad" style="max-width:24rem">
     <h3><svg class="i"><use href="#i-alert"></use></svg>需要管理员密码</h3>
-    <p style="font-size:.8rem;color:var(--muted);line-height:1.7;margin:.4rem 0 .8rem">删除随机点名记录需要验证管理员密码（由第一位注册老师董子琪设定）。</p>
+    <p style="font-size:.8rem;color:var(--muted);line-height:1.7;margin:.4rem 0 .8rem">与老师登录密码相同。</p>
     <input id="pickAdminPwd" type="password" maxlength="60" placeholder="输入管理员密码"
       style="width:100%;height:2.6rem;border:1px solid var(--line);border-radius:.55rem;padding:0 .7rem;font-size:.9rem;outline:none;margin-bottom:.9rem"
       onkeydown="if(event.key==='Enter') confirmDeletePick()">
@@ -3450,12 +3450,8 @@ function askDeleteRecord(rid){
   const isPick = rec.kind === 'pick' || rec.undeletable;
   if(!isPick){ deleteRecord(rid, false); return; }
   if(!cloudToken){
-    toast('删除随机点名记录需要先登录（管理员密码在手机上设定）');
+    toast('删除随机点名记录需要先登录');
     openAuthOverlay();
-    return;
-  }
-  if(!cloudMe || cloudMe.role !== 'admin'){
-    toast('只有管理员可以删除随机点名记录');
     return;
   }
   pendingPickRid = rid;
