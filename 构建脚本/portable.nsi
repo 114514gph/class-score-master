@@ -3,7 +3,7 @@ Unicode true
 !include "WinVer.nsh"
 !addplugindir "plugins"
 Name "班级积分大师"
-OutFile "班级积分大师-便携版-2.3.001.exe"
+OutFile "班级积分大师-便携版-2.4.0.exe"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompress off
@@ -11,7 +11,7 @@ CRCCheck off
 WindowIcon Off
 AutoCloseWindow True
 Icon "appsrc\icon.ico"
-VIProductVersion "2.3.0.1"
+VIProductVersion "2.4.0.0"
 VIAddVersionKey "ProductName" "班级积分大师"
 VIAddVersionKey "FileDescription" "班级积分大师便携版"
 VIAddVersionKey "FileVersion" "2.3.0.1"
