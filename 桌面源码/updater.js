@@ -1,8 +1,7 @@
 'use strict';
 /**
- * 自动升级：GitHub Release 检查 + 前端增量更新 + 主进程变更时静默安装
- * - 前端（index.html）变化：只下载约 1.5MB 的页面覆盖到 userData/web，重启级生效
- * - 主进程（main.js 等）变化：下载安装版并 /S 静默安装
+ * 自动升级：GitHub Release 检查 + 全量安装包更新
+ * - 发现新版本直接下载安装版 exe，/S 静默安装，不再做前端增量覆盖
  * - 下载统一走 256 线程引擎，失败回落 8 线程
  */
 const { app, BrowserWindow } = require('electron');
@@ -14,13 +13,6 @@ const { downloadFile } = require('./net/downloader');
 
 const REPO = '114514gph/class-score-master';
 const BRANCH = 'main';
-const RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/';
-const RAW_MIRRORS = [
-  'https://gh-proxy.com/https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/',
-  'https://ghfast.top/https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/'
-];
-const HTML_PATH = '班级积分大师.html';
-const MAINJS_PATH = '桌面源码/main.js';
 
 let status = { state:'idle', message:'', progress:0, latest:'', notes:'' };
 let listeners = new Set();
@@ -60,22 +52,6 @@ function overlayIndex(){
   }catch(e){ return ''; }
 }
 
-async function fetchText(url, accel){
-  const urls = accel ? [...RAW_MIRRORS.map(m => m + url.slice(RAW_BASE.length)), url] : [url];
-  let lastErr;
-  for(const u of urls){
-    try{
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 20000);
-      const res = await fetch(u, { signal: ctrl.signal, redirect:'follow', headers:{ 'User-Agent':'ClassScoreMaster-Updater' } });
-      clearTimeout(t);
-      if(!res.ok) throw new Error('HTTP ' + res.status);
-      return await res.text();
-    }catch(e){ lastErr = e; }
-  }
-  throw lastErr || new Error('网络不可用');
-}
-
 async function latestRelease(accel){
   const api = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const ctrl = new AbortController();
@@ -97,38 +73,6 @@ function cmpVersion(a, b){
     if(d) return d > 0 ? 1 : -1;
   }
   return 0;
-}
-
-async function ensureVoiceAssets(dir){
-  // 覆盖层需要相对路径的 voice/ 与 float-icon.png；从安装目录复制一次
-  const src = path.join(__dirname);
-  const voiceSrc = path.join(src, 'voice');
-  const voiceDst = path.join(dir, 'voice');
-  if(fs.existsSync(voiceSrc) && !fs.existsSync(voiceDst)){
-    fs.mkdirSync(voiceDst, { recursive:true });
-    for(const f of fs.readdirSync(voiceSrc)){
-      fs.copyFileSync(path.join(voiceSrc, f), path.join(voiceDst, f));
-    }
-  }
-  const icon = path.join(src, 'float-icon.png');
-  if(fs.existsSync(icon)) fs.copyFileSync(icon, path.join(dir, 'float-icon.png'));
-}
-
-async function applyWebDelta(accel, onProgress){
-  emit({ state:'downloading', message:'正在下载增量更新…', progress:0 });
-  const tmp = path.join(app.getPath('temp'), 'csm-index-' + Date.now() + '.html');
-  const remote = await fetchText(RAW_BASE + encodeURI(HTML_PATH), accel);
-  onProgress && onProgress({ received:remote.length, total:remote.length });
-  fs.mkdirSync(path.dirname(tmp), { recursive:true });
-  fs.writeFileSync(tmp, remote);
-  const dir = webDir();
-  fs.mkdirSync(dir, { recursive:true });
-  await ensureVoiceAssets(dir);
-  fs.copyFileSync(tmp, path.join(dir, 'index.html'));
-  fs.writeFileSync(path.join(dir, 'version.txt'), String(app.getVersion()));
-  try{ fs.unlinkSync(tmp); }catch(e){}
-  emit({ state:'ready', message:'前端增量更新已应用', progress:1 });
-  return true;
 }
 
 async function applyFullInstaller(release, accel, onProgress){
@@ -174,24 +118,6 @@ async function checkAndUpdate(opts = {}){
     }
     emit({ state:'found', message:'发现新版本 ' + latest, latest });
 
-    // 判断是否需要动主进程：远程 main.js 与本地一致 → 只做前端增量
-    let mainSame = true;
-    try{
-      const remoteMain = await fetchText(RAW_BASE + encodeURI(MAINJS_PATH), accel);
-      const localMain = fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8');
-      mainSame = crypto.createHash('sha256').update(remoteMain).digest('hex') ===
-                 crypto.createHash('sha256').update(localMain).digest('hex');
-    }catch(e){
-      mainSame = false; // 判断不了就走完整安装，确保升级成功
-    }
-
-    if(mainSame){
-      await applyWebDelta(accel);
-      for(const win of BrowserWindow.getAllWindows()){
-        if(!win.isDestroyed() && win.webContents.getURL().includes('index.html')) win.reload();
-      }
-      return { updated:true, mode:'delta', version:latest };
-    }
     await applyFullInstaller(release, accel);
     return { updated:true, mode:'installer', version:latest };
   }catch(err){
