@@ -565,7 +565,6 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 .auth-field label{display:block;font-size:.72rem;color:var(--muted);font-weight:600;margin-bottom:.3rem}
 .auth-field input{width:100%;height:2.5rem;border:1px solid var(--line);border-radius:.55rem;background:#fbf9fe;padding:0 .7rem;font-size:.9rem;outline:none}
 .auth-field input:focus{border-color:var(--accent-line);background:#fff}
-.auth-note{font-size:.68rem;line-height:1.6;color:var(--muted);background:var(--accent-soft);border-radius:.5rem;padding:.5rem .6rem;margin-bottom:.75rem}
 .auth-submit{width:100%;height:2.6rem;border:0;border-radius:.6rem;background:var(--accent);color:#fff;font-weight:800;font-size:.9rem;cursor:pointer}
 .auth-submit:disabled{opacity:.55;cursor:default}
 .auth-skip{display:block;width:100%;margin-top:.65rem;border:0;background:transparent;color:var(--muted);font-size:.74rem;cursor:pointer;text-decoration:underline}
@@ -804,7 +803,6 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <label>密码</label>
       <input id="authPassword" type="password" maxlength="60" placeholder="至少 6 位" autocomplete="current-password">
     </div>
-    <div class="auth-note" id="authNote">第一位注册的老师必须是「董子琪」，注册后自动成为管理员，并设定管理员密码。</div>
     <button class="auth-submit" id="authSubmitBtn" onclick="submitAuth()">登录</button>
     <button class="auth-skip" onclick="skipAuth()">暂不登录，先离线使用</button>
     <div class="auth-status" id="authStatus"></div>
@@ -2904,7 +2902,7 @@ async function loadAppConfig(){
       else if(s.state === 'found') el.textContent = '发现新版本 v' + s.latest + '，准备下载…';
       else if(s.state === 'downloading') el.textContent = '正在下载更新 ' + Math.round((s.progress || 0) * 100) + '%';
       else if(s.state === 'installing') el.textContent = '正在静默安装，应用即将重启…';
-      else if(s.state === 'ready') el.textContent = '增量更新已应用，页面已刷新';
+      else if(s.state === 'ready') el.textContent = '更新已就绪';
       else if(s.state === 'latest') el.textContent = '已是最新版本 v' + (s.latest || '');
       else if(s.state === 'error') el.textContent = s.message || '检查更新失败';
     });
@@ -2917,7 +2915,7 @@ async function checkUpdateNow(){
   if(btn) btn.disabled = true;
   try{
     const r = await shell.checkUpdate({ auto:false });
-    if(r && r.updated) toast(r.mode === 'delta' ? '增量更新已应用' : '已开始静默安装');
+    if(r && r.updated) toast('已开始静默安装');
     else if(r && r.error) toast('检查更新失败：' + r.error);
     else toast('已是最新版本 v' + (r && r.version ? r.version : ''));
   }catch(e){
@@ -3370,9 +3368,6 @@ function switchAuthMode(mode){
   $('authTabLogin').classList.toggle('on', mode === 'login');
   $('authTabRegister').classList.toggle('on', mode === 'register');
   $('authSubmitBtn').textContent = mode === 'login' ? '登录' : '注册并登录';
-  $('authNote').textContent = mode === 'login'
-    ? '用手机网页版注册的账号登录；登录状态会保持，下次打开自动同步。'
-    : '第一位注册的老师必须是「董子琪」，注册后自动成为管理员，并设定管理员密码。';
   $('authStatus').textContent = '';
 }
 async function submitAuth(){
