@@ -5,20 +5,20 @@ Unicode true
 !include "x64.nsh"
 !addplugindir "plugins"
 !define APP_NAME "班级积分大师"
-!define APP_VERSION "2.4.1"
+!define APP_VERSION "2.4.2"
 !define APP_PUBLISHER "MengYou Studio 梦犹工作室"
 ; 安装目录统一用英文名，避免中文路径导致的兼容问题
 !define DIR_NAME "ClassScoreMaster"
 !define LEGACY_DIR_NAME "班级积分大师"
 Name "${APP_NAME}"
-OutFile "班级积分大师-安装版-2.4.1.exe"
+OutFile "班级积分大师-安装版-2.4.2.exe"
 InstallDir "$LOCALAPPDATA\Programs\${DIR_NAME}"
 RequestExecutionLevel highest
 SetCompressor /SOLID lzma
 CRCCheck on
 Icon "appsrc\icon.ico"
 UninstallIcon "appsrc\icon.ico"
-VIProductVersion "2.4.1.0"
+VIProductVersion "2.4.2.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "FileDescription" "${APP_NAME}安装版"
 VIAddVersionKey "FileVersion" "2.3.0.1"
