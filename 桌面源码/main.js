@@ -101,6 +101,16 @@ function showMainWindow(){
   createMainWindow();
 }
 
+/* 悬浮球：主窗口没显示就弹出，已经显示就收起（2.5.0） */
+function toggleMainWindow(){
+  if(mainWin && !mainWin.isDestroyed() && mainWin.isVisible() && !mainWin.isMinimized()){
+    mainWin.hide();
+    return false;
+  }
+  showMainWindow();
+  return true;
+}
+
 function createFloatWindow(show){
   if(!floatWin || floatWin.isDestroyed()){
     const area = screen.getPrimaryDisplay().workArea;
@@ -212,10 +222,7 @@ function registerIpc(){
     writeConfig({ floatVisible:true });
     return true;
   });
-  ipcMain.handle('float:open', () => {
-    showMainWindow();
-    return true;
-  });
+  ipcMain.handle('float:open', () => toggleMainWindow());
   ipcMain.handle('float:zoom', (e, zoom) => applyFloatZoom(zoom));
   ipcMain.handle('app:quit', () => {
     isQuitting = true;
@@ -415,7 +422,7 @@ function registerIpc(){
   ipcMain.on('float:menu', (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const menu = Menu.buildFromTemplate([
-      { label:'打开班级积分大师', click: () => showMainWindow() },
+      { label:'打开 / 收起班级积分大师', click: () => toggleMainWindow() },
       { label:'隐藏浮标', click: () => {
         if(!mainWin || mainWin.isDestroyed() || !mainWin.isVisible()) showMainWindow();
         if(floatWin && !floatWin.isDestroyed()) floatWin.hide();
