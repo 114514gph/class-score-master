@@ -614,6 +614,43 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 @media (hover:none){
   .student .del,.record .rec-del{opacity:.35}
 }
+
+/* ============ 2.5.0 宠物 ============ */
+#petAdoptModal{z-index:120}
+.pet-strip{display:flex;gap:.6rem;overflow-x:auto;padding:.75rem .1rem .55rem;margin-bottom:.35rem;align-items:stretch}
+.pet-strip::-webkit-scrollbar{height:5px}
+.pet-strip::-webkit-scrollbar-thumb{background:#c9bee0;border-radius:3px}
+.pet-card{position:relative;flex:none;width:8.9rem;background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.55rem .5rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.pet-avatar{position:relative;width:62px;height:62px}
+.pet-avatar .pet-svg{display:block;border-radius:50%;background:#f3edff}
+.pet-avatar.dead .pet-svg{filter:grayscale(1);opacity:.45}
+.pet-bubble{position:absolute;left:50%;bottom:calc(100% - 2px);transform:translateX(-50%) translateY(4px);background:#2b2140;color:#fff;font-size:.62rem;line-height:1.35;padding:.25rem .5rem;border-radius:.5rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:6}
+.pet-bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pet-bubble::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#2b2140}
+.pet-name{font-size:.76rem;font-weight:800;line-height:1.2}
+.pet-state{font-size:.6rem;padding:.06rem .42rem;border-radius:99px;background:#eaf8f0;color:#15803d;font-weight:700}
+.pet-state.sad{background:#fff1dc;color:#b45309}.pet-state.sick{background:#fdecec;color:#dc2626}.pet-state.dead{background:#eee;color:#777}.pet-state.hungry{background:#fff7db;color:#a16207}
+.pet-bars{width:100%;display:flex;flex-direction:column;gap:3px;margin-top:.1rem}
+.pet-bar{display:flex;align-items:center;gap:4px;font-size:.58rem;color:var(--muted)}
+.pet-bar b{font-weight:700;flex:none}
+.pet-bar i{flex:1;height:4px;border-radius:99px;background:#eee6f7;overflow:hidden;display:block}
+.pet-bar i em{display:block;height:100%;border-radius:99px}
+.pet-bar.hp em{background:#f06a6a}.pet-bar.hunger em{background:#f5a524}.pet-bar.love em{background:#a855f7}
+.pet-touch{width:100%;height:1.6rem;border-radius:.5rem;border:1px solid var(--line);background:#f7f3ff;color:var(--accent-hover);font-size:.66rem;font-weight:800;cursor:pointer}
+.pet-touch:hover{background:#efe7ff}
+.pet-touch:disabled{opacity:.45;cursor:default}
+.pet-dead-tip{font-size:.56rem;color:var(--muted);text-align:center;line-height:1.35}
+.pet-add{flex:none;min-width:6rem;border:1px dashed var(--accent-line);border-radius:.9rem;background:#fbf9ff;color:var(--accent-hover);font-size:.7rem;font-weight:800;cursor:pointer;padding:.4rem .55rem;line-height:1.45}
+.pet-add:hover{background:#f3edff}
+.pet-add:disabled{opacity:.55;cursor:default}
+.pet-add small{font-weight:600;font-size:.6rem;color:var(--muted)}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.9rem,1fr));gap:.55rem;max-height:20rem;overflow-y:auto;padding:.2rem}
+.pet-grid::-webkit-scrollbar{width:5px}
+.pet-grid::-webkit-scrollbar-thumb{background:#c9bee0;border-radius:3px}
+.pet-pick{border:1px solid var(--line);border-radius:.8rem;background:#fff;padding:.45rem .2rem .35rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;cursor:pointer;font-size:.68rem;font-weight:700;color:var(--text-2)}
+.pet-pick:hover{border-color:var(--accent-line);background:#faf6ff}
+.pet-mini{position:absolute;left:.45rem;top:.45rem;width:26px;height:26px;border-radius:50%;overflow:hidden;background:#f3edff;border:1px solid #fff;box-shadow:0 1px 4px rgba(76,29,149,.18);z-index:3}
+.pet-mini svg{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -696,7 +733,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
     <button class="btn ghost" id="undoBtn" onclick="undoLast()" title="撤销上一步">
       <svg class="i"><use href="#i-undo"></use></svg>撤销上一步
     </button>
-    <button class="btn ghost account-btn" id="accountBtn" onclick="openAuthOverlay()" title="登录后与手机端同步">
+    <button class="btn ghost account-btn" id="accountBtn" onclick="openAccountMenu()" title="账号菜单">
       <svg class="i"><use href="#i-users"></use></svg><span id="accountText">登录</span>
     </button>
     <div class="menu-wrap">
@@ -809,12 +846,62 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
   </div>
 </div>
 
-<!-- 删除随机点名记录：管理员密码 -->
+<!-- 领养宠物 -->
+<div class="modal-mask" id="petAdoptModal">
+  <div class="modal modal-pad" style="max-width:32rem">
+    <h3><svg class="i"><use href="#i-gift"></use></svg>领养宠物</h3>
+    <div class="sub">当前积分：<b id="petAdoptNowScore">0</b></div>
+    <div class="pet-grid" id="petAdoptGrid"></div>
+    <div class="actions"><button class="btn" onclick="closeModal('petAdoptModal')">取消</button></div>
+  </div>
+</div>
+
+<!-- 账号 -->
+<div class="modal-mask" id="accountModal">
+  <div class="modal modal-pad" style="max-width:22rem">
+    <h3><svg class="i"><use href="#i-users"></use></svg>账号</h3>
+    <div class="sub" id="accountModalName">—</div>
+    <div class="actions" style="flex-direction:column;align-items:stretch;justify-content:flex-start">
+      <button class="btn primary-solid" onclick="openAdminPwd()"><svg class="i"><use href="#i-sliders"></use></svg>管理后台</button>
+      <button class="btn" onclick="closeModal('accountModal');cloudLogout()">退出登录</button>
+      <button class="btn" onclick="closeModal('accountModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 管理后台：验证登录密码 -->
+<div class="modal-mask" id="adminPwdModal">
+  <div class="modal modal-pad" style="max-width:24rem">
+    <h3><svg class="i"><use href="#i-lock"></use></svg>管理后台</h3>
+    <div class="sub">请输入你的登录密码</div>
+    <input class="input" id="adminPwdInput" type="password" maxlength="60" placeholder="登录密码" onkeydown="if(event.key==='Enter') confirmAdminPwd()">
+    <div id="adminPwdStatus" style="color:var(--red);font-size:.75rem;min-height:1.1em;margin-top:.35rem"></div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal('adminPwdModal')">取消</button>
+      <button class="btn primary-solid" id="adminPwdBtn" onclick="confirmAdminPwd()">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- 管理后台 -->
+<div class="modal-mask" id="adminModal">
+  <div class="modal modal-pad" style="max-width:24rem">
+    <h3><svg class="i"><use href="#i-sliders"></use></svg>管理后台</h3>
+    <div class="field"><label>换头像需要积分</label><input class="input" id="adminAvatarPrice" type="number" min="0" max="999" step="1"></div>
+    <div class="field"><label>换昵称需要积分</label><input class="input" id="adminNamePrice" type="number" min="0" max="999" step="1"></div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal('adminModal')">取消</button>
+      <button class="btn primary-solid" id="adminSaveBtn" onclick="saveAdminPanel()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 删除随机点名记录：登录密码 -->
 <div class="modal-mask" id="pickPwdModal">
   <div class="modal modal-pad" style="max-width:24rem">
-    <h3><svg class="i"><use href="#i-alert"></use></svg>需要管理员密码</h3>
+    <h3><svg class="i"><use href="#i-alert"></use></svg>需要登录密码</h3>
     <p style="font-size:.8rem;color:var(--muted);line-height:1.7;margin:.4rem 0 .8rem">与老师登录密码相同。</p>
-    <input id="pickAdminPwd" type="password" maxlength="60" placeholder="输入管理员密码"
+    <input id="pickAdminPwd" type="password" maxlength="60" placeholder="输入你的登录密码"
       style="width:100%;height:2.6rem;border:1px solid var(--line);border-radius:.55rem;padding:0 .7rem;font-size:.9rem;outline:none;margin-bottom:.9rem"
       onkeydown="if(event.key==='Enter') confirmDeletePick()">
     <div class="setting-actions">
@@ -849,6 +936,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       </button>
     </div>
     <div class="score-body">
+      <div class="pet-strip" id="smPets"></div>
       <div class="group-label"><svg class="i"><use href="#i-plus-circle"></use></svg>加分项目</div>
       <div class="item-grid" id="smAddGrid"></div>
       <div class="group-label sub"><svg class="i"><use href="#i-minus-circle"></use></svg>扣分项目</div>
@@ -1109,7 +1197,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
           <div class="label">当前账号</div>
           <div class="desc" id="cloudAccountState">未登录</div>
         </div>
-        <button class="btn small" onclick="openAuthOverlay()"><svg class="i"><use href="#i-users"></use></svg>登录 / 切换</button>
+        <button class="btn small" onclick="openAccountMenu()"><svg class="i"><use href="#i-users"></use></svg>账号 / 管理后台</button>
       </div>
       
     </div>
@@ -1513,7 +1601,8 @@ function load(){
       score: round1(s.score),
       avatar: (s.avatar && (s.avatar.type === 'image' || s.avatar.type === 'color'))
         ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar})
-        : null
+        : null,
+      pets: normalizePets(s.pets)
     }));
     state.addItems = normalizeItems(saved.addItems, DEFAULT_ADD);
     state.subItems = normalizeItems(saved.subItems, DEFAULT_SUB);
@@ -1523,7 +1612,7 @@ function load(){
     state.settings = Object.assign({}, DEFAULT_SETTINGS, saved.settings || {});
     state.shop = normalizeShop(saved.shop);
   }else{
-    state.students = ['张三','李四','王五','赵六','小明','小红'].map((n, i) => ({ id:i+1, name:n, score:0, avatar:null }));
+    state.students = ['张三','李四','王五','赵六','小明','小红'].map((n, i) => ({ id:i+1, name:n, score:0, avatar:null, pets:[] }));
     state.addItems = DEFAULT_ADD.map(x => ({...x}));
     state.subItems = DEFAULT_SUB.map(x => ({...x}));
     state.records = [];
@@ -1627,7 +1716,12 @@ function renderStudents(){
   grid.innerHTML = list.map(s => {
     const medalIdx = (state.sortByScore && hasScores) ? topIds.indexOf(s.id) : -1;
     const medal = medalIdx >= 0 ? '<span class="medal top' + (medalIdx+1) + '" title="积分第' + (medalIdx+1) + '名">' + icon('star') + '</span>' : '';
+    const alivePets = normalizePets(s.pets).filter(p => !p.dead);
+    const petMini = alivePets.length
+      ? '<span class="pet-mini" title="' + alivePets.length + ' 只宠物">' + petSvg(alivePets[0].kind, 26) + '</span>'
+      : '';
     return '<div class="student" style="--sc:' + avatarStripOf(s) + '" onclick="openScoreModal(' + s.id + ')">'
+      + petMini
       + medal
       + '<button class="del" title="删除学生" onclick="event.stopPropagation();removeStudent(' + s.id + ')">' + icon('trash') + '</button>'
       + avatarHTML(s)
@@ -1657,7 +1751,7 @@ function renderRecords(){
       return '<div class="record pick">'
         + '<span class="txt"><span class="rec-tag">点名</span><span class="rec-name">' + esc(r.name) + '</span><span class="rec-time">' + time + '</span></span>'
         + '<span class="delta pick">' + esc(r.item === '随机点名' ? '随机' : '随机 · ' + r.item.replace('随机点名 · ','')) + '</span>'
-        + '<button class="rec-del pick-del" title="删除点名记录（需管理员密码）" onclick="askDeleteRecord(\'' + r.rid + '\')">' + icon('x') + '</button>'
+        + '<button class="rec-del pick-del" title="删除点名记录（需登录密码）" onclick="askDeleteRecord(\'' + r.rid + '\')">' + icon('x') + '</button>'
         + '</div>';
     }
     if(r.kind === 'shop'){
@@ -1694,6 +1788,7 @@ function render(){
   renderRank();
   renderRecords();
   if($('shopModal').classList.contains('show')) renderShop();
+  if($('scoreModal').classList.contains('show')) renderScorePets();
   updateFloatButton();
   refreshPip();
 }
@@ -1738,6 +1833,7 @@ function renderScoreModal(){
   $('smName').textContent = s.name;
   updateScoreHeader();
   renderScoreItems();
+  renderScorePets();
 }
 function updateScoreHeader(){
   const s = state.students.find(x => x.id === currentStudentId);
@@ -1784,6 +1880,13 @@ function addPoints(studentId, itemName, delta, el){
   delta = round1(delta);
   if(!delta) return false;
   s.score = round1(s.score + delta);
+  const petAt = nowMs();
+  if(delta > 0) feedPets(s, delta, petAt); else saddenPets(s, delta, petAt);
+  normalizePets(s.pets).forEach(p => {
+    if(p.dead) return;
+    const scene = delta > 0 ? 'feed' : 'sad';
+    petBubbles[p.id] = { text: petBubbleText(p, scene), until: petAt + 2800 };
+  });
   const rec = { rid:newRid(), time:Date.now(), name:s.name, studentId:s.id, item:itemName, delta, initial:initialOfName(s.name) };
   state.records.push(rec);
   if(state.records.length > 300) state.records = state.records.slice(-300);
@@ -1810,7 +1913,7 @@ function addPoints(studentId, itemName, delta, el){
   return true;
 }
 
-/* 点名记录：不参与积分；删除需要管理员密码 */
+/* 点名记录：不参与积分；删除需要登录密码 */
 function pushPickRecord(picked, total){
   if(!picked || !picked.length) return;
   const rec = {
@@ -1873,7 +1976,7 @@ function doAddStudent(){
   if(!name){ toast('请输入姓名'); return; }
   if(state.students.some(s => s.name === name)){ toast('该学生已存在'); return; }
   const id = state.students.length ? Math.max(...state.students.map(s => s.id)) + 1 : 1;
-  state.students.push({ id, name, score:0, avatar:null });
+  state.students.push({ id, name, score:0, avatar:null, pets:[] });
   save(); cloudRosterSoon(); render(); closeModal('addStudentModal');
   toast('已添加：' + name);
 }
@@ -3152,6 +3255,661 @@ function toggleSort(){
 function pipDoc(){ return (pipWin && !pipWin.closed) ? pipWin.document : null; }
 function nativeShell(){ return (window.appShell && window.appShell.isApp) ? window.appShell : null; }
 
+/* ===== 宠物图鉴：Win10 Emoji 风格的动物头像（手绘 SVG 原图），30 种 ===== */
+const PET_KINDS = [
+  { id:'cat', name:'橘猫', svg:
+    '<path d="M13 27 L15 7 L28 15 Z" fill="#F7B955"/><path d="M51 27 L49 7 L36 15 Z" fill="#F7B955"/>'
+    + '<path d="M17 22 L18 12 L25 16 Z" fill="#FFD9B0"/><path d="M47 22 L46 12 L39 16 Z" fill="#FFD9B0"/>'
+    + '<ellipse cx="32" cy="37" rx="23" ry="21" fill="#F7B955"/>'
+    + '<ellipse cx="32" cy="45" rx="13" ry="10" fill="#FFE6C9"/>'
+    + '<path d="M18 30 l6 2 M46 30 l-6 2" stroke="#C98A3C" stroke-width="1.6" stroke-linecap="round"/>'
+    + '<circle cx="23" cy="33" r="3.4" fill="#2B2140"/><circle cx="41" cy="33" r="3.4" fill="#2B2140"/>'
+    + '<circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/>'
+    + '<path d="M29.5 40 L34.5 40 L32 43.2 Z" fill="#E8718A"/>'
+    + '<path d="M32 43 v3 M32 46 q-4 4 -8 1 M32 46 q4 4 8 1" stroke="#9B5B2A" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+    + '<path d="M14 39 h9 M14 43 h9 M41 39 h9 M41 43 h9" stroke="#C98A3C" stroke-width="1.4" stroke-linecap="round"/>'
+    + '<circle cx="16" cy="42" r="3" fill="#FF9AA8" opacity=".65"/><circle cx="48" cy="42" r="3" fill="#FF9AA8" opacity=".65"/>' },
+  { id:'dog', name:'小狗', svg:
+    '<ellipse cx="32" cy="36" rx="22" ry="21" fill="#D9A15B"/>'
+    + '<path d="M11 31 C7 15 14 9 19 12 C23 15 24 23 22 29 Z" fill="#8B5A2B"/>'
+    + '<path d="M53 31 C57 15 50 9 45 12 C41 15 40 23 42 29 Z" fill="#8B5A2B"/>'
+    + '<ellipse cx="32" cy="45" rx="12" ry="9" fill="#FBE8CE"/>'
+    + '<circle cx="23" cy="33" r="3.3" fill="#2B2140"/><circle cx="41" cy="33" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="40.5" rx="4.5" ry="3.2" fill="#3B2A20"/>'
+    + '<path d="M32 43.5 v2.5 M32 46 q-4 3.6 -7 0.6 M32 46 q4 3.6 7 0.6" stroke="#6B3F1D" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+    + '<path d="M30 49 q2 5 4 0 z" fill="#F06A7E"/>'
+    + '<circle cx="15" cy="42" r="3" fill="#FF9AA8" opacity=".55"/><circle cx="49" cy="42" r="3" fill="#FF9AA8" opacity=".55"/>' },
+  { id:'rabbit', name:'兔子', svg:
+    '<ellipse cx="21" cy="13" rx="6" ry="14" fill="#F4F1FA"/><ellipse cx="43" cy="13" rx="6" ry="14" fill="#F4F1FA"/>'
+    + '<ellipse cx="21" cy="14" rx="3" ry="9" fill="#FFC2D1"/><ellipse cx="43" cy="14" rx="3" ry="9" fill="#FFC2D1"/>'
+    + '<ellipse cx="32" cy="38" rx="22" ry="20" fill="#F4F1FA"/>'
+    + '<circle cx="23" cy="35" r="3.3" fill="#2B2140"/><circle cx="41" cy="35" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="34" r="1" fill="#fff"/><circle cx="42" cy="34" r="1" fill="#fff"/>'
+    + '<path d="M30.5 42 h3 l-1.5 2.6 z" fill="#F28BA8"/>'
+    + '<path d="M32 45 v2 M28 47 h8 v4.5 h-8 z" stroke="#C9B8DD" stroke-width="1.3" fill="#fff" stroke-linejoin="round"/>'
+    + '<path d="M32 47 v4.5" stroke="#C9B8DD" stroke-width="1.2"/>'
+    + '<circle cx="15" cy="41" r="3.2" fill="#FFB3C6" opacity=".75"/><circle cx="49" cy="41" r="3.2" fill="#FFB3C6" opacity=".75"/>' },
+  { id:'hamster', name:'仓鼠', svg:
+    '<circle cx="15" cy="20" r="6" fill="#E3A857"/><circle cx="49" cy="20" r="6" fill="#E3A857"/>'
+    + '<circle cx="15" cy="20" r="3" fill="#FFC9A8"/><circle cx="49" cy="20" r="3" fill="#FFC9A8"/>'
+    + '<ellipse cx="32" cy="37" rx="24" ry="21" fill="#F2C879"/>'
+    + '<ellipse cx="20" cy="43" rx="8" ry="7" fill="#FFE9BE"/><ellipse cx="44" cy="43" rx="8" ry="7" fill="#FFE9BE"/>'
+    + '<circle cx="24" cy="32" r="3.3" fill="#2B2140"/><circle cx="40" cy="32" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="25" cy="31" r="1" fill="#fff"/><circle cx="41" cy="31" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="37.5" rx="2.6" ry="2" fill="#E8718A"/>'
+    + '<path d="M32 39.5 v2 M32 41.5 q-3.5 3 -6 0.6 M32 41.5 q3.5 3 6 0.6" stroke="#9B5B2A" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="14" cy="39" r="3" fill="#FF9AA8" opacity=".6"/><circle cx="50" cy="39" r="3" fill="#FF9AA8" opacity=".6"/>' },
+  { id:'panda', name:'熊猫', svg:
+    '<circle cx="15" cy="17" r="7" fill="#2B2140"/><circle cx="49" cy="17" r="7" fill="#2B2140"/>'
+    + '<ellipse cx="32" cy="36" rx="23" ry="21" fill="#FFFFFF"/>'
+    + '<ellipse cx="22" cy="33" rx="6.5" ry="8" transform="rotate(-18 22 33)" fill="#2B2140"/>'
+    + '<ellipse cx="42" cy="33" rx="6.5" ry="8" transform="rotate(18 42 33)" fill="#2B2140"/>'
+    + '<circle cx="23" cy="32" r="2.4" fill="#fff"/><circle cx="41" cy="32" r="2.4" fill="#fff"/>'
+    + '<circle cx="23.5" cy="32.5" r="1.2" fill="#2B2140"/><circle cx="40.5" cy="32.5" r="1.2" fill="#2B2140"/>'
+    + '<ellipse cx="32" cy="41" rx="3.4" ry="2.4" fill="#2B2140"/>'
+    + '<path d="M32 43.4 v2 M32 45.4 q-4 3.2 -6.5 0.4 M32 45.4 q4 3.2 6.5 0.4" stroke="#2B2140" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="13" cy="42" r="3" fill="#FFB3C6" opacity=".8"/><circle cx="51" cy="42" r="3" fill="#FFB3C6" opacity=".8"/>' },
+  { id:'fox', name:'狐狸', svg:
+    '<path d="M12 28 L13 6 L28 15 Z" fill="#F08A3C"/><path d="M52 28 L51 6 L36 15 Z" fill="#F08A3C"/>'
+    + '<path d="M15 10 L17 22 L25 16 Z" fill="#3B2A20"/><path d="M49 10 L47 22 L39 16 Z" fill="#3B2A20"/>'
+    + '<ellipse cx="32" cy="36" rx="23" ry="20" fill="#F08A3C"/>'
+    + '<path d="M14 38 Q22 56 32 58 Q42 56 50 38 Q40 36 32 44 Q24 36 14 38 Z" fill="#FFF6EC"/>'
+    + '<circle cx="23" cy="32" r="3.2" fill="#2B2140"/><circle cx="41" cy="32" r="3.2" fill="#2B2140"/>'
+    + '<circle cx="24" cy="31" r="1" fill="#fff"/><circle cx="42" cy="31" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="42" rx="3.2" ry="2.4" fill="#2B2140"/>'
+    + '<path d="M32 44.4 v1.8 M32 46.2 q-3.5 3 -6 0.4 M32 46.2 q3.5 3 6 0.4" stroke="#7A4A22" stroke-width="1.5" fill="none" stroke-linecap="round"/>' },
+  { id:'bear', name:'小熊', svg:
+    '<circle cx="15" cy="18" r="8" fill="#9B6A3C"/><circle cx="49" cy="18" r="8" fill="#9B6A3C"/>'
+    + '<circle cx="15" cy="18" r="4" fill="#D9A574"/><circle cx="49" cy="18" r="4" fill="#D9A574"/>'
+    + '<ellipse cx="32" cy="37" rx="23" ry="21" fill="#B57D4A"/>'
+    + '<ellipse cx="32" cy="45" rx="12" ry="9" fill="#EBCBA4"/>'
+    + '<circle cx="23" cy="33" r="3.3" fill="#2B2140"/><circle cx="41" cy="33" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="40.5" rx="4.6" ry="3.2" fill="#3B2A20"/>'
+    + '<path d="M32 43.6 v2 M32 45.6 q-4 3.4 -6.5 0.6 M32 45.6 q4 3.4 6.5 0.6" stroke="#4A2E18" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="15" cy="42" r="3" fill="#FF9AA8" opacity=".55"/><circle cx="49" cy="42" r="3" fill="#FF9AA8" opacity=".55"/>' },
+  { id:'pig', name:'小猪', svg:
+    '<path d="M12 25 Q14 9 27 15 Z" fill="#F49BB5"/><path d="M52 25 Q50 9 37 15 Z" fill="#F49BB5"/>'
+    + '<ellipse cx="32" cy="36" rx="23" ry="21" fill="#F9AFC4"/>'
+    + '<circle cx="23" cy="32" r="3.3" fill="#2B2140"/><circle cx="41" cy="32" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="31" r="1" fill="#fff"/><circle cx="42" cy="31" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="43" rx="9" ry="7" fill="#F0809F"/>'
+    + '<ellipse cx="28.5" cy="43" rx="1.8" ry="2.5" fill="#B8486A"/><ellipse cx="35.5" cy="43" rx="1.8" ry="2.5" fill="#B8486A"/>'
+    + '<circle cx="14" cy="40" r="3.4" fill="#FF7A9C" opacity=".6"/><circle cx="50" cy="40" r="3.4" fill="#FF7A9C" opacity=".6"/>' },
+  { id:'koala', name:'考拉', svg:
+    '<circle cx="13" cy="23" r="11" fill="#9AA6B8"/><circle cx="51" cy="23" r="11" fill="#9AA6B8"/>'
+    + '<circle cx="13" cy="23" r="6" fill="#E6E9F0"/><circle cx="51" cy="23" r="6" fill="#E6E9F0"/>'
+    + '<ellipse cx="32" cy="38" rx="21" ry="20" fill="#AEB9C9"/>'
+    + '<circle cx="23" cy="34" r="3.2" fill="#2B2140"/><circle cx="41" cy="34" r="3.2" fill="#2B2140"/>'
+    + '<circle cx="24" cy="33" r="1" fill="#fff"/><circle cx="42" cy="33" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="42" rx="6" ry="7" fill="#3B4354"/>'
+    + '<path d="M32 46 q-3 3.5 -6 1 M32 46 q3 3.5 6 1" stroke="#3B4354" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="14" cy="42" r="3" fill="#FF9AA8" opacity=".5"/><circle cx="50" cy="42" r="3" fill="#FF9AA8" opacity=".5"/>' },
+  { id:'tiger', name:'老虎', svg:
+    '<path d="M12 27 L14 7 L28 14 Z" fill="#F59A2E"/><path d="M52 27 L50 7 L36 14 Z" fill="#F59A2E"/>'
+    + '<ellipse cx="32" cy="37" rx="23" ry="21" fill="#F9A83E"/>'
+    + '<path d="M32 16 v8 M25 18 l2 6 M39 18 l-2 6" stroke="#3B2A20" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M9 32 h7 M9 39 h6 M55 32 h-7 M55 39 h-6" stroke="#3B2A20" stroke-width="2.8" stroke-linecap="round"/>'
+    + '<ellipse cx="32" cy="46" rx="13" ry="9" fill="#FFF3DE"/>'
+    + '<circle cx="23" cy="33" r="3.3" fill="#2B2140"/><circle cx="41" cy="33" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/>'
+    + '<path d="M29.5 41 L34.5 41 L32 44 Z" fill="#E8718A"/>'
+    + '<path d="M32 44 v2.5 M32 46.5 q-4 3.5 -7 0.8 M32 46.5 q4 3.5 7 0.8" stroke="#7A4A22" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+  { id:'lion', name:'狮子', svg:
+    '<circle cx="32" cy="35" r="27" fill="#C97B2B"/>'
+    + '<circle cx="32" cy="35" r="20" fill="#E39A45"/>'
+    + '<circle cx="15" cy="24" r="7" fill="#C97B2B"/><circle cx="49" cy="24" r="7" fill="#C97B2B"/><circle cx="32" cy="11" r="8" fill="#C97B2B"/>'
+    + '<ellipse cx="32" cy="42" rx="12" ry="9" fill="#FBE3BC"/>'
+    + '<circle cx="23" cy="32" r="3.3" fill="#2B2140"/><circle cx="41" cy="32" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="31" r="1" fill="#fff"/><circle cx="42" cy="31" r="1" fill="#fff"/>'
+    + '<path d="M29.5 38 L34.5 38 L32 41 Z" fill="#8B4A1F"/>'
+    + '<path d="M32 41 v2 M32 43 q-4 3 -7 0.5 M32 43 q4 3 7 0.5" stroke="#8B4A1F" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+  { id:'monkey', name:'猴子', svg:
+    '<circle cx="11" cy="34" r="7" fill="#9B6A3C"/><circle cx="53" cy="34" r="7" fill="#9B6A3C"/>'
+    + '<circle cx="11" cy="34" r="4" fill="#EBCBA4"/><circle cx="53" cy="34" r="4" fill="#EBCBA4"/>'
+    + '<ellipse cx="32" cy="36" rx="22" ry="21" fill="#A9743F"/>'
+    + '<path d="M32 22 C20 22 16 30 16 38 C16 48 23 54 32 54 C41 54 48 48 48 38 C48 30 44 22 32 22 Z" fill="#F2D3A8"/>'
+    + '<circle cx="24" cy="33" r="3.3" fill="#2B2140"/><circle cx="40" cy="33" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="25" cy="32" r="1" fill="#fff"/><circle cx="41" cy="32" r="1" fill="#fff"/>'
+    + '<path d="M27.5 42 Q32 39.5 36.5 42 Q32 48.5 27.5 42 Z" fill="#B57D4A"/>'
+    + '<path d="M27.5 42 h9" stroke="#8B5A2B" stroke-width="1.5" stroke-linecap="round"/>' },
+  { id:'frog', name:'青蛙', svg:
+    '<circle cx="20" cy="20" r="9" fill="#63B55C"/><circle cx="44" cy="20" r="9" fill="#63B55C"/>'
+    + '<circle cx="20" cy="20" r="5.5" fill="#fff"/><circle cx="44" cy="20" r="5.5" fill="#fff"/>'
+    + '<circle cx="21" cy="21" r="2.6" fill="#2B2140"/><circle cx="43" cy="21" r="2.6" fill="#2B2140"/>'
+    + '<ellipse cx="32" cy="40" rx="25" ry="18" fill="#7BCB6F"/>'
+    + '<ellipse cx="32" cy="47" rx="14" ry="8" fill="#C9EDA8"/>'
+    + '<path d="M14 42 Q32 52 50 42" stroke="#3F8A3A" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="20" cy="30" r="1.2" fill="#3F8A3A"/><circle cx="44" cy="30" r="1.2" fill="#3F8A3A"/>'
+    + '<circle cx="13" cy="40" r="3" fill="#FF9AA8" opacity=".6"/><circle cx="51" cy="40" r="3" fill="#FF9AA8" opacity=".6"/>' },
+  { id:'penguin', name:'企鹅', svg:
+    '<ellipse cx="32" cy="34" rx="21" ry="23" fill="#2E3A55"/>'
+    + '<ellipse cx="32" cy="41" rx="15" ry="16" fill="#F6F8FC"/>'
+    + '<circle cx="24" cy="31" r="3.3" fill="#2B2140"/><circle cx="40" cy="31" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="25" cy="30" r="1" fill="#fff"/><circle cx="41" cy="30" r="1" fill="#fff"/>'
+    + '<path d="M26 37 L38 37 L32 44 Z" fill="#F59A2E"/>'
+    + '<ellipse cx="15" cy="42" rx="5" ry="9" fill="#2E3A55" transform="rotate(20 15 42)"/>'
+    + '<ellipse cx="49" cy="42" rx="5" ry="9" fill="#2E3A55" transform="rotate(-20 49 42)"/>'
+    + '<circle cx="18" cy="38" r="2.6" fill="#FF9AA8" opacity=".7"/><circle cx="46" cy="38" r="2.6" fill="#FF9AA8" opacity=".7"/>' },
+  { id:'chick', name:'小鸡', svg:
+    '<ellipse cx="32" cy="35" rx="23" ry="22" fill="#FFD43B"/>'
+    + '<path d="M26 15 q3 -8 7 -9 q1 5 3 8" fill="#FFD43B" stroke="#E8B21E" stroke-width="1"/>'
+    + '<circle cx="23" cy="32" r="3.3" fill="#2B2140"/><circle cx="41" cy="32" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="31" r="1" fill="#fff"/><circle cx="42" cy="31" r="1" fill="#fff"/>'
+    + '<path d="M27.5 37 L36.5 37 L32 43 Z" fill="#F58A1F"/>'
+    + '<ellipse cx="12" cy="40" rx="5" ry="8" fill="#FFC21F" transform="rotate(25 12 40)"/>'
+    + '<ellipse cx="52" cy="40" rx="5" ry="8" fill="#FFC21F" transform="rotate(-25 52 40)"/>'
+    + '<circle cx="17" cy="40" r="3" fill="#FF9AA8" opacity=".7"/><circle cx="47" cy="40" r="3" fill="#FF9AA8" opacity=".7"/>' },
+  { id:'owl', name:'猫头鹰', svg:
+    '<path d="M9 26 L13 8 L26 16 Z" fill="#8B5E3C"/><path d="M55 26 L51 8 L38 16 Z" fill="#8B5E3C"/>'
+    + '<ellipse cx="32" cy="36" rx="23" ry="22" fill="#A9744C"/>'
+    + '<ellipse cx="32" cy="45" rx="14" ry="10" fill="#F2DCC0"/>'
+    + '<circle cx="23" cy="31" r="8" fill="#F8EBD8"/><circle cx="41" cy="31" r="8" fill="#F8EBD8"/>'
+    + '<circle cx="23" cy="31" r="4" fill="#2B2140"/><circle cx="41" cy="31" r="4" fill="#2B2140"/>'
+    + '<circle cx="24.5" cy="29.5" r="1.4" fill="#fff"/><circle cx="42.5" cy="29.5" r="1.4" fill="#fff"/>'
+    + '<path d="M28.5 37 L35.5 37 L32 43 Z" fill="#F59A2E"/>'
+    + '<path d="M12 42 l4 2 M16 46 l4 2 M52 42 l-4 2 M48 46 l-4 2" stroke="#E8C9A0" stroke-width="1.5" stroke-linecap="round"/>' },
+  { id:'cow', name:'奶牛', svg:
+    '<path d="M13 18 Q8 10 14 9 Q20 9 20 16 Z" fill="#F2DCC0"/><path d="M51 18 Q56 10 50 9 Q44 9 44 16 Z" fill="#F2DCC0"/>'
+    + '<ellipse cx="32" cy="37" rx="23" ry="20" fill="#FFFFFF"/>'
+    + '<ellipse cx="17" cy="26" rx="7" ry="8" fill="#2B2140"/><ellipse cx="47" cy="40" rx="6" ry="7" fill="#2B2140"/>'
+    + '<ellipse cx="32" cy="45" rx="11" ry="8" fill="#F9B8C4"/>'
+    + '<circle cx="28" cy="44.5" r="1.6" fill="#B8486A"/><circle cx="36" cy="44.5" r="1.6" fill="#B8486A"/>'
+    + '<circle cx="23" cy="33" r="3.3" fill="#2B2140"/><circle cx="41" cy="33" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/>'
+    + '<circle cx="14" cy="40" r="3" fill="#FF9AA8" opacity=".55"/><circle cx="50" cy="40" r="3" fill="#FF9AA8" opacity=".55"/>' },
+  { id:'sheep', name:'绵羊', svg:
+    '<circle cx="14" cy="22" r="9" fill="#F7F4EC"/><circle cx="50" cy="22" r="9" fill="#F7F4EC"/>'
+    + '<circle cx="20" cy="14" r="9" fill="#FDFBF5"/><circle cx="32" cy="11" r="10" fill="#FDFBF5"/><circle cx="44" cy="14" r="9" fill="#FDFBF5"/>'
+    + '<circle cx="12" cy="34" r="9" fill="#F7F4EC"/><circle cx="52" cy="34" r="9" fill="#F7F4EC"/>'
+    + '<ellipse cx="32" cy="36" rx="18" ry="19" fill="#F7F4EC"/>'
+    + '<ellipse cx="32" cy="39" rx="12" ry="13" fill="#E8DCC8"/>'
+    + '<circle cx="24" cy="34" r="3.1" fill="#2B2140"/><circle cx="40" cy="34" r="3.1" fill="#2B2140"/>'
+    + '<circle cx="25" cy="33" r="1" fill="#fff"/><circle cx="41" cy="33" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="42" rx="3" ry="2.2" fill="#3B2A20"/>'
+    + '<path d="M32 44 v2 M32 46 q-3 2.6 -5 0.4 M32 46 q3 2.6 5 0.4" stroke="#3B2A20" stroke-width="1.5" fill="none" stroke-linecap="round"/>' },
+  { id:'mouse', name:'老鼠', svg:
+    '<circle cx="13" cy="20" r="10" fill="#B9BCC6"/><circle cx="51" cy="20" r="10" fill="#B9BCC6"/>'
+    + '<circle cx="13" cy="20" r="6" fill="#FFC2D1"/><circle cx="51" cy="20" r="6" fill="#FFC2D1"/>'
+    + '<ellipse cx="32" cy="37" rx="21" ry="20" fill="#C9CCD5"/>'
+    + '<circle cx="23" cy="33" r="3.1" fill="#2B2140"/><circle cx="41" cy="33" r="3.1" fill="#2B2140"/>'
+    + '<circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="42" rx="4" ry="3" fill="#E8718A"/>'
+    + '<path d="M32 45 q-3 3.5 -6 1 M32 45 q3 3.5 6 1" stroke="#6B6E7A" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+    + '<path d="M14 39 h8 M14 43 h8 M42 39 h8 M42 43 h8" stroke="#8E929E" stroke-width="1.4" stroke-linecap="round"/>' },
+  { id:'whale', name:'鲸鱼', svg:
+    '<ellipse cx="32" cy="36" rx="25" ry="20" fill="#4AA8E0"/>'
+    + '<ellipse cx="32" cy="47" rx="19" ry="10" fill="#D6EEFA"/>'
+    + '<path d="M20 22 q-2 -8 4 -9 q1 5 -1 9 M30 19 q0 -9 6 -9 q0 5 -2 9" fill="#8FD3F5" stroke="#4AA8E0" stroke-width="1.4" stroke-linejoin="round"/>'
+    + '<circle cx="22" cy="35" r="3.2" fill="#1E3A5F"/><circle cx="42" cy="35" r="3.2" fill="#1E3A5F"/>'
+    + '<circle cx="23" cy="34" r="1" fill="#fff"/><circle cx="43" cy="34" r="1" fill="#fff"/>'
+    + '<path d="M25 42 Q32 47 39 42" stroke="#2B7BB0" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="14" cy="41" r="3" fill="#FF9AA8" opacity=".65"/><circle cx="50" cy="41" r="3" fill="#FF9AA8" opacity=".65"/>' },
+  { id:'octopus', name:'章鱼', svg:
+    '<ellipse cx="32" cy="28" rx="21" ry="19" fill="#A66BD8"/>'
+    + '<path d="M11 34 q-4 8 2 10 q4 1 5 -5 M18 42 q-3 9 3 10 q4 1 4 -5 M26 45 q-2 9 4 9 q4 0 3 -6 M38 45 q2 9 -4 9 q-4 0 -3 -6 M46 42 q3 9 -3 10 q-4 1 -4 -5 M53 34 q4 8 -2 10 q-4 1 -5 -5" fill="#8E54C4"/>'
+    + '<circle cx="24" cy="27" r="3.6" fill="#2B2140"/><circle cx="40" cy="27" r="3.6" fill="#2B2140"/>'
+    + '<circle cx="25" cy="26" r="1.2" fill="#fff"/><circle cx="41" cy="26" r="1.2" fill="#fff"/>'
+    + '<path d="M27 34 Q32 39 37 34" stroke="#5B2E91" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="15" cy="33" r="3" fill="#FF9AA8" opacity=".65"/><circle cx="49" cy="33" r="3" fill="#FF9AA8" opacity=".65"/>' },
+  { id:'turtle', name:'乌龟', svg:
+    '<ellipse cx="32" cy="34" rx="25" ry="22" fill="#7FB069"/>'
+    + '<ellipse cx="32" cy="33" rx="19" ry="17" fill="#A8D48C"/>'
+    + '<path d="M32 17 v32 M14 33 h36 M20 22 l24 22 M44 22 L20 44" stroke="#6E9E58" stroke-width="1.6"/>'
+    + '<ellipse cx="32" cy="40" rx="10" ry="10" fill="#8FC276"/>'
+    + '<circle cx="27" cy="37" r="2.8" fill="#2B2140"/><circle cx="37" cy="37" r="2.8" fill="#2B2140"/>'
+    + '<circle cx="28" cy="36" r="0.9" fill="#fff"/><circle cx="38" cy="36" r="0.9" fill="#fff"/>'
+    + '<path d="M28.5 43 q3.5 3 7 0" stroke="#3F6B32" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="22" cy="41" r="2.6" fill="#FF9AA8" opacity=".6"/><circle cx="42" cy="41" r="2.6" fill="#FF9AA8" opacity=".6"/>' },
+  { id:'bee', name:'蜜蜂', svg:
+    '<ellipse cx="14" cy="20" rx="9" ry="6" fill="#D6EEFA" transform="rotate(-25 14 20)"/><ellipse cx="50" cy="20" rx="9" ry="6" fill="#D6EEFA" transform="rotate(25 50 20)"/>'
+    + '<ellipse cx="32" cy="37" rx="21" ry="20" fill="#FFD43B"/>'
+    + '<path d="M13 34 q19 8 38 0 M15 44 q17 8 34 0" stroke="#3B2A20" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="24" cy="31" r="3.3" fill="#2B2140"/><circle cx="40" cy="31" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="25" cy="30" r="1" fill="#fff"/><circle cx="41" cy="30" r="1" fill="#fff"/>'
+    + '<path d="M29 38 Q32 42 35 38" stroke="#7A4A22" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<path d="M25 16 q-2 -6 2 -7 M39 16 q2 -6 -2 -7" stroke="#3B2A20" stroke-width="1.8" fill="none" stroke-linecap="round"/>' },
+  { id:'butterfly', name:'蝴蝶', svg:
+    '<path d="M32 34 C18 8 4 14 8 28 C10 36 20 38 30 36 Z" fill="#F08AC6"/>'
+    + '<path d="M32 34 C46 8 60 14 56 28 C54 36 44 38 34 36 Z" fill="#F08AC6"/>'
+    + '<path d="M32 36 C20 36 10 44 16 52 C22 58 30 50 32 40 Z" fill="#FBB6DF"/>'
+    + '<path d="M32 36 C44 36 54 44 48 52 C42 58 34 50 32 40 Z" fill="#FBB6DF"/>'
+    + '<circle cx="16" cy="26" r="4" fill="#FFE27A"/><circle cx="48" cy="26" r="4" fill="#FFE27A"/>'
+    + '<ellipse cx="32" cy="36" rx="4" ry="12" fill="#5B3E8E"/>'
+    + '<circle cx="30.5" cy="26" r="1.8" fill="#2B2140"/><circle cx="33.5" cy="26" r="1.8" fill="#2B2140"/>'
+    + '<path d="M30 20 q-3 -7 -7 -8 M34 20 q3 -7 7 -8" stroke="#5B3E8E" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+  { id:'fish', name:'小鱼', svg:
+    '<path d="M50 32 L62 22 L58 32 L62 42 Z" fill="#2B9AD6"/>'
+    + '<path d="M32 14 L40 22 L32 30 Z" fill="#2B9AD6"/>'
+    + '<ellipse cx="29" cy="33" rx="23" ry="18" fill="#4FC3F7"/>'
+    + '<ellipse cx="27" cy="40" rx="14" ry="8" fill="#C9EEFC"/>'
+    + '<circle cx="18" cy="30" r="4" fill="#fff"/><circle cx="18" cy="30" r="2.3" fill="#2B2140"/>'
+    + '<path d="M8 36 q4 3 8 0" stroke="#1E7AA8" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<path d="M30 24 q4 4 0 8 M38 24 q4 4 0 8 M30 36 q4 4 0 8 M38 36 q4 4 0 8" stroke="#2B9AD6" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="34" cy="36" r="3" fill="#FF9AA8" opacity=".6"/>' },
+  { id:'snail', name:'蜗牛', svg:
+    '<path d="M8 48 Q10 36 24 36 L40 36 Q46 36 46 44 L46 48 Z" fill="#F2C879"/>'
+    + '<circle cx="16" cy="32" r="2" fill="#FF9AA8" opacity=".7"/>'
+    + '<path d="M14 36 q-2 -10 3 -14" stroke="#F2C879" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="17" cy="20" r="2.4" fill="#2B2140"/><circle cx="26" cy="20" r="2.4" fill="#2B2140"/>'
+    + '<path d="M17 20 v-4 M26 20 v-4" stroke="#D9A15B" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<circle cx="32" cy="28" r="15" fill="#F59A2E"/>'
+    + '<path d="M32 28 m-9 0 a9 9 0 1 1 9 9 a6 6 0 1 1 -6 -6 a3 3 0 1 1 3 3" stroke="#C97B2B" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M40 46 q2 4 6 2" stroke="#D9A15B" stroke-width="1.8" fill="none" stroke-linecap="round"/>' },
+  { id:'crab', name:'螃蟹', svg:
+    '<path d="M12 24 q-8 -8 -4 -14 q4 6 10 8 Z" fill="#E85A4F"/><path d="M52 24 q8 -8 4 -14 q-4 6 -10 8 Z" fill="#E85A4F"/>'
+    + '<circle cx="14" cy="10" r="3.2" fill="#2B2140"/><circle cx="50" cy="10" r="3.2" fill="#2B2140"/>'
+    + '<path d="M14 10 v8 M50 10 v8" stroke="#E85A4F" stroke-width="2.4"/>'
+    + '<ellipse cx="32" cy="36" rx="23" ry="17" fill="#F26A5E"/>'
+    + '<ellipse cx="32" cy="43" rx="15" ry="8" fill="#FFC2B8"/>'
+    + '<circle cx="24" cy="30" r="3.3" fill="#2B2140"/><circle cx="40" cy="30" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="25" cy="29" r="1" fill="#fff"/><circle cx="41" cy="29" r="1" fill="#fff"/>'
+    + '<path d="M26 39 Q32 44 38 39" stroke="#B83A30" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<path d="M10 42 q-4 6 2 8 M14 46 q-2 6 4 7 M54 42 q4 6 -2 8 M50 46 q2 6 -4 7" stroke="#E85A4F" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+  { id:'unicorn', name:'独角兽', svg:
+    '<path d="M32 4 L37 14 L27 14 Z" fill="#FFD43B"/><path d="M32 4 L34 14 L30 14 Z" fill="#FFF0A8"/>'
+    + '<path d="M11 26 q-4 10 2 16 q-1 -10 4 -14 Z" fill="#7C3AED"/><path d="M53 26 q4 10 -2 16 q1 -10 -4 -14 Z" fill="#F472B6"/>'
+    + '<ellipse cx="32" cy="35" rx="21" ry="21" fill="#FFFBF4"/>'
+    + '<path d="M14 17 q4 -6 10 -4 q3 6 -2 9 q-6 1 -8 -5 Z" fill="#C4B5FD"/>'
+    + '<circle cx="24" cy="33" r="3.3" fill="#2B2140"/><circle cx="40" cy="33" r="3.3" fill="#2B2140"/>'
+    + '<circle cx="25" cy="32" r="1" fill="#fff"/><circle cx="41" cy="32" r="1" fill="#fff"/>'
+    + '<ellipse cx="32" cy="44" rx="4" ry="3" fill="#F9A8D4"/>'
+    + '<path d="M32 47 q-3 2.6 -5 0.4 M32 47 q3 2.6 5 0.4" stroke="#C4B5FD" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="15" cy="41" r="3.2" fill="#FFB3C6" opacity=".75"/><circle cx="49" cy="41" r="3.2" fill="#FFB3C6" opacity=".75"/>' },
+  { id:'dragon', name:'小龙', svg:
+    '<path d="M16 18 q-2 -10 4 -12 q2 6 6 8 Z" fill="#3F8A5C"/><path d="M48 18 q2 -10 -4 -12 q-2 6 -6 8 Z" fill="#3F8A5C"/>'
+    + '<ellipse cx="32" cy="37" rx="23" ry="21" fill="#56B87A"/>'
+    + '<ellipse cx="32" cy="46" rx="14" ry="9" fill="#C9F0D4"/>'
+    + '<circle cx="23" cy="32" r="3.4" fill="#1F4A30"/><circle cx="41" cy="32" r="3.4" fill="#1F4A30"/>'
+    + '<circle cx="24" cy="31" r="1" fill="#fff"/><circle cx="42" cy="31" r="1" fill="#fff"/>'
+    + '<path d="M27 42 Q32 46 37 42" stroke="#2B6E4A" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<path d="M12 44 q-6 2 -8 6 M14 48 q-4 3 -4 7 M52 44 q6 2 8 6 M50 48 q4 3 4 7" stroke="#E8B21E" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="16" cy="41" r="3" fill="#FF9AA8" opacity=".65"/><circle cx="48" cy="41" r="3" fill="#FF9AA8" opacity=".65"/>' },
+  { id:'dino', name:'小恐龙', svg:
+    '<path d="M32 8 L37 16 L27 16 Z M20 14 L27 19 L18 22 Z M44 14 L37 19 L46 22 Z" fill="#3F8A9C"/>'
+    + '<ellipse cx="32" cy="38" rx="23" ry="20" fill="#63C2D4"/>'
+    + '<ellipse cx="32" cy="47" rx="13" ry="8" fill="#D6F3F8"/>'
+    + '<circle cx="23" cy="33" r="3.4" fill="#1F3F4A"/><circle cx="41" cy="33" r="3.4" fill="#1F3F4A"/>'
+    + '<circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/>'
+    + '<path d="M27 42 Q32 45.5 37 42" stroke="#2B6E7A" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<path d="M25 47 l1 2 M30 48 l1 2 M35 47 l1 2" stroke="#3F8A9C" stroke-width="1.4" stroke-linecap="round"/>'
+    + '<circle cx="15" cy="42" r="3" fill="#FF9AA8" opacity=".6"/><circle cx="49" cy="42" r="3" fill="#FF9AA8" opacity=".6"/>' }
+];
+const PET_MAP = {};
+PET_KINDS.forEach(k => { PET_MAP[k.id] = k; });
+function petKindOf(id){ return PET_MAP[id] || PET_KINDS[0]; }
+function petSvg(id, size){
+  const k = petKindOf(id);
+  const s = size || 64;
+  return '<svg class="pet-svg" viewBox="0 0 64 64" width="' + s + '" height="' + s + '" aria-hidden="true">' + k.svg + '</svg>';
+}
+const PET_PHRASES = {
+  pet: ['好舒服呀～', '再摸摸我嘛', '咕噜咕噜…', '嘻嘻，痒痒的', '好喜欢你！', '摸摸头，开心！'],
+  feed: ['真好吃！谢谢你～', '谢谢你喂我！', '嘿嘿，吃饱啦！', '最喜欢你啦！', '美味！'],
+  sad: ['呜呜…我不开心', '陪我玩一会儿嘛…', '我有点难过…', '要加分才能哄好我…'],
+  sick: ['我生病了…快喂我…', '好难受，两天内要喂我哦', '咳咳…我需要食物'],
+  hungry: ['肚子好饿…', '快给我吃的嘛～', '我快饿扁了…']
+};
+/* ===== 宠物养成引擎（电脑端 / 云端 Worker 共用同一套规则） =====
+ * 生命值 hp：饥饿值归零后开始下降，归零死亡。
+ * 饥饿值 hunger：喂食（加分）后 30 分钟开始下降；亲密值越高掉得越慢。
+ * 亲密值 intimacy：抚摸 +1，加分 +(分值×2，最少 1，最多 20)；越高饥饿 / 生命掉得越慢。
+ * 加分 = 喂食：所有存活的宠物都吃饱、心情变开心，生病也会痊愈。
+ * 扣分 = 伤心：亲密下降；未喂食期间累计扣分满 10 分 → 生病。
+ * 生病后 48 小时内没有喂食 → 死亡；饥饿值归零也会生病。
+ * 死亡后 3 天（72 小时）内该学生不能重新领养。
+ * 领养扣 15 积分，积分不够可以扣成负数。
+ */
+var PET_ADOPT_COST = 15;
+var PET_MAX = 100;
+var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
+var PET_SICK_DEATH = 2 * 24 * 3600 * 1000;
+var PET_HUNGER_GRACE = 30 * 60 * 1000;
+var PET_SAD_SICK_POINTS = 10;
+
+function petNum(v, d){
+  const n = Number(v);
+  return Number.isFinite(n) ? n : d;
+}
+function petClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function petRound1(v){ return Math.round(v * 10) / 10; }
+
+function normalizePet(p){
+  if(!p || typeof p !== 'object') return null;
+  const adoptedAt = petNum(p.adoptedAt, 0) || 0;
+  return {
+    id: String(p.id || ('p' + adoptedAt)),
+    kind: String(p.kind || 'cat'),
+    name: String(p.name || '').slice(0, 12),
+    adoptedAt: adoptedAt,
+    lastFedAt: petNum(p.lastFedAt, adoptedAt) || adoptedAt,
+    lastPetAt: petNum(p.lastPetAt, 0),
+    lastTickAt: petNum(p.lastTickAt, adoptedAt) || adoptedAt,
+    hp: petClamp(petRound1(petNum(p.hp, 100)), 0, 100),
+    hunger: petClamp(petRound1(petNum(p.hunger, 100)), 0, 100),
+    intimacy: petClamp(petRound1(petNum(p.intimacy, 0)), 0, 100),
+    mood: (p.mood === 'sad') ? 'sad' : 'happy',
+    sadPoints: petNum(p.sadPoints, 0),
+    sick: !!p.sick,
+    sickAt: petNum(p.sickAt, 0),
+    dead: !!p.dead,
+    deadAt: petNum(p.deadAt, 0)
+  };
+}
+function normalizePets(arr){
+  return Array.isArray(arr) ? arr.map(normalizePet).filter(Boolean) : [];
+}
+
+/* 纯函数：按经过的时间推进一只宠物的饥饿 / 生命 / 生病 / 死亡（不修改原对象） */
+function evolvePet(p, now){
+  const q = Object.assign({}, p);
+  if(q.dead) return q;
+  const t = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0));
+  if(!(now > t)) return q;
+  const intimacy = petClamp(petNum(q.intimacy, 0), 0, 100);
+  const hungMin = 6 + 18 * intimacy / 100;      // 每掉 1 点饥饿值需要多少分钟（6 ~ 24 分钟）
+  const hpMin = 20 + 60 * intimacy / 100;       // 饥饿归零后每掉 1 点生命值需要多少分钟（20 ~ 80 分钟）
+  const decayStart = Math.max(t, petNum(q.lastFedAt, 0) + PET_HUNGER_GRACE);
+  let hunger = petClamp(petNum(q.hunger, 0), 0, 100);
+  let hp = petClamp(petNum(q.hp, 100), 0, 100);
+  let sick = !!q.sick;
+  let sickAt = petNum(q.sickAt, 0);
+  let hungerZeroAt = 0;
+
+  if(hunger > 0){
+    if(now > decayStart){
+      const need = hunger * hungMin * 60000;
+      if(now - decayStart >= need){ hungerZeroAt = decayStart + need; hunger = 0; }
+      else hunger = hunger - (now - decayStart) / (hungMin * 60000);
+    }
+  }else{
+    hungerZeroAt = decayStart || t;
+  }
+  if(hunger <= 0 && !sick){ sick = true; sickAt = hungerZeroAt || now; }
+  if(hunger <= 0 && hp > 0){
+    const hpFrom = Math.max(t, hungerZeroAt || t);
+    if(now > hpFrom) hp = Math.max(0, hp - (now - hpFrom) / (hpMin * 60000));
+  }
+  if(sick && sickAt && now - sickAt >= PET_SICK_DEATH){
+    q.dead = true; q.deadAt = sickAt + PET_SICK_DEATH; hp = 0; sick = false;
+  }else if(hp <= 0){
+    q.dead = true; q.deadAt = q.deadAt || now; hp = 0; sick = false;
+  }
+  q.hunger = petRound1(petClamp(hunger, 0, 100));
+  q.hp = petRound1(petClamp(hp, 0, 100));
+  q.sick = sick; q.sickAt = sick ? sickAt : 0;
+  q.lastTickAt = now;
+  return q;
+}
+
+/* 加分 = 喂食：所有存活宠物都吃饱、开心、病愈 */
+function feedPets(stu, delta, now){
+  const list = normalizePets(stu.pets);
+  const d = Math.max(0, Number(delta) || 0);
+  stu.pets = list.map(p => {
+    const q = evolvePet(p, now);
+    if(q.dead) return q;
+    q.hunger = Math.min(100, petRound1(q.hunger + 10 + Math.min(30, d * 2)));
+    q.hp = Math.min(100, petRound1(q.hp + Math.max(2, Math.min(20, d))));
+    q.intimacy = Math.min(100, petRound1(q.intimacy + Math.max(1, Math.min(20, d * 2))));
+    if(q.mood !== 'happy' || q.sick) q.mood = 'happy';
+    q.sadPoints = 0;
+    q.sick = false; q.sickAt = 0;
+    q.lastFedAt = now;
+    return q;
+  });
+  return stu.pets;
+}
+
+/* 扣分 = 伤心：亲密下降；未喂食期间累计扣分满 10 分就会生病 */
+function saddenPets(stu, delta, now){
+  const list = normalizePets(stu.pets);
+  const d = Math.abs(Number(delta) || 0);
+  stu.pets = list.map(p => {
+    const q = evolvePet(p, now);
+    if(q.dead) return q;
+    q.mood = 'sad';
+    q.sadPoints = petNum(q.sadPoints, 0) + d;
+    q.intimacy = Math.max(0, petRound1(q.intimacy - Math.min(10, 1 + d)));
+    if(q.sadPoints >= PET_SAD_SICK_POINTS && !q.sick){ q.sick = true; q.sickAt = now; }
+    return q;
+  });
+  return stu.pets;
+}
+
+/* 抚摸一只宠物：这只 +1 亲密，其他存活宠物 -1 亲密（只照顾一个，其他会吃醋） */
+function touchPet(stu, petId, now){
+  const list = normalizePets(stu.pets);
+  const target = list.find(p => String(p.id) === String(petId));
+  if(!target) return { ok:false, error:'没有找到这只宠物' };
+  const t = evolvePet(target, now);
+  if(t.dead) return { ok:false, error:'这只宠物已经离开了' };
+  t.intimacy = Math.min(100, petRound1(t.intimacy + 1));
+  t.lastPetAt = now;
+  stu.pets = list.map(p => {
+    if(String(p.id) === String(petId)) return t;
+    const q = evolvePet(p, now);
+    if(q.dead) return q;
+    q.intimacy = Math.max(0, petRound1(q.intimacy - 1));
+    return q;
+  });
+  return { ok:true, pet:t };
+}
+
+/* 领养冷却：有宠物在 3 天内死亡则不能重新领养 */
+function petAdoptBlock(stu, now){
+  const list = normalizePets(stu.pets);
+  let until = 0;
+  list.forEach(p => {
+    if(p.dead && p.deadAt){ until = Math.max(until, p.deadAt + PET_DEATH_COOLDOWN); }
+  });
+  return now < until ? { blocked:true, until:until, remainMs:until - now } : { blocked:false, until:0, remainMs:0 };
+}
+function petFormatRemain(ms){
+  const totalMin = Math.max(1, Math.ceil(ms / 60000));
+  const d = Math.floor(totalMin / 1440);
+  const h = Math.floor((totalMin % 1440) / 60);
+  const m = totalMin % 60;
+  if(d > 0) return d + ' 天 ' + h + ' 小时';
+  if(h > 0) return h + ' 小时 ' + m + ' 分钟';
+  return m + ' 分钟';
+}
+
+/* 领养：扣 15 分（不够扣成负数）；冷却中拒绝 */
+function adoptPetForStudent(stu, kind, now, makeId){
+  const block = petAdoptBlock(stu, now);
+  if(block.blocked) return { ok:false, error:'宠物离世后要过 3 天才能重新领养（还剩 ' + petFormatRemain(block.remainMs) + '）' };
+  const list = normalizePets(stu.pets);
+  const pet = {
+    id:'p' + now.toString(36) + (makeId ? makeId() : Math.random().toString(36).slice(2, 7)),
+    kind:String(kind || 'cat'),
+    name:'',
+    adoptedAt:now, lastFedAt:now, lastPetAt:0, lastTickAt:now,
+    hp:100, hunger:100, intimacy:0, mood:'happy', sadPoints:0,
+    sick:false, sickAt:0, dead:false, deadAt:0
+  };
+  stu.pets = list.concat([pet]);
+  stu.score = petRound1(petNum(stu.score, 0) - PET_ADOPT_COST);
+  return { ok:true, pet:pet, cost:PET_ADOPT_COST };
+}
+
+/* 状态：dead / sick / hungry / sad / happy */
+function petStatusOf(p){
+  if(p.dead) return 'dead';
+  if(p.sick) return 'sick';
+  if(p.hunger <= 0) return 'hungry';
+  if(p.mood === 'sad') return 'sad';
+  return 'happy';
+}
+function petBubbleText(p, scene, rand){
+  const r = rand || Math.random;
+  const list = PET_PHRASES[scene] || PET_PHRASES.pet;
+  return list[Math.floor(r() * list.length) % list.length];
+}
+
+/* ================= 宠物 UI（电脑端 2.5.0） ================= */
+let clockSkew = 0;
+function nowMs(){ return Date.now() + clockSkew; }
+let petBubbles = {};
+let petAdoptStudentId = null;
+
+function petStateLabel(st){
+  return { dead:'已离开', sick:'生病', hungry:'饥饿', sad:'伤心', happy:'开心' }[st] || '开心';
+}
+function petCardHTML(s, p, now){
+  const st = petStatusOf(p);
+  const k = petKindOf(p.kind);
+  const b = petBubbles[p.id] && petBubbles[p.id].until > now ? petBubbles[p.id].text : '';
+  const bubble = '<div class="pet-bubble' + (b ? ' show' : '') + '">' + esc(b) + '</div>';
+  let tail = '';
+  if(st === 'dead'){
+    tail = '<div class="pet-dead-tip">3 天后可重新领养</div>';
+  }else{
+    tail = '<button class="pet-touch" onclick="petTouchStudent(\'' + esc(String(s.id)) + '\',\'' + esc(p.id) + '\')">摸头</button>';
+    if(st === 'sick'){
+      const left = Math.max(0, (Number(p.sickAt) || now) + PET_SICK_DEATH - now);
+      tail += '<div class="pet-dead-tip" style="color:var(--red)">快喂食！还剩 ' + petFormatRemain(left) + '</div>';
+    }
+  }
+  return '<div class="pet-card" data-pid="' + esc(p.id) + '">'
+    + '<div class="pet-avatar' + (p.dead ? ' dead' : '') + '">' + petSvg(p.kind, 62) + bubble + '</div>'
+    + '<div class="pet-name">' + esc(k.name) + '</div>'
+    + '<div class="pet-state ' + st + '">' + petStateLabel(st) + '</div>'
+    + '<div class="pet-bars">'
+    + '<div class="pet-bar hp" title="生命值 ' + p.hp + '"><b>生命</b><i><em style="width:' + Math.max(0, Math.min(100, p.hp)) + '%"></em></i></div>'
+    + '<div class="pet-bar hunger" title="饥饿值 ' + p.hunger + '"><b>饱食</b><i><em style="width:' + Math.max(0, Math.min(100, p.hunger)) + '%"></em></i></div>'
+    + '<div class="pet-bar love" title="亲密值 ' + p.intimacy + '"><b>亲密</b><i><em style="width:' + Math.max(0, Math.min(100, p.intimacy)) + '%"></em></i></div>'
+    + '</div>' + tail + '</div>';
+}
+function renderScorePets(){
+  const box = $('smPets');
+  if(!box) return;
+  const s = state.students.find(x => x.id === currentStudentId);
+  if(!s){ box.innerHTML = ''; return; }
+  const now = nowMs();
+  Object.keys(petBubbles).forEach(k => { if(petBubbles[k].until <= now) delete petBubbles[k]; });
+  const pets = normalizePets(s.pets).map(p => evolvePet(p, now));
+  const block = petAdoptBlock(s, now);
+  let html = pets.map(p => petCardHTML(s, p, now)).join('');
+  if(block.blocked){
+    html += '<button class="pet-add" disabled>领养冷却<br><small>' + esc(petFormatRemain(block.remainMs)) + '</small></button>';
+  }else{
+    html += '<button class="pet-add" onclick="openPetAdopt()">＋ 领养宠物<br><small>-15 积分</small></button>';
+  }
+  box.innerHTML = html;
+}
+function openPetAdopt(){
+  const s = state.students.find(x => x.id === currentStudentId);
+  if(!s) return;
+  petAdoptStudentId = s.id;
+  const block = petAdoptBlock(s, nowMs());
+  if(block.blocked){ toast('宠物离世后要过 3 天才能重新领养（还剩 ' + petFormatRemain(block.remainMs) + '）'); return; }
+  $('petAdoptGrid').innerHTML = PET_KINDS.map(k =>
+    '<button class="pet-pick" onclick="doAdoptPet(\'' + k.id + '\')">' + petSvg(k.id, 50) + '<span>' + esc(k.name) + '</span></button>'
+  ).join('');
+  $('petAdoptNowScore').textContent = fmtScore(s.score);
+  openModal('petAdoptModal');
+}
+function doAdoptPet(kind){
+  const s = state.students.find(x => x.id === petAdoptStudentId);
+  if(!s) return;
+  const now = nowMs();
+  const res = adoptPetForStudent(s, kind, now);
+  if(!res.ok){ toast(res.error); return; }
+  const k = petKindOf(kind);
+  const rec = {
+    rid:newRid(), time:now, kind:'pet', locked:true, name:s.name, studentId:s.id,
+    item:'领养宠物 · ' + k.name, delta:-PET_ADOPT_COST, initial:initialOfName(s.name), petKind:kind
+  };
+  state.records.push(rec);
+  if(state.records.length > 300) state.records = state.records.slice(-300);
+  state.history.push({ ...rec });
+  if(state.history.length > 1500) state.history = state.history.slice(-1500);
+  save();
+  cloudQueueOp({ type:'petAdopt', rid:rec.rid, time:now, studentId:s.id, kind, label:k.name });
+  closeModal('petAdoptModal');
+  render();
+  if(currentStudentId === s.id) updateScoreHeader();
+  toast('已领养「' + k.name + '」，扣除 ' + PET_ADOPT_COST + ' 积分，当前 ' + fmtScore(s.score) + ' 分');
+}
+function petTouchStudent(studentId, pid){
+  const s = state.students.find(x => String(x.id) === String(studentId));
+  if(!s) return;
+  const now = nowMs();
+  const res = touchPet(s, pid, now);
+  if(!res.ok){ toast(res.error); return; }
+  const st = petStatusOf(res.pet);
+  const scene = st === 'sick' ? 'sick' : st === 'sad' ? 'sad' : st === 'hungry' ? 'hungry' : 'pet';
+  petBubbles[pid] = { text: petBubbleText(res.pet, scene), until: now + 2800 };
+  save();
+  cloudQueueOp({ type:'petPet', studentId:s.id, petId:pid });
+  render();
+}
+
+/* ================= 账号菜单 / 管理后台（电脑端） ================= */
+function openAccountMenu(){
+  if(!cloudMe){
+    $('authOverlay').classList.add('show');
+    setTimeout(() => { const el = $('authName'); if(el) el.focus(); }, 100);
+    return;
+  }
+  const role = cloudMe.role === 'admin' ? '管理员' : '老师';
+  $('accountModalName').textContent = '已登录：' + cloudMe.name + '（' + role + '）';
+  openModal('accountModal');
+}
+function openAdminPwd(){
+  if(!cloudMe){
+    closeModal('accountModal');
+    $('authOverlay').classList.add('show');
+    return;
+  }
+  closeModal('accountModal');
+  $('adminPwdInput').value = '';
+  $('adminPwdStatus').textContent = '';
+  openModal('adminPwdModal');
+  setTimeout(() => $('adminPwdInput').focus(), 80);
+}
+async function confirmAdminPwd(){
+  const pwd = $('adminPwdInput').value;
+  if(!pwd){ $('adminPwdStatus').textContent = '请输入登录密码'; return; }
+  const btn = $('adminPwdBtn');
+  btn.disabled = true;
+  $('adminPwdStatus').textContent = '';
+  try{
+    await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'verifyPwd', password: pwd }) });
+    closeModal('adminPwdModal');
+    openAdminPanel();
+  }catch(err){
+    $('adminPwdStatus').textContent = (err && err.message) ? err.message : '登录密码不正确';
+  }finally{
+    btn.disabled = false;
+  }
+}
+function openAdminPanel(){
+  const p = normalizeShop(state.shop);
+  $('adminAvatarPrice').value = p.avatar;
+  $('adminNamePrice').value = p.name;
+  openModal('adminModal');
+}
+async function saveAdminPanel(){
+  const av = Number($('adminAvatarPrice').value), nm = Number($('adminNamePrice').value);
+  if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
+  if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
+  const btn = $('adminSaveBtn');
+  btn.disabled = true;
+  try{
+    const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'shopPrice', avatar:av, name:nm }) });
+    cloudApplyState(body, { force:true });
+    closeModal('adminModal');
+    toast('已保存：换头像 ' + av + ' 分，换昵称 ' + nm + ' 分');
+  }catch(err){
+    toast(err && err.message ? err.message : '保存失败');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
 /* ================= 云端账号与同步（2.0） ================= */
 const CLOUD_BASE = 'https://score.pmco.dpdns.org';
 const CLOUD_TOKEN_KEY = 'csm_cloud_token';
@@ -3265,6 +4023,7 @@ function cloudStudentFallbackAvatar(id, name){
 }
 function cloudApplyState(body, options){
   if(!body || !Array.isArray(body.students)) return;
+  if(typeof body.serverTime === 'number') clockSkew = body.serverTime - Date.now();
   if(!options || !options.force){
     if(typeof body.version === 'number' && body.version < cloudLastVersion) return;
   }
@@ -3273,7 +4032,8 @@ function cloudApplyState(body, options){
     id: s.id != null ? (/^\d+$/.test(String(s.id)) ? Number(s.id) : s.id) : i + 1,
     name: String(s.name || '未命名'),
     score: round1(s.score),
-    avatar: s.avatar || cloudStudentFallbackAvatar(s.id, s.name)
+    avatar: s.avatar || cloudStudentFallbackAvatar(s.id, s.name),
+    pets: normalizePets(s.pets)
   }));
   state.records = Array.isArray(body.records) ? body.records.map(r => ({ ...r })) : [];
   state.history = Array.isArray(body.history) ? body.history.map(r => ({ ...r })) : [];
@@ -3290,7 +4050,8 @@ function cloudRosterPayload(){
     students: state.students.map(s => ({
       id: s.id, name: s.name, score: s.score,
       initial: initialOfName(s.name),
-      avatar: s.avatar || null
+      avatar: s.avatar || null,
+      pets: normalizePets(s.pets)
     })),
     addItems: state.addItems,
     subItems: state.subItems
@@ -3338,7 +4099,7 @@ function updateAccountUI(){
   const text = $('accountText');
   if(text) text.textContent = cloudMe ? cloudMe.name : '登录';
   const btn = $('accountBtn');
-  if(btn) btn.title = cloudMe ? ('已登录：' + cloudMe.name + (cloudMe.role === 'admin' ? '（管理员）' : '') + '，点此退出') : '登录后与手机端同步';
+  if(btn) btn.title = cloudMe ? ('已登录：' + cloudMe.name + (cloudMe.role === 'admin' ? '（管理员）' : '') + '，点此打开账号菜单') : '登录后与手机端同步';
   const st = $('cloudAccountState');
   if(st) st.textContent = cloudMe ? ('已登录：' + cloudMe.name + (cloudMe.role === 'admin' ? '（管理员）' : '')) : '未登录';
 }
@@ -3350,10 +4111,7 @@ function openMobileSite(){
 }
 
 function openAuthOverlay(){
-  if(cloudMe){
-    if(confirm('当前已登录「' + cloudMe.name + '」，要退出登录吗？')) cloudLogout();
-    return;
-  }
+  if(cloudMe){ openAccountMenu(); return; }
   $('authOverlay').classList.add('show');
   setTimeout(() => { const el = $('authName'); if(el) el.focus(); }, 100);
 }
@@ -3387,7 +4145,7 @@ async function submitAuth(){
     cloudMe = { name: body.name, role: body.role, isAdmin: body.isAdmin };
     closeAuthOverlay();
     updateAccountUI();
-    toast(body.first ? '董子琪已注册为管理员' : '已登录：' + body.name);
+    toast(body.first ? ('已注册并登录：' + body.name + '（管理员）') : ('已登录：' + body.name));
     const st = await cloudRequest('/api/state');
     if(!st.students.length && state.students.length){
       await cloudPushRoster();
@@ -3457,7 +4215,7 @@ function askDeleteRecord(rid){
 async function confirmDeletePick(){
   if(!pendingPickRid) return;
   const pwd = $('pickAdminPwd').value;
-  if(!pwd){ toast('请输入管理员密码'); return; }
+  if(!pwd){ toast('请输入登录密码'); return; }
   const btn = $('pickPwdBtn');
   btn.disabled = true;
   try{
@@ -3483,13 +4241,13 @@ function updateFloatButton(){
     nativeShell().getFloatState().then(open => {
       btn.disabled = false;
       btn.textContent = open ? '已开启' : '开启';
-      if(hint) hint.textContent = open ? '显示中，单击可打开主界面' : '开启后会显示置顶悬浮球';
+      if(hint) hint.textContent = '开启后会显示置顶悬浮球';
     }).catch(() => { btn.disabled = false; btn.textContent = '开启'; });
     return;
   }
   const open = !!(pipWin && !pipWin.closed);
   btn.textContent = open ? '已开启' : '开启';
-  if(hint) hint.textContent = open ? '显示中，单击可打开主界面' : '开启后会显示置顶悬浮球';
+  if(hint) hint.textContent = '开启后会显示置顶悬浮球';
 }
 async function toggleDesktopFloat(){
   const shell = nativeShell();
@@ -3700,7 +4458,8 @@ function applyImportedState(d){
     id:Number(s.id) || i+1,
     name:String(s.name || '未命名').trim(),
     score:round1(s.score),
-    avatar:(s.avatar && (s.avatar.type === 'image' || s.avatar.type === 'color')) ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar}) : null
+    avatar:(s.avatar && (s.avatar.type === 'image' || s.avatar.type === 'color')) ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar}) : null,
+    pets: normalizePets(s.pets)
   }));
   state.addItems = normalizeItems(d.addItems, DEFAULT_ADD);
   state.subItems = normalizeItems(d.subItems, DEFAULT_SUB);
