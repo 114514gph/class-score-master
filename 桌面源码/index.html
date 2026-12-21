@@ -1761,6 +1761,13 @@ function renderRecords(){
         + '<span class="rec-lock" title="积分商店消费记录不可删除">' + icon('lock') + '</span>'
         + '</div>';
     }
+    if(r.kind === 'pet'){
+      return '<div class="record shop">'
+        + '<span class="txt"><span class="rec-tag">宠物</span><span class="rec-name">' + esc(r.name) + '</span><span class="rec-item">' + esc(r.item) + '</span><span class="rec-time">' + time + '</span></span>'
+        + '<span class="delta neg">' + fmtDelta(r.delta) + '</span>'
+        + '<span class="rec-lock" title="领养记录不可删除">' + icon('lock') + '</span>'
+        + '</div>';
+    }
     return '<div class="record">'
       + '<span class="txt"><span class="rec-name">' + esc(r.name) + '</span><span class="rec-item">' + esc(r.item) + '</span><span class="rec-time">' + time + '</span></span>'
       + '<span class="delta ' + (r.delta > 0 ? 'pos' : 'neg') + '">' + fmtDelta(r.delta) + '</span>'
@@ -1937,7 +1944,7 @@ function deleteRecord(rid, silent){
   const idx = state.records.findIndex(r => r.rid === rid);
   if(idx < 0){ if(!silent) toast('该记录已不存在'); return; }
   const r = state.records[idx];
-  if(r.kind === 'shop' || r.locked){ if(!silent) toast('积分商店消费记录不能删除，避免刷分'); return; }
+  if(r.kind === 'shop' || r.locked){ if(!silent) toast(r.kind === 'pet' ? '领养宠物的记录不能删除' : '积分商店消费记录不能删除，避免刷分'); return; }
   if(r.undeletable || r.kind === 'pick'){ if(!silent) askDeleteRecord(rid); return; }
   const s = state.students.find(x => x.id === r.studentId);
   if(s) s.score = round1(s.score - r.delta);
@@ -4199,7 +4206,7 @@ async function cloudInit(){
 function askDeleteRecord(rid){
   const rec = state.records.find(r => r.rid === rid);
   if(!rec) return;
-  if(rec.kind === 'shop' || rec.locked){ toast('积分商店消费记录不能删除，避免刷分'); return; }
+  if(rec.kind === 'shop' || rec.locked){ toast(rec.kind === 'pet' ? '领养宠物的记录不能删除' : '积分商店消费记录不能删除，避免刷分'); return; }
   const isPick = rec.kind === 'pick' || rec.undeletable;
   if(!isPick){ deleteRecord(rid, false); return; }
   if(!cloudToken){
