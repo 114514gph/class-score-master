@@ -17,6 +17,8 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const FLOAT_W = 96;
 const FLOAT_H = 96;
 let floatZoom = 1;
+let floatSize = 1;
+let floatOpacity = 1;
 
 function configPath(){
   return path.join(app.getPath('userData'), 'app-window.json');
@@ -29,10 +31,13 @@ function readConfig(){
       netAccel: data.netAccel !== false,
       autoUpdate: data.autoUpdate !== false,
       netAccelHosts: data.netAccelHosts === true,
-      cloudToken: typeof data.cloudToken === 'string' ? data.cloudToken : ''
+      cloudToken: typeof data.cloudToken === 'string' ? data.cloudToken : '',
+      floatSize: Math.min(1.5, Math.max(0.75, Number(data.floatSize) || 1)),
+      floatOpacity: Math.min(100, Math.max(40, Number(data.floatOpacity) || 100)),
+      autoStart: data.autoStart === true
     };
   }catch(e){
-    return { floatVisible: true, netAccel: true, autoUpdate: true, netAccelHosts: false, cloudToken: '' };
+    return { floatVisible: true, netAccel: true, autoUpdate: true, netAccelHosts: false, cloudToken: '', floatSize: 1, floatOpacity: 100, autoStart: false };
   }
 }
 function writeConfig(patch){
@@ -111,14 +116,24 @@ function toggleMainWindow(){
   return true;
 }
 
+function floatDpiOf(display){
+  // 屏幕 DPI 缩放系数（100% = 1.0；125% = 1.25；150% = 1.5）
+  return Math.max(1, Math.min(2.5, Number(display && display.scaleFactor) || 1));
+}
+function effectiveFloatZoom(display){
+  const dpi = floatDpiOf(display);
+  return Math.min(3.4, Math.max(0.5, floatZoom * floatSize * dpi));
+}
 function createFloatWindow(show){
   if(!floatWin || floatWin.isDestroyed()){
-    const area = screen.getPrimaryDisplay().workArea;
+    const disp = screen.getPrimaryDisplay();
+    const area = disp.workArea;
+    const fz = effectiveFloatZoom(disp);
     floatWin = new BrowserWindow({
-      width: Math.round(FLOAT_W * floatZoom),
-      height: Math.round(FLOAT_H * floatZoom),
-      x: Math.round(area.x + area.width - FLOAT_W * floatZoom - 24),
-      y: Math.round(area.y + area.height - FLOAT_H * floatZoom - 24),
+      width: Math.round(FLOAT_W * fz),
+      height: Math.round(FLOAT_H * fz),
+      x: Math.round(area.x + area.width - FLOAT_W * fz - 24),
+      y: Math.round(area.y + area.height - FLOAT_H * fz - 24),
       frame: false,
       transparent: true,
       backgroundColor: '#00000000',
@@ -141,9 +156,10 @@ function createFloatWindow(show){
     floatWin.setAlwaysOnTop(true, 'screen-saver');
     floatWin.loadFile(path.join(__dirname, 'float.html'));
     floatWin.once('ready-to-show', () => {
-      applyFloatZoom(floatZoom);
+      applyFloatMetrics();
       if(show){ floatWin.showInactive(); floatWin.setAlwaysOnTop(true, 'screen-saver'); floatWin.moveTop(); }
     });
+    floatWin.on('moved', () => { try{ applyFloatMetrics(); }catch(e){} });
     floatWin.on('closed', () => {
       floatWin = null;
       if(!mainWin || mainWin.isDestroyed()){
@@ -157,15 +173,26 @@ function createFloatWindow(show){
   return floatWin;
 }
 
-/** 浮标跟随主界面 DPI / 字号缩放：按同样比例放大窗口并设置 zoomFactor */
+/** 浮标跟随主界面字号缩放 + 用户大小设置 + 所在屏幕的 DPI 缩放 */
+function applyFloatMetrics(){
+  if(!floatWin || floatWin.isDestroyed()) return effectiveFloatZoom(screen.getPrimaryDisplay());
+  let disp = screen.getPrimaryDisplay();
+  try{ disp = screen.getDisplayMatching(floatWin.getBounds()); }catch(e){}
+  const z = effectiveFloatZoom(disp);
+  try{
+    floatWin.webContents.setZoomFactor(z);
+    floatWin.setSize(Math.round(FLOAT_W * z), Math.round(FLOAT_H * z), false);
+    if(typeof floatWin.setOpacity === 'function') floatWin.setOpacity(Math.min(1, Math.max(0.35, floatOpacity)));
+  }catch(e){}
+  return z;
+}
 function applyFloatZoom(zoom){
   floatZoom = Math.min(2.2, Math.max(0.7, Number(zoom) || 1));
-  if(!floatWin || floatWin.isDestroyed()) return floatZoom;
-  try{
-    floatWin.webContents.setZoomFactor(floatZoom);
-    floatWin.setSize(Math.round(FLOAT_W * floatZoom), Math.round(FLOAT_H * floatZoom), false);
-  }catch(e){}
+  applyFloatMetrics();
   return floatZoom;
+}
+function floatAppearance(){
+  return { size: floatSize, opacity: Math.round(floatOpacity * 100), dpi: floatDpiOf(screen.getDisplayMatching(floatWin && !floatWin.isDestroyed() ? floatWin.getBounds() : screen.getPrimaryDisplay().bounds)), effectiveZoom: effectiveFloatZoom(screen.getDisplayMatching(floatWin && !floatWin.isDestroyed() ? floatWin.getBounds() : screen.getPrimaryDisplay().bounds)) };
 }
 
 function floatVisible(){
@@ -224,6 +251,34 @@ function registerIpc(){
   });
   ipcMain.handle('float:open', () => toggleMainWindow());
   ipcMain.handle('float:zoom', (e, zoom) => applyFloatZoom(zoom));
+  ipcMain.handle('float:appearance', (e, opts) => {
+    opts = opts || {};
+    if(opts.size !== undefined) floatSize = Math.min(1.5, Math.max(0.75, Number(opts.size) || 1));
+    if(opts.opacity !== undefined) floatOpacity = Math.min(1, Math.max(0.35, Number(opts.opacity) || 1));
+    writeConfig({ floatSize, floatOpacity: Math.round(floatOpacity * 100) });
+    applyFloatMetrics();
+    return floatAppearance();
+  });
+  const autoStartPath = () => process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+  ipcMain.handle('autostart:get', () => {
+    try{
+      const st = app.getLoginItemSettings({ path: autoStartPath() });
+      return { on: !!st.openAtLogin, supported: true };
+    }catch(e){ return { on: !!readConfig().autoStart, supported: false }; }
+  });
+  ipcMain.handle('autostart:set', (e, on) => {
+    on = !!on;
+    try{
+      app.setLoginItemSettings({ openAtLogin: on, path: autoStartPath(), args: [] });
+      writeConfig({ autoStart: on });
+      let actual = on;
+      try{ actual = !!app.getLoginItemSettings({ path: autoStartPath() }).openAtLogin; }catch(e2){}
+      return { on: actual, supported: true };
+    }catch(err){
+      writeConfig({ autoStart: on });
+      return { on: on, supported: false, error: String(err && err.message || err) };
+    }
+  });
   ipcMain.handle('app:quit', () => {
     isQuitting = true;
     app.quit();
@@ -235,7 +290,8 @@ function registerIpc(){
     platform: process.platform,
     netAccel: readConfig().netAccel,
     autoUpdate: readConfig().autoUpdate,
-    floatZoom
+    floatZoom,
+    floatAppearance: floatAppearance()
   }));
   ipcMain.handle('shell:open-external', (e, url) => {
     const target = String(url || '');
@@ -666,9 +722,16 @@ if(!gotLock){
     app.setAppUserModelId('com.classscore.master');
     setupMenu();
     registerIpc();
-    createMainWindow();
     const config = readConfig();
+    floatSize = Math.min(1.5, Math.max(0.75, Number(config.floatSize) || 1));
+    floatOpacity = Math.min(1, Math.max(0.35, (Number(config.floatOpacity) || 100) / 100));
+    createMainWindow();
     if(config.floatVisible) createFloatWindow(true);
+    // 屏幕 DPI / 缩放变化时立刻重算悬浮球尺寸
+    const refreshFloatDpi = () => { try{ applyFloatMetrics(); }catch(e){} };
+    screen.on('display-metrics-changed', refreshFloatDpi);
+    screen.on('display-added', refreshFloatDpi);
+    screen.on('display-removed', refreshFloatDpi);
     // 升级下载/安装时确保浮窗可见，并在浮窗上显示进度环与百分比
     updater.onStatus(s => {
       if(s && (s.state === 'downloading' || s.state === 'installing')){
