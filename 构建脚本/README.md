@@ -1,6 +1,6 @@
 # 构建脚本
 
-这里的 NSIS 脚本对应 2.8.0。构建前请准备：
+这里的 NSIS 脚本对应 2.9.0。构建前请准备：
 
 - `dist/app-64.7z`：已包含 Electron 运行时和 `resources/app.asar` 的 7z 包
 - `桌面源码/icon.ico`：安装器图标
