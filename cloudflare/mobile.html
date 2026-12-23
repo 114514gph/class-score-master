@@ -278,6 +278,7 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 .pet-detail-actions-m button.primary{background:var(--purple);color:#fff}
 #petDialog{z-index:101}
 .dialog{max-height:90dvh;overflow-y:auto}
+.pet-detail-actions-m button.danger{background:#FDECEC;color:var(--red)}
 </style>
 </head>
 <body>
@@ -561,6 +562,7 @@ var PET_MAX = 100;
 var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_BUY_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_REPLACE_COST = 5;
+var PET_ABANDON_COST = 5;
 var PET_SICK_DEATH = 2 * 24 * 3600 * 1000;
 var PET_HUNGER_GRACE = 30 * 60 * 1000;
 var PET_SAD_SICK_POINTS = 10;
@@ -717,13 +719,22 @@ function petFormatRemain(ms){
   return m + ' 分钟';
 }
 
+/* 每位学生只有第一次领养免费；之后即使宠物离世或被舍弃，再领养都要按价格扣分 */
+function petAdoptCountOf(stu){
+  const list = normalizePets(stu && stu.pets);
+  return Math.max(Math.floor(petNum(stu && stu.petAdoptCount, 0)), list.length > 0 ? 1 : 0);
+}
+function petFirstFreeUsed(stu){ return petAdoptCountOf(stu) > 0; }
+
 /* 领养：扣 15 分（不够扣成负数）；冷却中拒绝 */
 function adoptPetForStudent(stu, kind, now, makeId, cost){
   const block = petAdoptBlock(stu, now);
   if(block.blocked) return { ok:false, error:(block.reason === 'buy' ? '更换宠物后要过 3 天才能再买宠物（还剩 ' : '宠物离世后要过 3 天才能重新领养（还剩 ') + petFormatRemain(block.remainMs) + '）' };
   const list = normalizePets(stu.pets);
   const fallback = (typeof cost === 'number' && isFinite(cost)) ? Math.max(0, Math.round(cost)) : PET_ADOPT_COST;
-  const price = list.length ? fallback : 0;
+  const prevCount = petAdoptCountOf(stu);
+  const firstFree = prevCount === 0;
+  const price = firstFree ? 0 : fallback;
   const pet = {
     id:'p' + now.toString(36) + (makeId ? makeId() : Math.random().toString(36).slice(2, 7)),
     kind:String(kind || 'cat'),
@@ -733,8 +744,9 @@ function adoptPetForStudent(stu, kind, now, makeId, cost){
     sick:false, sickAt:0, dead:false, deadAt:0
   };
   stu.pets = list.concat([pet]);
+  stu.petAdoptCount = prevCount + 1;
   stu.score = petRound1(petNum(stu.score, 0) - price);
-  return { ok:true, pet:pet, cost:price, free:list.length === 0 };
+  return { ok:true, pet:pet, cost:price, free:firstFree };
 }
 
 /* 花 5 积分更换已有宠物，之后 3 天内不能买宠物 */
@@ -752,6 +764,25 @@ function petReplaceForStudent(stu, petId, newKind, now){
   stu.score = petRound1(petNum(stu.score, 0) - PET_REPLACE_COST);
   stu.petBuyBlockUntil = Math.max(petNum(stu.petBuyBlockUntil, 0), now + PET_BUY_COOLDOWN);
   return { ok:true, pet:target, oldKind:oldKind, cost:PET_REPLACE_COST, blockUntil:stu.petBuyBlockUntil };
+}
+
+/* 花 5 积分舍弃已有宠物：移除宠物，保留历史领养次数（之后领养不再免费） */
+function petAbandonForStudent(stu, petId, now){
+  const list = normalizePets(stu.pets);
+  const idx = list.findIndex(p => String(p.id) === String(petId));
+  if(idx < 0) return { ok:false, error:'没有找到这只宠物' };
+  const target = list[idx];
+  if(target.dead) return { ok:false, error:'这只宠物已经离开了' };
+  const oldKind = target.kind;
+  const hadCount = petAdoptCountOf(stu);
+  list.splice(idx, 1);
+  stu.petAdoptCount = Math.max(1, hadCount);
+  stu.pets = list;
+  stu.score = petRound1(petNum(stu.score, 0) - PET_ABANDON_COST);
+  const farm = normalizeFarm(stu.farm);
+  if(farm.guardPetId && String(farm.guardPetId) === String(petId)) farm.guardPetId = '';
+  stu.farm = farm;
+  return { ok:true, pet:target, oldKind:oldKind, cost:PET_ABANDON_COST };
 }
 
 
@@ -1570,7 +1601,7 @@ function petPickInfoHTMLM(kind, mode){
 function renderPetDialogM(){
   const s = (data.students || []).find(x => String(x.id) === String(petAdoptSid));
   if(!s){ closePetDialog(); return; }
-  const firstFree = normalizePets(s.pets).length === 0;
+  const firstFree = !petFirstFreeUsed(s);
   $('petDlgTitle').textContent = petDialogMode === 'replace' ? '更换宠物' : '领养宠物';
   if(petDialogMode === 'replace'){
     $('petDlgDesc').textContent = '当前 ' + scoreText(s.score) + ' 分';
@@ -1630,7 +1661,7 @@ async function mobileAdoptPet(kind){
   busy = true;
   const sid = petAdoptSid;
   const s0 = (data.students || []).find(x => String(x.id) === String(sid));
-  const firstFree = s0 ? (normalizePets(s0.pets).length === 0) : false;
+  const firstFree = s0 ? !petFirstFreeUsed(s0) : false;
   const petPrice = shopCost().pet;
   try{
     const body = await api('/api/op', { method:'POST', body: JSON.stringify({
@@ -1685,11 +1716,35 @@ function openPetDetailM(sid, pid){
   if(st !== 'dead'){
     acts += '<button onclick="mobileDetailTouch()">摸头</button>';
     acts += '<button onclick="openPetReplaceDialog(petDetailM.sid,petDetailM.pid)">花 ' + PET_REPLACE_COST + ' 积分更换</button>';
+    acts += '<button class="danger" onclick="mobileDetailAbandon()">舍弃宠物（' + PET_ABANDON_COST + ' 积分）</button>';
     acts += '<button onclick="mobileDetailGuard()">' + (guarding ? '取消看家' : '放到农场看家') + '</button>';
   }
   acts += '<button class="primary" onclick="closePetDetailM()">关闭</button>';
   $('petDetailActionsM').innerHTML = acts;
   $('petDetailDialog').classList.add('show');
+}
+async function mobileDetailAbandon(){
+  if(!petDetailM || busy) return;
+  const sid = petDetailM.sid, pid = petDetailM.pid;
+  const s = (data.students || []).find(x => String(x.id) === String(sid));
+  if(!s) return;
+  const now = nowMs();
+  const target = normalizePets(s.pets).map(p => evolvePet(p, now)).find(p => String(p.id) === String(pid));
+  if(!target){ toast('没有找到这只宠物'); return; }
+  if(target.dead){ toast('这只宠物已经离开了'); return; }
+  const k = petKindOf(target.kind);
+  if(!confirm('确定舍弃「' + k.name + '」吗？将扣除 ' + PET_ABANDON_COST + ' 积分。')) return;
+  busy = true;
+  try{
+    const body = await api('/api/op', { method:'POST', body: JSON.stringify({
+      type:'petAbandon', rid:newRid(), time:Date.now(), studentId:sid, petId:pid
+    }) });
+    applyState(Object.assign(body, { me }));
+    closePetDetailM();
+    toast('已舍弃「' + k.name + '」 -' + PET_ABANDON_COST + ' 分');
+  }catch(err){
+    toast(err.message);
+  }finally{ busy = false; }
 }
 function closePetDetailM(){ $('petDetailDialog').classList.remove('show'); petDetailM = null; }
 async function mobileDetailTouch(){
