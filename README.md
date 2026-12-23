@@ -2,10 +2,17 @@
 
 一个给中小学课堂用的本地学生积分管理应用。支持加减分、撤销上一步、随机点名、家长反馈、桌面浮标、旧版数据迁移，以及系统语音 / 在线角色音色播报。
 
-当前版本：**2.9.0**  
+当前版本：**2.10.0**  
 作者：**©MengYou® Studio™ 梦犹®工作室™**  
 仓库：https://github.com/114514gph/class-score-master  
 代码许可证：**MIT**（第三方声线除外，见 `THIRD_PARTY_VOICES.md`）
+
+## 2.10.0 新增：舍弃宠物
+
+- 电脑端与手机网页版的宠物详情里新增「舍弃宠物（5 积分）」按钮；点击后先弹出确认框，确认后扣除 5 积分并移除这只宠物（积分不够会扣成负数）。
+- 舍弃宠物会同时取消它正在担任的农场看家，避免留下无效的看家宠物；并写入一条带锁的「宠物」记录和对应历史记录，不能删除。
+- 舍弃操作走云端 `petAbandon`、带操作编号幂等去重；电脑端与手机网页版实时同步。
+- 每位学生的首次领养免费只生效一次：宠物离世或被舍弃后再领养都要按领养价格扣分；旧版本已有宠物但没有领养次数记录的数据自动视为已使用过首次免费。
 
 ## 2.9.0 新增：开心农场、宠物属性与数据同步选择
 
@@ -175,7 +182,7 @@
 - 手机端不播放语音；电脑端语音设置不受影响。
 - 删除随机点名记录时需要输入操作老师自己的登录密码，服务端校验。
 
-接口概览：`POST /api/register`、`POST /api/login`、`GET /api/state`、`POST /api/op`、`POST /api/roster`、`POST /api/sync-upload`。`/api/op` 支持 `score`、`pick`、`shop`、`batchScore`、`undo`、`redo`、`delete`、`petAdopt`、`petPet`、`petReplace`、`farmOp` 等操作；`farmOp` 支持 `exchange`、`buySeed`、`plant`、`harvest`、`steal`、`autoHarvest`、`autoPlant`、`unlockSteal`、`autoSteal`、`guardPet`；`sync-upload` 用于把本地完整状态同步到服务器。
+接口概览：`POST /api/register`、`POST /api/login`、`GET /api/state`、`POST /api/op`、`POST /api/roster`、`POST /api/sync-upload`。`/api/op` 支持 `score`、`pick`、`shop`、`batchScore`、`undo`、`redo`、`delete`、`petAdopt`、`petPet`、`petReplace`、`petAbandon`、`farmOp` 等操作；`farmOp` 支持 `exchange`、`buySeed`、`plant`、`harvest`、`steal`、`autoHarvest`、`autoPlant`、`unlockSteal`、`autoSteal`、`guardPet`；`sync-upload` 用于把本地完整状态同步到服务器。
 
 ## 本地语音引擎
 
