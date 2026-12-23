@@ -1790,6 +1790,7 @@ function load(){
         ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar})
         : null,
       pets: normalizePets(s.pets),
+      petAdoptCount: Math.max(Math.floor(petNum(s.petAdoptCount, 0)), normalizePets(s.pets).length ? 1 : 0),
       petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0),
       farm: normalizeFarm(s.farm)
     }));
@@ -1805,7 +1806,7 @@ function load(){
       ...state.history.map(r => Number(r.time) || 0));
     state.updatedAt = petNum(saved.updatedAt, 0) || latest || 0;
   }else{
-    state.students = ['张三','李四','王五','赵六','小明','小红'].map((n, i) => ({ id:i+1, name:n, nickname:'', score:0, avatar:null, pets:[], petBuyBlockUntil:0, farm:normalizeFarm(null) }));
+    state.students = ['张三','李四','王五','赵六','小明','小红'].map((n, i) => ({ id:i+1, name:n, nickname:'', score:0, avatar:null, pets:[], petAdoptCount:0, petBuyBlockUntil:0, farm:normalizeFarm(null) }));
     state.updatedAt = 0;
     state.addItems = DEFAULT_ADD.map(x => ({...x}));
     state.subItems = DEFAULT_SUB.map(x => ({...x}));
@@ -2298,7 +2299,7 @@ function doAddStudent(){
   if(!name){ toast('请输入姓名'); return; }
   if(state.students.some(s => s.name === name)){ toast('该学生已存在'); return; }
   const id = state.students.length ? Math.max(...state.students.map(s => s.id)) + 1 : 1;
-  state.students.push({ id, name, nickname:'', score:0, avatar:null, pets:[], petBuyBlockUntil:0, farm:normalizeFarm(null) });
+  state.students.push({ id, name, nickname:'', score:0, avatar:null, pets:[], petAdoptCount:0, petBuyBlockUntil:0, farm:normalizeFarm(null) });
   save(); cloudRosterSoon(); render(); closeModal('addStudentModal');
   toast('已添加：' + name);
 }
@@ -3850,6 +3851,7 @@ var PET_MAX = 100;
 var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_BUY_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_REPLACE_COST = 5;
+var PET_ABANDON_COST = 5;
 var PET_SICK_DEATH = 2 * 24 * 3600 * 1000;
 var PET_HUNGER_GRACE = 30 * 60 * 1000;
 var PET_SAD_SICK_POINTS = 10;
@@ -4006,13 +4008,22 @@ function petFormatRemain(ms){
   return m + ' 分钟';
 }
 
+/* 每位学生只有第一次领养免费；之后即使宠物离世或被舍弃，再领养都要按价格扣分 */
+function petAdoptCountOf(stu){
+  const list = normalizePets(stu && stu.pets);
+  return Math.max(Math.floor(petNum(stu && stu.petAdoptCount, 0)), list.length > 0 ? 1 : 0);
+}
+function petFirstFreeUsed(stu){ return petAdoptCountOf(stu) > 0; }
+
 /* 领养：扣 15 分（不够扣成负数）；冷却中拒绝 */
 function adoptPetForStudent(stu, kind, now, makeId, cost){
   const block = petAdoptBlock(stu, now);
   if(block.blocked) return { ok:false, error:(block.reason === 'buy' ? '更换宠物后要过 3 天才能再买宠物（还剩 ' : '宠物离世后要过 3 天才能重新领养（还剩 ') + petFormatRemain(block.remainMs) + '）' };
   const list = normalizePets(stu.pets);
   const fallback = (typeof cost === 'number' && isFinite(cost)) ? Math.max(0, Math.round(cost)) : PET_ADOPT_COST;
-  const price = list.length ? fallback : 0;
+  const prevCount = petAdoptCountOf(stu);
+  const firstFree = prevCount === 0;
+  const price = firstFree ? 0 : fallback;
   const pet = {
     id:'p' + now.toString(36) + (makeId ? makeId() : Math.random().toString(36).slice(2, 7)),
     kind:String(kind || 'cat'),
@@ -4022,8 +4033,9 @@ function adoptPetForStudent(stu, kind, now, makeId, cost){
     sick:false, sickAt:0, dead:false, deadAt:0
   };
   stu.pets = list.concat([pet]);
+  stu.petAdoptCount = prevCount + 1;
   stu.score = petRound1(petNum(stu.score, 0) - price);
-  return { ok:true, pet:pet, cost:price, free:list.length === 0 };
+  return { ok:true, pet:pet, cost:price, free:firstFree };
 }
 
 /* 花 5 积分更换已有宠物，之后 3 天内不能买宠物 */
@@ -4041,6 +4053,25 @@ function petReplaceForStudent(stu, petId, newKind, now){
   stu.score = petRound1(petNum(stu.score, 0) - PET_REPLACE_COST);
   stu.petBuyBlockUntil = Math.max(petNum(stu.petBuyBlockUntil, 0), now + PET_BUY_COOLDOWN);
   return { ok:true, pet:target, oldKind:oldKind, cost:PET_REPLACE_COST, blockUntil:stu.petBuyBlockUntil };
+}
+
+/* 花 5 积分舍弃已有宠物：移除宠物，保留历史领养次数（之后领养不再免费） */
+function petAbandonForStudent(stu, petId, now){
+  const list = normalizePets(stu.pets);
+  const idx = list.findIndex(p => String(p.id) === String(petId));
+  if(idx < 0) return { ok:false, error:'没有找到这只宠物' };
+  const target = list[idx];
+  if(target.dead) return { ok:false, error:'这只宠物已经离开了' };
+  const oldKind = target.kind;
+  const hadCount = petAdoptCountOf(stu);
+  list.splice(idx, 1);
+  stu.petAdoptCount = Math.max(1, hadCount);
+  stu.pets = list;
+  stu.score = petRound1(petNum(stu.score, 0) - PET_ABANDON_COST);
+  const farm = normalizeFarm(stu.farm);
+  if(farm.guardPetId && String(farm.guardPetId) === String(petId)) farm.guardPetId = '';
+  stu.farm = farm;
+  return { ok:true, pet:target, oldKind:oldKind, cost:PET_ABANDON_COST };
 }
 
 
@@ -4414,7 +4445,7 @@ function renderScorePets(){
   if(block.blocked){
     html += '<button class="pet-add" disabled>' + (block.reason === 'buy' ? '购买冷却' : '领养冷却') + '<br><small>' + esc(petFormatRemain(block.remainMs)) + '</small></button>';
   }else{
-    const firstFree = normalizePets(s.pets).length === 0;
+    const firstFree = !petFirstFreeUsed(s);
     html += '<button class="pet-add" onclick="openPetAdopt()">＋ 领养宠物<br><small>' + (firstFree ? '首次免费' : ('-' + SHOP_PRICES.pet + ' 积分')) + '</small></button>';
   }
   box.innerHTML = html;
@@ -4458,7 +4489,7 @@ function openPetPicker(mode, studentId, petId){
   petPicker = { mode:mode, studentId:s.id, petId:petId || null, kind:PET_KINDS[0].id };
   $('petAdoptTitle').innerHTML = '<svg class="i"><use href="#i-gift"></use></svg>' + (mode === 'replace' ? '更换宠物' : '领养宠物');
   $('petAdoptNowScore').textContent = fmtScore(s.score);
-  $('petAdoptConfirm').textContent = mode === 'replace' ? ('确认更换（-' + PET_REPLACE_COST + ' 积分）') : (normalizePets(s.pets).length === 0 ? '确认领养（首次免费）' : ('确认领养（-' + SHOP_PRICES.pet + ' 积分）'));
+  $('petAdoptConfirm').textContent = mode === 'replace' ? ('确认更换（-' + PET_REPLACE_COST + ' 积分）') : (!petFirstFreeUsed(s) ? '确认领养（首次免费）' : ('确认领养（-' + SHOP_PRICES.pet + ' 积分）'));
   renderPetPicker();
   openModal('petAdoptModal');
 }
@@ -4556,6 +4587,7 @@ function openPetDetail(studentId, pid){
   if(st !== 'dead'){
     acts += '<button class="btn" onclick="petDetailTouch()">摸头</button>';
     acts += '<button class="btn" onclick="openPetReplace()">花 ' + PET_REPLACE_COST + ' 积分更换</button>';
+    acts += '<button class="btn danger-soft" onclick="petDetailAbandon()">舍弃宠物（' + PET_ABANDON_COST + ' 积分）</button>';
     acts += '<button class="btn" onclick="petDetailGuard()">' + (guarding ? '取消看家' : '放到农场看家') + '</button>';
   }
   acts += '<button class="btn primary-solid" onclick="closeModal(\'petDetailModal\')">关闭</button>';
@@ -4584,6 +4616,34 @@ function petDetailGuard(){
   toast(res.msg);
   render();
   openPetDetail(s.id, petDetailCtx.pid);
+}
+function petDetailAbandon(){
+  if(!petDetailCtx) return;
+  const s = findStudentById(petDetailCtx.sid);
+  if(!s) return;
+  const now = nowMs();
+  s.pets = normalizePets(s.pets).map(p => evolvePet(p, now));
+  const target = s.pets.find(p => String(p.id) === String(petDetailCtx.pid));
+  if(!target){ toast('没有找到这只宠物'); return; }
+  if(target.dead){ toast('这只宠物已经离开了'); return; }
+  const k = petKindOf(target.kind);
+  if(!confirm('确定舍弃「' + k.name + '」吗？将扣除 ' + PET_ABANDON_COST + ' 积分。')) return;
+  const res = petAbandonForStudent(s, petDetailCtx.pid, now);
+  if(!res.ok){ toast(res.error); return; }
+  const rec = {
+    rid:newRid(), time:now, kind:'pet', locked:true, name:s.name, studentId:s.id,
+    item:'舍弃宠物 · ' + k.name, delta:-res.cost, initial:initialOfName(s.name), petKind:res.oldKind
+  };
+  state.records.push(rec);
+  if(state.records.length > 300) state.records = state.records.slice(-300);
+  state.history.push({ ...rec });
+  if(state.history.length > 1500) state.history = state.history.slice(-1500);
+  save();
+  cloudQueueOp({ type:'petAbandon', rid:rec.rid, time:now, studentId:s.id, petId:petDetailCtx.pid });
+  closeModal('petDetailModal');
+  render();
+  if(String(currentStudentId) === String(s.id)) updateScoreHeader();
+  toast('已舍弃「' + k.name + '」，扣除 ' + res.cost + ' 积分，当前 ' + fmtScore(s.score) + ' 分');
 }
 function petTouchStudent(studentId, pid){
   const s = findStudentById(studentId);
@@ -5055,6 +5115,7 @@ function cloudApplyState(body, options){
     score: round1(s.score),
     avatar: s.avatar || cloudStudentFallbackAvatar(s.id, s.name),
     pets: normalizePets(s.pets),
+    petAdoptCount: Math.max(Math.floor(petNum(s.petAdoptCount, 0)), normalizePets(s.pets).length ? 1 : 0),
     petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0),
     farm: normalizeFarm(s.farm)
   }));
@@ -5076,6 +5137,7 @@ function cloudRosterPayload(){
       initial: initialOfName(s.name),
       avatar: s.avatar || null,
       pets: normalizePets(s.pets),
+      petAdoptCount: petAdoptCountOf(s),
       petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0),
       farm: normalizeFarm(s.farm)
     })),
@@ -5172,7 +5234,7 @@ function syncCoreStudent(s){
     score:round1(s.score), avatar:s.avatar || null,
     pets:normalizePets(s.pets).map(p => ({ id:String(p.id), kind:p.kind, name:p.name || '', adoptedAt:p.adoptedAt,
       lastFedAt:p.lastFedAt, lastPetAt:p.lastPetAt, intimacy:p.intimacy, mood:p.mood, sadPoints:p.sadPoints })),
-    petBuyBlockUntil:petNum(s.petBuyBlockUntil, 0), farm:farmCore
+    petAdoptCount:petAdoptCountOf(s), petBuyBlockUntil:petNum(s.petBuyBlockUntil, 0), farm:farmCore
   };
 }
 function cloudSnapshotOfLocal(){
@@ -5228,7 +5290,7 @@ async function cloudUploadLocalFull(){
     students: state.students.map(s => ({
       id: s.id, name: s.name, nickname: s.nickname || '', score: s.score,
       initial: initialOfName(s.name), avatar: s.avatar || null,
-      pets: normalizePets(s.pets), petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0),
+      pets: normalizePets(s.pets), petAdoptCount: petAdoptCountOf(s), petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0),
       farm: normalizeFarm(s.farm)
     })),
     records: state.records, history: state.history,
@@ -5630,6 +5692,7 @@ function applyImportedState(d){
     score:round1(s.score),
     avatar:(s.avatar && (s.avatar.type === 'image' || s.avatar.type === 'color')) ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar}) : null,
     pets: normalizePets(s.pets),
+    petAdoptCount: Math.max(Math.floor(petNum(s.petAdoptCount, 0)), normalizePets(s.pets).length ? 1 : 0),
     petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0),
     farm: normalizeFarm(s.farm)
   }));
