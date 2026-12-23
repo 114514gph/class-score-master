@@ -91,6 +91,7 @@ var PET_MAX = 100;
 var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_BUY_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_REPLACE_COST = 5;
+var PET_ABANDON_COST = 5;
 var PET_SICK_DEATH = 2 * 24 * 3600 * 1000;
 var PET_HUNGER_GRACE = 30 * 60 * 1000;
 var PET_SAD_SICK_POINTS = 10;
@@ -247,13 +248,22 @@ function petFormatRemain(ms){
   return m + ' 分钟';
 }
 
+/* 每位学生只有第一次领养免费；之后即使宠物离世或被舍弃，再领养都要按价格扣分 */
+function petAdoptCountOf(stu){
+  const list = normalizePets(stu && stu.pets);
+  return Math.max(Math.floor(petNum(stu && stu.petAdoptCount, 0)), list.length > 0 ? 1 : 0);
+}
+function petFirstFreeUsed(stu){ return petAdoptCountOf(stu) > 0; }
+
 /* 领养：扣 15 分（不够扣成负数）；冷却中拒绝 */
 function adoptPetForStudent(stu, kind, now, makeId, cost){
   const block = petAdoptBlock(stu, now);
   if(block.blocked) return { ok:false, error:(block.reason === 'buy' ? '更换宠物后要过 3 天才能再买宠物（还剩 ' : '宠物离世后要过 3 天才能重新领养（还剩 ') + petFormatRemain(block.remainMs) + '）' };
   const list = normalizePets(stu.pets);
   const fallback = (typeof cost === 'number' && isFinite(cost)) ? Math.max(0, Math.round(cost)) : PET_ADOPT_COST;
-  const price = list.length ? fallback : 0;
+  const prevCount = petAdoptCountOf(stu);
+  const firstFree = prevCount === 0;
+  const price = firstFree ? 0 : fallback;
   const pet = {
     id:'p' + now.toString(36) + (makeId ? makeId() : Math.random().toString(36).slice(2, 7)),
     kind:String(kind || 'cat'),
@@ -263,8 +273,9 @@ function adoptPetForStudent(stu, kind, now, makeId, cost){
     sick:false, sickAt:0, dead:false, deadAt:0
   };
   stu.pets = list.concat([pet]);
+  stu.petAdoptCount = prevCount + 1;
   stu.score = petRound1(petNum(stu.score, 0) - price);
-  return { ok:true, pet:pet, cost:price, free:list.length === 0 };
+  return { ok:true, pet:pet, cost:price, free:firstFree };
 }
 
 /* 花 5 积分更换已有宠物，之后 3 天内不能买宠物 */
@@ -282,6 +293,25 @@ function petReplaceForStudent(stu, petId, newKind, now){
   stu.score = petRound1(petNum(stu.score, 0) - PET_REPLACE_COST);
   stu.petBuyBlockUntil = Math.max(petNum(stu.petBuyBlockUntil, 0), now + PET_BUY_COOLDOWN);
   return { ok:true, pet:target, oldKind:oldKind, cost:PET_REPLACE_COST, blockUntil:stu.petBuyBlockUntil };
+}
+
+/* 花 5 积分舍弃已有宠物：移除宠物，保留历史领养次数（之后领养不再免费） */
+function petAbandonForStudent(stu, petId, now){
+  const list = normalizePets(stu.pets);
+  const idx = list.findIndex(p => String(p.id) === String(petId));
+  if(idx < 0) return { ok:false, error:'没有找到这只宠物' };
+  const target = list[idx];
+  if(target.dead) return { ok:false, error:'这只宠物已经离开了' };
+  const oldKind = target.kind;
+  const hadCount = petAdoptCountOf(stu);
+  list.splice(idx, 1);
+  stu.petAdoptCount = Math.max(1, hadCount);
+  stu.pets = list;
+  stu.score = petRound1(petNum(stu.score, 0) - PET_ABANDON_COST);
+  const farm = normalizeFarm(stu.farm);
+  if(farm.guardPetId && String(farm.guardPetId) === String(petId)) farm.guardPetId = '';
+  stu.farm = farm;
+  return { ok:true, pet:target, oldKind:oldKind, cost:PET_ABANDON_COST };
 }
 
 
@@ -616,6 +646,7 @@ async function getState(env) {
   if(!Array.isArray(st.farmOps)) st.farmOps = [];
   st.students.forEach(s => {
     s.pets = normalizePets(s.pets);
+    s.petAdoptCount = Math.max(Math.floor(petNum(s.petAdoptCount, 0)), s.pets.length > 0 ? 1 : 0);
     s.farm = normalizeFarm(s.farm);
     s.petBuyBlockUntil = petNum(s.petBuyBlockUntil, 0);
   });
@@ -671,7 +702,7 @@ async function getUsers(env) {
 
 function petViewOfStudent(s, t) {
   const pets = normalizePets(s.pets).map(p => evolvePet(p, t));
-  return { ...s, pets, farm:normalizeFarm(s.farm), petBuyBlockUntil:petNum(s.petBuyBlockUntil, 0) };
+  return { ...s, pets, petAdoptCount:Math.max(Math.floor(petNum(s.petAdoptCount, 0)), pets.length > 0 ? 1 : 0), farm:normalizeFarm(s.farm), petBuyBlockUntil:petNum(s.petBuyBlockUntil, 0) };
 }
 function publicState(st, extra) {
   const t = now();
@@ -1045,6 +1076,28 @@ async function handleOp(request, env, user) {
     return json(publicState(st));
   }
 
+  if (type === 'petAbandon') {
+    const rid = String(body.rid || '').slice(0, 64);
+    if (!rid) return json({ ok: false, error: '记录编号缺失' }, 400);
+    if (st.records.some(r => r.rid === rid)) return json(publicState(st));
+    const s = st.students.find(x => String(x.id) === String(body.studentId));
+    if (!s) return json({ ok: false, error: '学生不存在，请先在电脑端同步名单' }, 404);
+    const t0 = now();
+    s.pets = normalizePets(s.pets).map(p => evolvePet(p, t0));
+    const res = petAbandonForStudent(s, body.petId, t0);
+    if (!res.ok) return json({ ok: false, error: res.error }, 409);
+    const oldK = petKindOfName(res.oldKind);
+    const rec = {
+      rid, time: Number(body.time) || t0, kind: 'pet', locked: true,
+      name: s.name, studentId: s.id, item: '舍弃宠物 · ' + oldK,
+      delta: -res.cost, initial: s.initial || initialForName(s.name), petKind: res.oldKind
+    };
+    st.records.push(rec);
+    st.history.push({ ...rec });
+    await saveState(env, st);
+    return json(publicState(st));
+  }
+
   if (type === 'farmOp') {
     const rid = String(body.rid || '').slice(0, 64);
     if (rid && st.farmOps.includes(rid)) return json(publicState(st));
@@ -1130,6 +1183,7 @@ async function handleRoster(request, env, user) {
       initial: sanitizeInitial(raw.initial || (old ? old.initial : '#')),
       avatar: raw.avatar || (old ? old.avatar : undefined),
       pets: rawPets,
+      petAdoptCount: Math.max(Math.floor(petNum(raw.petAdoptCount, old ? petNum(old.petAdoptCount, 0) : 0)), rawPets.length > 0 ? 1 : 0),
       farm: rawFarm,
       petBuyBlockUntil: petNum(raw.petBuyBlockUntil, old ? petNum(old.petBuyBlockUntil, 0) : 0)
     };
@@ -1168,6 +1222,7 @@ async function handleSyncUpload(request, env, user) {
       initial: sanitizeInitial(raw.initial || initialForName(String(raw.name || ''))),
       avatar: raw.avatar || undefined,
       pets: normalizePets(raw.pets),
+      petAdoptCount: Math.max(Math.floor(petNum(raw.petAdoptCount, 0)), normalizePets(raw.pets).length > 0 ? 1 : 0),
       petBuyBlockUntil: petNum(raw.petBuyBlockUntil, 0),
       farm: normalizeFarm(raw.farm)
     };
