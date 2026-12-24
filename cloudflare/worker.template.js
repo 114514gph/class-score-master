@@ -76,25 +76,126 @@ function petTraitText(kind){
   return { easeKey:a.ease, ease:PET_EASE_TEXT[a.ease] || '一般', food:food, body:body, bond:bond };
 }
 
-/* ===== 宠物养成引擎（电脑端 / 云端 Worker 共用同一套规则） =====
+/* ===== 节假日 / 宠物有效时钟 ===== */
+/* 周末与老师在后台配置的节假日期间，宠物饥饿、生命、生病、死亡冷却、玩具亲密与看家计时全部暂停 */
+function normalizeHolidays(raw){
+  if(!Array.isArray(raw)) return [];
+  const re = /^\d{4}-\d{2}-\d{2}$/;
+  const validDate = s => {
+    if(!re.test(s)) return false;
+    const d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  };
+  const out = [];
+  raw.slice(0, 80).forEach((h, i) => {
+    if(!h || typeof h !== 'object') return;
+    let start = String(h.start || '').slice(0, 10);
+    let end = String(h.end || start).slice(0, 10);
+    if(!validDate(start) || !validDate(end)) return;
+    if(end < start){ const tmp = start; start = end; end = tmp; }
+    const name = String(h.name || '假期').trim().slice(0, 20) || '假期';
+    out.push({ id: String(h.id || ('h' + (i + 1))).slice(0, 40), name: name, start: start, end: end });
+  });
+  out.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  return out;
+}
+let PET_HOLIDAYS = [];
+function petHolidayList(){
+  return Array.isArray(PET_HOLIDAYS) ? PET_HOLIDAYS : [];
+}
+function petDayKey(ms){
+  const d = new Date((Number(ms) || 0) + 8 * 3600 * 1000);
+  const p = v => String(v).padStart(2, '0');
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+}
+function petIsRestDay(ms, holidays){
+  const d = new Date((Number(ms) || 0) + 8 * 3600 * 1000);
+  const dow = d.getUTCDay();
+  if(dow === 0 || dow === 6) return true;
+  const key = petDayKey(ms);
+  const list = holidays || [];
+  for(let i = 0; i < list.length; i++){
+    const h = list[i];
+    if(h && key >= h.start && key <= h.end) return true;
+  }
+  return false;
+}
+/* 统计 [from, to) 内计入宠物成长的有效毫秒数（中国时区 UTC+8 的周末与节假日不算） */
+function petActiveMs(from, to, holidays){
+  from = Number(from) || 0; to = Number(to) || 0;
+  if(!(to > from)) return 0;
+  const shift = 8 * 3600 * 1000;
+  let cur = from, total = 0, guard = 0;
+  while(cur < to && guard++ < 20000){
+    const shifted = cur + shift;
+    const dayEnd = (Math.floor(shifted / 86400000) + 1) * 86400000 - shift;
+    const segEnd = Math.min(to, dayEnd);
+    if(segEnd <= cur){ cur = Math.max(cur + 1, dayEnd); continue; }
+    if(!petIsRestDay(cur, holidays)) total += segEnd - cur;
+    cur = segEnd;
+  }
+  return total;
+}
+/* 从真实时间 from 起，向后数 activeMs 有效毫秒，返回对应的真实时间戳 */
+function petAddActiveMs(from, activeMs, holidays){
+  let cur = Number(from) || 0;
+  let left = Math.max(0, Number(activeMs) || 0);
+  if(!(left > 0)) return cur;
+  const shift = 8 * 3600 * 1000;
+  let guard = 0;
+  while(left > 1e-6 && guard++ < 20000){
+    const shifted = cur + shift;
+    const dayEnd = (Math.floor(shifted / 86400000) + 1) * 86400000 - shift;
+    if(petIsRestDay(cur, holidays)){
+      cur = Math.max(cur + 1, dayEnd);
+      continue;
+    }
+    const avail = Math.max(0, dayEnd - cur);
+    if(avail <= 0){ cur = Math.max(cur + 1, dayEnd); continue; }
+    if(left <= avail) return cur + left;
+    left -= avail;
+    cur = dayEnd;
+  }
+  return cur;
+}
+
+/* ===== 宠物养成引擎（电脑端 / 云端 Worker / 手机端共用同一套规则） =====
  * 生命值 hp：饥饿值归零后开始下降，归零死亡。
- * 饥饿值 hunger：喂食（加分）后 30 分钟开始下降；亲密值越高掉得越慢。
- * 亲密值 intimacy：抚摸 +1，加分 +(分值×2，最少 1，最多 20)；越高饥饿 / 生命掉得越慢。
- * 加分 = 喂食：所有存活的宠物都吃饱、心情变开心，生病也会痊愈。
+ * 饥饿值 hunger：喂食（加分）后 30 分钟（有效时间）开始下降；亲密值越高掉得越慢。
+ * 亲密值 intimacy：加分 +(分值×2，最少 1，最多 20)；越高饥饿 / 生命掉得越慢；玩具每小时 +1。
+ * 加分 = 喂食：所有存活的宠物都吃饱、心情变开心，生病也会痊愈；有食物槽时还会存粮。
  * 扣分 = 伤心：亲密下降；未喂食期间累计扣分满 10 分 → 生病。
- * 生病后 48 小时内没有喂食 → 死亡；饥饿值归零也会生病。
- * 死亡后 3 天（72 小时）内该学生不能重新领养。
+ * 生病后 48 小时（有效时间）内没有喂食 → 死亡；饥饿值归零也会生病。
+ * 死亡后 3 天（有效时间）内该学生不能重新领养。
  * 领养扣 15 积分，积分不够可以扣成负数。
+ * 周末、周日与后台配置的节假日：以上计时全部暂停。
  */
 var PET_ADOPT_COST = 15;
 var PET_MAX = 100;
 var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_BUY_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_REPLACE_COST = 5;
-var PET_ABANDON_COST = 5;
+var PET_ABANDON_COST = 2;
 var PET_SICK_DEATH = 2 * 24 * 3600 * 1000;
 var PET_HUNGER_GRACE = 30 * 60 * 1000;
 var PET_SAD_SICK_POINTS = 10;
+var PET_ENHANCE_MAX = 30;
+var PET_ENHANCE_STEP = 5;
+var PET_TROUGH_CAP = 50;
+var PET_TROUGH_PER_POINT = 5;
+var PET_TROUGH_LOW = 25;
+var PET_TROUGH_GOAL = 60;
+var PET_TROUGH_RESTORE = 2;
+var PET_TOY_PER_HOUR = 1;
+var PET_ARMOR_FACTOR = 1.33;
+var PET_SHOP_ITEMS = [
+  { id:'medicine', name:'强化药水', icon:'💊', price:4, desc:'治愈生病，生命 +30，强化 +5（最高 30）' },
+  { id:'armor', name:'盔甲', icon:'🛡️', price:6, desc:'生命消耗 -25%，PK 战力 +15' },
+  { id:'toy', name:'玩具', icon:'🧸', price:4, desc:'每小时亲密 +1' },
+  { id:'trough', name:'食物槽', icon:'🥣', price:5, desc:'加分时存粮（每分 +5），饥饿低于 25 自动吃' }
+];
+var PET_SHOP_MAP = {};
+PET_SHOP_ITEMS.forEach(it => { PET_SHOP_MAP[it.id] = it; });
 
 function petNum(v, d){
   const n = Number(v);
@@ -102,6 +203,18 @@ function petNum(v, d){
 }
 function petClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 function petRound1(v){ return Math.round(v * 10) / 10; }
+function petEquipOf(p){
+  const e = p && p.equip && typeof p.equip === 'object' ? p.equip : {};
+  return { armor: !!e.armor, toy: !!e.toy, trough: !!e.trough };
+}
+function petEquipText(p){
+  const parts = [];
+  if(p && p.enhance > 0) parts.push('强化 +' + p.enhance);
+  if(p && p.equip && p.equip.armor) parts.push('盔甲');
+  if(p && p.equip && p.equip.toy) parts.push('玩具');
+  if(p && p.equip && p.equip.trough) parts.push('食物槽 ' + Math.round(petNum(p.troughFood, 0)) + '/' + PET_TROUGH_CAP);
+  return parts.join(' · ');
+}
 
 function normalizePet(p){
   if(!p || typeof p !== 'object') return null;
@@ -122,63 +235,160 @@ function normalizePet(p){
     sick: !!p.sick,
     sickAt: petNum(p.sickAt, 0),
     dead: !!p.dead,
-    deadAt: petNum(p.deadAt, 0)
+    deadAt: petNum(p.deadAt, 0),
+    enhance: petClamp(Math.floor(petNum(p.enhance, 0)), 0, PET_ENHANCE_MAX),
+    equip: petEquipOf(p),
+    troughFood: petClamp(Math.round(petNum(p.troughFood, 0)), 0, PET_TROUGH_CAP),
+    toyClock: Math.max(0, petNum(p.toyClock, 0))
   };
 }
 function normalizePets(arr){
   return Array.isArray(arr) ? arr.map(normalizePet).filter(Boolean) : [];
 }
 
-/* 纯函数：按经过的时间推进一只宠物的饥饿 / 生命 / 生病 / 死亡（不修改原对象） */
+/* 纯函数：按有效经过时间推进一只宠物的饥饿 / 生命 / 生病 / 死亡（不修改原对象） */
 function evolvePet(p, now){
-  const q = Object.assign({}, p);
+  const q = normalizePet(p);
+  if(!q) return null;
   if(q.dead) return q;
   const t = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0));
   if(!(now > t)) return q;
+  const holidays = petHolidayList();
+  const A = petActiveMs(t, now, holidays);
+  if(A <= 1e-6){ q.lastTickAt = now; return q; }
   const intimacy = petClamp(petNum(q.intimacy, 0), 0, 100);
   const petAttr = petAttrOf(q.kind);
-  const hungMin = (6 + 18 * intimacy / 100) / petAttr.hungerDecay;   // 宠物属性影响饥饿速度
-  const hpMin = (20 + 60 * intimacy / 100) / petAttr.hpDecay;        // 宠物属性影响生命速度
-  const decayStart = Math.max(t, petNum(q.lastFedAt, 0) + PET_HUNGER_GRACE);
+  const hungMin = (6 + 18 * intimacy / 100) / petAttr.hungerDecay;
+  const hpMin = ((20 + 60 * intimacy / 100) / petAttr.hpDecay) * ((q.equip && q.equip.armor) ? PET_ARMOR_FACTOR : 1);
+  const lastFed = Math.min(t, petNum(q.lastFedAt, t) || t);
+  const activeSinceFedAtTick = petActiveMs(lastFed, t, holidays);
+  const graceLeft = Math.max(0, PET_HUNGER_GRACE - activeSinceFedAtTick);
+  const decayActive = Math.max(0, A - graceLeft);
+
   let hunger = petClamp(petNum(q.hunger, 0), 0, 100);
   let hp = petClamp(petNum(q.hp, 100), 0, 100);
   let sick = !!q.sick;
   let sickAt = petNum(q.sickAt, 0);
-  let hungerZeroAt = 0;
+  let troughFood = petClamp(Math.round(petNum(q.troughFood, 0)), 0, PET_TROUGH_CAP);
+  let toyClock = Math.max(0, petNum(q.toyClock, 0));
+  let intimacyOut = intimacy;
 
-  if(hunger > 0){
-    if(now > decayStart){
-      const need = hunger * hungMin * 60000;
-      if(now - decayStart >= need){ hungerZeroAt = decayStart + need; hunger = 0; }
-      else hunger = hunger - (now - decayStart) / (hungMin * 60000);
-    }
+  /* 玩具：按有效时间累计，满 1 小时加 1 点亲密 */
+  if(q.equip && q.equip.toy){
+    const prog = toyClock + A;
+    const gainHours = Math.floor(prog / 3600000);
+    if(gainHours > 0) intimacyOut = Math.min(100, petRound1(intimacyOut + gainHours * PET_TOY_PER_HOUR));
+    toyClock = prog % 3600000;
   }else{
-    hungerZeroAt = decayStart || t;
+    toyClock = 0;
   }
-  if(hunger <= 0 && !sick){ sick = true; sickAt = hungerZeroAt || now; }
-  if(hunger <= 0 && hp > 0){
-    const hpFrom = Math.max(t, hungerZeroAt || t);
-    if(now > hpFrom) hp = Math.max(0, hp - (now - hpFrom) / (hpMin * 60000));
+
+  /* 食物槽：进入新 tick 时如果饥饿已经很低，先自动吃粮 */
+  if(q.equip && q.equip.trough && troughFood > 0 && hunger <= PET_TROUGH_LOW + 1e-9){
+    const needUnits = Math.max(1, Math.ceil((PET_TROUGH_GOAL - hunger) / PET_TROUGH_RESTORE));
+    const eat = Math.min(troughFood, needUnits);
+    if(eat > 0){
+      troughFood -= eat;
+      hunger = Math.min(100, hunger + eat * PET_TROUGH_RESTORE);
+    }
   }
-  if(sick && sickAt && now - sickAt >= PET_SICK_DEATH){
-    q.dead = true; q.deadAt = sickAt + PET_SICK_DEATH; hp = 0; sick = false;
-  }else if(hp <= 0){
-    q.dead = true; q.deadAt = q.deadAt || now; hp = 0; sick = false;
+  let zeroReached = hunger <= 0;
+  let zeroReal = 0;
+  let hpZeroReal = 0;
+  const hpAtStart = hp;
+  if(zeroReached){
+    zeroReal = t;
+  }else if(decayActive > 0){
+    const foodRate = 1 / (hungMin * 60000);
+    let rem = decayActive;
+    let simPos = 0;
+    let guard = 0;
+    while(rem > 1e-6 && hunger > 1e-9 && guard++ < 2000){
+      const canTrough = !!(q.equip && q.equip.trough && troughFood > 0);
+      if(canTrough && hunger <= PET_TROUGH_LOW + 1e-9){
+        const needUnits = Math.max(1, Math.ceil((PET_TROUGH_GOAL - hunger) / PET_TROUGH_RESTORE));
+        const eat = Math.min(troughFood, needUnits);
+        if(eat > 0){
+          troughFood -= eat;
+          hunger = Math.min(100, hunger + eat * PET_TROUGH_RESTORE);
+          continue;
+        }
+      }
+      const target = (canTrough && hunger > PET_TROUGH_LOW) ? PET_TROUGH_LOW : 0;
+      const tNeed = (hunger - target) / foodRate;
+      if(rem < tNeed - 1e-9){
+        hunger = Math.max(0, hunger - rem * foodRate);
+        simPos += rem;
+        rem = 0;
+        if(hunger <= 1e-9){ hunger = 0; zeroReached = true; zeroReal = petAddActiveMs(t, graceLeft + simPos, holidays) || now; }
+        break;
+      }
+      hunger = target;
+      rem = Math.max(0, rem - tNeed);
+      simPos += tNeed;
+      if(target <= 0){
+        hunger = 0;
+        zeroReached = true;
+        zeroReal = petAddActiveMs(t, graceLeft + simPos, holidays) || now;
+        break;
+      }
+      /* 到达食物槽阈值：下一轮循环自动吃粮；若刚好没剩余时间，等下一次 tick 再吃 */
+    }
+    if(hunger <= 1e-9 && !zeroReached){
+      zeroReached = true;
+      zeroReal = petAddActiveMs(t, graceLeft + simPos, holidays) || now;
+    }
+  }
+
+  if(zeroReached && !sick){ sick = true; sickAt = zeroReal || t; }
+  if(zeroReached && hp > 0){
+    const hpFrom = zeroReal || t;
+    if(now > hpFrom){
+      const hpActive = petActiveMs(hpFrom, now, holidays);
+      if(hpActive > 0){
+        const hpRate = 1 / (hpMin * 60000);
+        hp = Math.max(0, hp - hpActive * hpRate);
+        if(hp <= 0){
+          hpZeroReal = petAddActiveMs(hpFrom, hpAtStart * hpMin * 60000, holidays) || now;
+        }
+      }
+    }
+  }
+  if(sick && sickAt){
+    const sickActive = petActiveMs(sickAt, now, holidays);
+    if(sickActive >= PET_SICK_DEATH - 1e-6){
+      q.dead = true;
+      q.deadAt = petAddActiveMs(sickAt, PET_SICK_DEATH, holidays) || now;
+      hp = 0; sick = false;
+    }
+  }
+  if(!q.dead && hp <= 0){
+    q.dead = true;
+    q.deadAt = hpZeroReal || now;
+    hp = 0; sick = false;
   }
   q.hunger = petRound1(petClamp(hunger, 0, 100));
   q.hp = petRound1(petClamp(hp, 0, 100));
-  q.sick = sick; q.sickAt = sick ? sickAt : 0;
+  q.sick = sick;
+  q.sickAt = sick ? sickAt : 0;
+  q.intimacy = petRound1(petClamp(intimacyOut, 0, 100));
+  q.troughFood = troughFood;
+  q.toyClock = toyClock;
   q.lastTickAt = now;
   return q;
 }
 
-/* 加分 = 喂食：所有存活宠物都吃饱、开心、病愈 */
+/* 加分 = 喂食：所有存活宠物都吃饱、开心、病愈；有食物槽的宠物还会存粮 */
 function feedPets(stu, delta, now){
   const list = normalizePets(stu.pets);
   const d = Math.max(0, Number(delta) || 0);
   stu.pets = list.map(p => {
     const q = evolvePet(p, now);
     if(q.dead) return q;
+    if(q.equip && q.equip.trough && q.troughFood < PET_TROUGH_CAP){
+      const add = Math.max(1, Math.round(d * PET_TROUGH_PER_POINT));
+      q.troughFood = Math.min(PET_TROUGH_CAP, q.troughFood + add);
+    }
     q.hunger = Math.min(100, petRound1(q.hunger + 10 + Math.min(30, d * 2)));
     q.hp = Math.min(100, petRound1(q.hp + Math.max(2, Math.min(20, d))));
     q.intimacy = Math.min(100, petRound1(q.intimacy + Math.max(1, Math.min(20, d * 2)) * petAttrOf(q.kind).intimacyGain));
@@ -207,34 +417,19 @@ function saddenPets(stu, delta, now){
   return stu.pets;
 }
 
-/* 抚摸一只宠物：这只 +0.5 亲密，其他存活宠物 -0.5 亲密（只照顾一个，其他会吃醋） */
-function touchPet(stu, petId, now){
-  const list = normalizePets(stu.pets);
-  const target = list.find(p => String(p.id) === String(petId));
-  if(!target) return { ok:false, error:'没有找到这只宠物' };
-  const t = evolvePet(target, now);
-  if(t.dead) return { ok:false, error:'这只宠物已经离开了' };
-  t.intimacy = Math.min(100, petRound1(t.intimacy + 0.5 * petAttrOf(t.kind).intimacyGain));
-  t.lastPetAt = now;
-  stu.pets = list.map(p => {
-    if(String(p.id) === String(petId)) return t;
-    const q = evolvePet(p, now);
-    if(q.dead) return q;
-    q.intimacy = Math.max(0, petRound1(q.intimacy - 0.5));
-    return q;
-  });
-  return { ok:true, pet:t };
-}
-
-/* 冷却：宠物死亡 3 天内不能重新领养；花 5 积分更换宠物后 3 天内不能再买宠物 */
+/* 冷却：宠物死亡 3 天（有效时间）内不能重新领养；花 5 积分更换宠物后 3 天内不能再买宠物 */
 function petAdoptBlock(stu, now){
   const list = normalizePets(stu.pets);
-  let deathUntil = 0;
+  const holidays = petHolidayList();
+  let deathRemain = 0, deathUntil = 0;
   list.forEach(p => {
-    if(p.dead && p.deadAt){ deathUntil = Math.max(deathUntil, p.deadAt + PET_DEATH_COOLDOWN); }
+    if(p.dead && p.deadAt){
+      const left = PET_DEATH_COOLDOWN - petActiveMs(p.deadAt, now, holidays);
+      if(left > deathRemain){ deathRemain = left; deathUntil = now + left; }
+    }
   });
   const buyUntil = petNum(stu && stu.petBuyBlockUntil, 0);
-  if(now < deathUntil) return { blocked:true, reason:'death', until:deathUntil, remainMs:deathUntil - now };
+  if(deathRemain > 0) return { blocked:true, reason:'death', until:deathUntil, remainMs:deathRemain };
   if(now < buyUntil) return { blocked:true, reason:'buy', until:buyUntil, remainMs:buyUntil - now };
   return { blocked:false, reason:'', until:0, remainMs:0 };
 }
@@ -264,14 +459,14 @@ function adoptPetForStudent(stu, kind, now, makeId, cost){
   const prevCount = petAdoptCountOf(stu);
   const firstFree = prevCount === 0;
   const price = firstFree ? 0 : fallback;
-  const pet = {
+  const pet = normalizePet({
     id:'p' + now.toString(36) + (makeId ? makeId() : Math.random().toString(36).slice(2, 7)),
     kind:String(kind || 'cat'),
     name:'',
     adoptedAt:now, lastFedAt:now, lastPetAt:0, lastTickAt:now,
     hp:100, hunger:100, intimacy:0, mood:'happy', sadPoints:0,
     sick:false, sickAt:0, dead:false, deadAt:0
-  };
+  });
   stu.pets = list.concat([pet]);
   stu.petAdoptCount = prevCount + 1;
   stu.score = petRound1(petNum(stu.score, 0) - price);
@@ -295,8 +490,8 @@ function petReplaceForStudent(stu, petId, newKind, now){
   return { ok:true, pet:target, oldKind:oldKind, cost:PET_REPLACE_COST, blockUntil:stu.petBuyBlockUntil };
 }
 
-/* 花 5 积分舍弃已有宠物：移除宠物，保留历史领养次数（之后领养不再免费） */
-function petAbandonForStudent(stu, petId, now){
+/* 花 2 积分舍弃已有宠物：移除宠物，保留历史领养次数（之后领养不再免费） */
+function petAbandonForStudent(stu, petId, now, classFarm){
   const list = normalizePets(stu.pets);
   const idx = list.findIndex(p => String(p.id) === String(petId));
   if(idx < 0) return { ok:false, error:'没有找到这只宠物' };
@@ -308,37 +503,92 @@ function petAbandonForStudent(stu, petId, now){
   stu.petAdoptCount = Math.max(1, hadCount);
   stu.pets = list;
   stu.score = petRound1(petNum(stu.score, 0) - PET_ABANDON_COST);
-  const farm = normalizeFarm(stu.farm);
-  if(farm.guardPetId && String(farm.guardPetId) === String(petId)) farm.guardPetId = '';
-  stu.farm = farm;
+  if(classFarm && String(classFarm.guardPetId || '') === String(petId) && String(classFarm.guardOwnerId || '') === String(stu.id)){
+    classFarm.guardPetId = '';
+    classFarm.guardOwnerId = '';
+  }
   return { ok:true, pet:target, oldKind:oldKind, cost:PET_ABANDON_COST };
 }
 
+/* 宠物商店：用学生积分兑换道具 */
+function petShopBuy(stu, petId, itemId, now){
+  const item = PET_SHOP_MAP[String(itemId || '')];
+  if(!item) return { ok:false, error:'道具不存在' };
+  const list = normalizePets(stu.pets);
+  const idx = list.findIndex(p => String(p.id) === String(petId));
+  if(idx < 0) return { ok:false, error:'没有找到这只宠物' };
+  const q = evolvePet(list[idx], now);
+  if(q.dead) return { ok:false, error:'这只宠物已经离开了' };
+  if(petNum(stu.score, 0) < item.price) return { ok:false, error:'积分不足，需要 ' + item.price + ' 分' };
+  if(item.id === 'medicine'){
+    if(q.enhance >= PET_ENHANCE_MAX && q.hp >= 100 && !q.sick) return { ok:false, error:'强化已满，生命也满了' };
+    q.enhance = Math.min(PET_ENHANCE_MAX, q.enhance + PET_ENHANCE_STEP);
+    q.hp = Math.min(100, petRound1(q.hp + 30));
+    q.sick = false; q.sickAt = 0;
+    if(q.mood === 'sad') q.mood = 'happy';
+  }else if(item.id === 'armor'){
+    if(q.equip.armor) return { ok:false, error:'已经装备盔甲' };
+    q.equip.armor = true;
+  }else if(item.id === 'toy'){
+    if(q.equip.toy) return { ok:false, error:'已经有玩具了' };
+    q.equip.toy = true;
+    q.toyClock = 0;
+  }else if(item.id === 'trough'){
+    if(q.equip.trough) return { ok:false, error:'已经有食物槽了' };
+    q.equip.trough = true;
+    q.troughFood = petClamp(Math.round(petNum(q.troughFood, 0)), 0, PET_TROUGH_CAP);
+  }
+  list[idx] = q;
+  stu.pets = list;
+  stu.score = petRound1(petNum(stu.score, 0) - item.price);
+  return { ok:true, pet:q, cost:item.price, item:item };
+}
 
-/* ===== 开心农场（电脑端 / 云端 Worker / 手机端共用规则） =====
- * 1 积分 = 10 农场币；种子用农场币购买；6 块格子田。
- * 作物成熟后可收获；可去其他同学家偷菜；宠物放在农场看家时防偷。
- * 自动收菜、自动种菜可开关；自动偷菜需要 10 积分解锁。
+/* 宠物 PK：按属性、强化、盔甲、亲密与状态算战力，强的一方胜率高，弱的一方仍有 10% 机会 */
+function petPkScore(p){
+  if(!p || p.dead) return 0;
+  const tr = petTraitText(p.kind);
+  let score = (tr.body === '强' ? 30 : tr.body === '弱' ? 10 : 20)
+    + (tr.food === '小' ? 20 : tr.food === '大' ? 10 : 15)
+    + (tr.bond === '高' ? 20 : tr.bond === '低' ? 10 : 15);
+  score += petClamp(petNum(p.enhance, 0), 0, PET_ENHANCE_MAX) * 0.6;
+  if(p.equip && p.equip.armor) score += 15;
+  score += petClamp(petNum(p.intimacy, 0), 0, 100) * 0.1;
+  score += petClamp(petNum(p.hp, 0), 0, 100) * 0.05;
+  score += petClamp(petNum(p.hunger, 0), 0, 100) * 0.02;
+  return Math.round(score * 10) / 10;
+}
+function petPkCalc(a, b, rng){
+  const sa = petPkScore(a), sb = petPkScore(b);
+  let pa = 1 / (1 + Math.pow(10, (sb - sa) / 18));
+  pa = Math.round(petClamp(pa, 0.1, 0.9) * 1000) / 1000;
+  const r = (typeof rng === 'function' ? rng() : Math.random());
+  return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
+}
+
+/* ===== 全班共享农场（电脑端 / 云端 Worker / 手机端共用规则） =====
+ * 6 块格子田由全班共用；种子用积分购买（原 10 农场币 = 1 积分折算并取整）。
+ * 买种子扣「当前选择学生」的积分；种下时记录种植者，收获所得积分归种植者。
+ * 自动收菜、自动种菜可开关；自动偷菜已移除，改由人机随机时间、随机数量偷菜。
+ * 安排宠物看家后，人机不会来偷菜。
  */
 const FARM_PLOT_COUNT = 6;
-const FARM_COIN_RATE = 10;
-const FARM_STEAL_UNLOCK_COST = 10;
-const FARM_STEAL_RATIO = 0.25;
-const FARM_MAX_STEALERS = 2;
+const FARM_AI_MIN_MS = 10 * 60 * 1000;
+const FARM_AI_MAX_MS = 40 * 60 * 1000;
 const FARM_SEEDS = [
-  { id:'carrot', name:'胡萝卜', icon:'🥕', cost:10, growMs:2*60*1000, yield:28 },
-  { id:'strawberry', name:'草莓', icon:'🍓', cost:20, growMs:5*60*1000, yield:56 },
-  { id:'corn', name:'玉米', icon:'🌽', cost:35, growMs:15*60*1000, yield:100 },
-  { id:'tomato', name:'番茄', icon:'🍅', cost:55, growMs:30*60*1000, yield:170 },
-  { id:'watermelon', name:'西瓜', icon:'🍉', cost:90, growMs:60*60*1000, yield:300 },
-  { id:'grape', name:'葡萄', icon:'🍇', cost:140, growMs:120*60*1000, yield:500 }
+  { id:'carrot', name:'胡萝卜', icon:'🥕', cost:1, growMs:2*60*1000, yield:3 },
+  { id:'strawberry', name:'草莓', icon:'🍓', cost:2, growMs:5*60*1000, yield:6 },
+  { id:'corn', name:'玉米', icon:'🌽', cost:4, growMs:15*60*1000, yield:10 },
+  { id:'tomato', name:'番茄', icon:'🍅', cost:6, growMs:30*60*1000, yield:17 },
+  { id:'watermelon', name:'西瓜', icon:'🍉', cost:9, growMs:60*60*1000, yield:30 },
+  { id:'grape', name:'葡萄', icon:'🍇', cost:14, growMs:120*60*1000, yield:50 }
 ];
 const FARM_SEED_MAP = {};
 FARM_SEEDS.forEach(s => { FARM_SEED_MAP[s.id] = s; });
 function farmSeedOf(id){ return FARM_SEED_MAP[String(id || '')] || null; }
 function emptyFarm(){
-  return { coins:0, seeds:{}, plots:new Array(FARM_PLOT_COUNT).fill(null), autoHarvest:false,
-    stealUnlocked:false, autoSteal:false, autoPlant:'', guardPetId:'', logs:[] };
+  return { seeds:{}, plots:new Array(FARM_PLOT_COUNT).fill(null), autoHarvest:false,
+    autoPlant:'', autoPlantOwnerId:'', guardOwnerId:'', guardPetId:'', aiNextAt:0, logs:[] };
 }
 function normalizePlot(raw){
   if(!raw || typeof raw !== 'object') return null;
@@ -349,15 +599,14 @@ function normalizePlot(raw){
   if(raw.steals && typeof raw.steals === 'object'){
     Object.keys(raw.steals).forEach(k => {
       const v = Math.max(0, Math.round(petNum(raw.steals[k], 0)));
-      if(v > 0) steals[String(k)] = v;
+      if(v > 0) steals[String(k).slice(0, 40)] = v;
     });
   }
-  return { seed:sd.id, plantedAt:plantedAt, steals:steals };
+  return { seed:sd.id, plantedAt:plantedAt, steals:steals, ownerId:String(raw.ownerId || '') };
 }
 function normalizeFarm(raw){
   const src = raw && typeof raw === 'object' ? raw : {};
   const f = emptyFarm();
-  f.coins = Math.max(0, Math.round(petNum(src.coins, 0)));
   if(src.seeds && typeof src.seeds === 'object'){
     Object.keys(src.seeds).forEach(k => {
       if(FARM_SEED_MAP[k]){
@@ -370,21 +619,55 @@ function normalizeFarm(raw){
     for(let i = 0; i < FARM_PLOT_COUNT; i++) f.plots[i] = normalizePlot(src.plots[i]);
   }
   f.autoHarvest = !!src.autoHarvest;
-  f.stealUnlocked = !!src.stealUnlocked;
-  f.autoSteal = !!(src.autoSteal && f.stealUnlocked);
   f.autoPlant = farmSeedOf(src.autoPlant) ? String(src.autoPlant) : '';
+  f.autoPlantOwnerId = String(src.autoPlantOwnerId || '');
+  f.guardOwnerId = String(src.guardOwnerId || '');
   f.guardPetId = String(src.guardPetId || '');
+  f.aiNextAt = Math.max(0, Math.round(petNum(src.aiNextAt, 0)));
   if(Array.isArray(src.logs)){
-    f.logs = src.logs.filter(x => x && typeof x === 'object').slice(-12).map(x => ({
-      time:petNum(x.time, 0), text:String(x.text || '').slice(0, 64)
+    f.logs = src.logs.filter(x => x && typeof x === 'object').slice(-16).map(x => ({
+      time:petNum(x.time, 0), text:String(x.text || '').slice(0, 80)
     }));
   }
   return f;
 }
+/* 旧版每人一个农场升级到 2.11 全班共享农场：保留旧种子与已种作物，旧农场币不再使用 */
+function migrateClassFarm(students){
+  const f = emptyFarm();
+  let slot = 0;
+  (Array.isArray(students) ? students : []).forEach(s => {
+    if(!s || typeof s !== 'object') return;
+    const old = s.farm && typeof s.farm === 'object' ? s.farm : null;
+    if(!old) return;
+    if(old.seeds && typeof old.seeds === 'object'){
+      Object.keys(old.seeds).forEach(k => {
+        if(FARM_SEED_MAP[k]) f.seeds[k] = Math.min(9999, Number(f.seeds[k] || 0) + Math.floor(petNum(old.seeds[k], 0)));
+      });
+    }
+    if(Array.isArray(old.plots)){
+      old.plots.forEach(p => {
+        if(p && slot < FARM_PLOT_COUNT){
+          const np = normalizePlot({ seed:p.seed, plantedAt:p.plantedAt, steals:p.steals, ownerId:p.ownerId || String(s.id) });
+          if(np) f.plots[slot++] = np;
+        }
+      });
+    }
+    if(old.autoHarvest) f.autoHarvest = true;
+    if(!f.autoPlant && old.autoPlant && farmSeedOf(old.autoPlant)){
+      f.autoPlant = String(old.autoPlant);
+      f.autoPlantOwnerId = String(s.id);
+    }
+    if(!f.guardPetId && old.guardPetId){
+      f.guardPetId = String(old.guardPetId);
+      f.guardOwnerId = String(s.id);
+    }
+  });
+  return normalizeFarm(f);
+}
 function farmLog(f, time, text){
   if(!Array.isArray(f.logs)) f.logs = [];
-  f.logs.push({ time:time, text:String(text || '').slice(0, 64) });
-  if(f.logs.length > 12) f.logs = f.logs.slice(-12);
+  f.logs.push({ time:time, text:String(text || '').slice(0, 80) });
+  if(f.logs.length > 16) f.logs = f.logs.slice(-16);
 }
 function farmPlotStolen(plot){
   if(!plot || !plot.steals) return 0;
@@ -399,12 +682,20 @@ function farmPlotRipe(plot, now){
   const sd = farmSeedOf(plot && plot.seed);
   return !!(sd && plot && now >= Number(plot.plantedAt) + sd.growMs);
 }
-function farmGuardActive(stu){
-  if(!stu || typeof stu !== 'object') return false;
-  const f = normalizeFarm(stu.farm);
-  if(!f.guardPetId) return false;
-  return normalizePets(stu.pets).some(p => String(p.id) === f.guardPetId && !p.dead);
+function farmGuardPet(farm, students){
+  const f = farm && typeof farm === 'object' ? farm : null;
+  if(!f || !f.guardPetId) return null;
+  const list = Array.isArray(students) ? students : [];
+  for(let i = 0; i < list.length; i++){
+    const s = list[i];
+    if(!s || String(s.id) !== String(f.guardOwnerId)) continue;
+    const pets = normalizePets(s.pets);
+    const pet = pets.find(p => String(p.id) === String(f.guardPetId) && !p.dead);
+    if(pet) return { owner:s, pet:pet };
+  }
+  return null;
 }
+function farmGuardActive(farm, students){ return !!farmGuardPet(farm, students); }
 function farmFormatRemain(ms){
   const totalSec = Math.max(1, Math.ceil(ms / 1000));
   const h = Math.floor(totalSec / 3600);
@@ -414,184 +705,173 @@ function farmFormatRemain(ms){
   if(m > 0) return m + ' 分钟 ' + s + ' 秒';
   return s + ' 秒';
 }
-
-/* 自动收菜 / 自动种菜 / 自动偷菜：对整班学生推进一次（本地与云端共用，返回是否有变化） */
-function farmTickAll(students, now){
-  if(!Array.isArray(students) || !students.length) return false;
+function farmAiNextDelay(rng){
+  const r = typeof rng === 'function' ? rng() : Math.random();
+  return FARM_AI_MIN_MS + Math.floor(Math.max(0, Math.min(0.999999, r)) * (FARM_AI_MAX_MS - FARM_AI_MIN_MS + 1));
+}
+function farmSchedulerAi(f, now, rng){
+  f.aiNextAt = now + farmAiNextDelay(rng);
+}
+function farmFindStudent(students, id){
+  if(!Array.isArray(students)) return null;
+  return students.find(s => s && String(s.id) === String(id)) || null;
+}
+/* 全班农场推进：自动收菜、自动种菜、人机随机偷菜；返回是否有变化 */
+function farmTickAll(farm, students, now, rng){
+  if(!farm || typeof farm !== 'object' || !Array.isArray(students) || !students.length) return false;
+  if(!Array.isArray(farm.plots)) farm.plots = new Array(FARM_PLOT_COUNT).fill(null);
+  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
+  if(!Array.isArray(farm.logs)) farm.logs = [];
+  const r = typeof rng === 'function' ? rng : Math.random;
   let changed = false;
-  students.forEach(s => {
-    if(!s || typeof s !== 'object') return;
-    s.farm = normalizeFarm(s.farm);
-    s.pets = normalizePets(s.pets);
-  });
-  students.forEach(s => {
-    const f = s.farm;
-    if(f.autoHarvest){
-      f.plots.forEach((p, i) => {
-        if(p && farmPlotRipe(p, now)){
-          const sd = farmSeedOf(p.seed);
-          const v = farmHarvestValue(p);
-          f.coins += v;
-          farmLog(f, now, '自动收获 ' + sd.name + ' +' + v + ' 农场币');
-          f.plots[i] = null;
+  if(farm.guardPetId && !farmGuardActive(farm, students)){
+    farm.guardPetId = ''; farm.guardOwnerId = ''; changed = true;
+  }
+  if(!farm.aiNextAt){ farmSchedulerAi(farm, now, r); changed = true; }
+
+  if(farm.autoHarvest){
+    for(let i = 0; i < FARM_PLOT_COUNT; i++){
+      const p = farm.plots[i];
+      if(!p || !farmPlotRipe(p, now)) continue;
+      const sd = farmSeedOf(p.seed);
+      if(!sd) continue;
+      let owner = farmFindStudent(students, p.ownerId);
+      if(!owner) owner = students.find(s => s && typeof s === 'object') || null;
+      if(!owner) continue;
+      const v = farmHarvestValue(p);
+      owner.score = petRound1(petNum(owner.score, 0) + v);
+      try{ feedPets(owner, v, now); }catch(e){}
+      farm.plots[i] = null;
+      farmLog(farm, now, '自动收获 ' + sd.name + ' +' + v + ' 分（' + String(owner.name || '同学') + '）');
+      changed = true;
+    }
+  }
+  if(farm.autoPlant && Number(farm.seeds[farm.autoPlant] || 0) > 0){
+    const sd = farmSeedOf(farm.autoPlant);
+    const owner = farmFindStudent(students, farm.autoPlantOwnerId) || students.find(s => s && typeof s === 'object');
+    if(sd && owner){
+      for(let i = 0; i < FARM_PLOT_COUNT; i++){
+        if(!farm.plots[i] && Number(farm.seeds[sd.id] || 0) > 0){
+          farm.seeds[sd.id] = Number(farm.seeds[sd.id] || 0) - 1;
+          if(farm.seeds[sd.id] <= 0) delete farm.seeds[sd.id];
+          farm.plots[i] = { seed:sd.id, plantedAt:now, steals:{}, ownerId:String(owner.id) };
+          farmLog(farm, now, '自动种植 ' + sd.name + '（' + String(owner.name || '同学') + '）');
           changed = true;
         }
-      });
+      }
     }
-    if(f.autoPlant && Number(f.seeds[f.autoPlant] || 0) > 0){
-      const sd = farmSeedOf(f.autoPlant);
-      if(sd){
-        for(let i = 0; i < FARM_PLOT_COUNT; i++){
-          if(!f.plots[i] && Number(f.seeds[sd.id] || 0) > 0){
-            f.seeds[sd.id] = Number(f.seeds[sd.id] || 0) - 1;
-            if(f.seeds[sd.id] <= 0) delete f.seeds[sd.id];
-            f.plots[i] = { seed:sd.id, plantedAt:now, steals:{} };
-            farmLog(f, now, '自动种植 ' + sd.name);
+  }
+
+  if(now >= farm.aiNextAt){
+    if(!farmGuardActive(farm, students)){
+      const ripeIdx = [];
+      for(let i = 0; i < FARM_PLOT_COUNT; i++){ if(farm.plots[i] && farmPlotRipe(farm.plots[i], now)) ripeIdx.push(i); }
+      if(ripeIdx.length){
+        const idx = ripeIdx[Math.min(ripeIdx.length - 1, Math.floor(r() * ripeIdx.length))];
+        const p = farm.plots[idx];
+        const sd = farmSeedOf(p.seed);
+        if(sd){
+          const ratio = 0.1 + r() * 0.2;
+          let amt = Math.max(1, Math.floor(sd.yield * ratio));
+          amt = Math.min(amt, farmHarvestValue(p) - 1);
+          if(amt > 0){
+            if(!p.steals || typeof p.steals !== 'object') p.steals = {};
+            let k = 1;
+            while(Object.prototype.hasOwnProperty.call(p.steals, 'ai' + k)) k++;
+            p.steals['ai' + k] = amt;
+            farmLog(farm, now, '人机偷菜 ' + sd.name + ' -' + amt + ' 分，剩余 ' + farmHarvestValue(p) + ' 分');
             changed = true;
           }
         }
       }
     }
-  });
-  students.forEach(thief => {
-    const f = thief.farm;
-    if(!f.stealUnlocked || !f.autoSteal) return;
-    students.forEach(owner => {
-      if(owner === thief) return;
-      if(farmGuardActive(owner)) return;
-      const of = owner.farm;
-      of.plots.forEach(p => {
-        if(!p || !farmPlotRipe(p, now)) return;
-        if(p.steals && Object.prototype.hasOwnProperty.call(p.steals, String(thief.id))) return;
-        if(Object.keys(p.steals || {}).length >= FARM_MAX_STEALERS) return;
-        const sd = farmSeedOf(p.seed);
-        if(!sd) return;
-        const amt = Math.max(1, Math.floor(sd.yield * FARM_STEAL_RATIO));
-        if(farmPlotStolen(p) + amt >= sd.yield) return;
-        p.steals[String(thief.id)] = amt;
-        f.coins += amt;
-        farmLog(f, now, '自动偷菜 ' + sd.name + ' +' + amt + ' 农场币');
-        farmLog(of, now, '被 ' + String(thief.name || '同学') + ' 偷走 ' + sd.name + ' ' + amt + ' 农场币');
-        changed = true;
-      });
-    });
-  });
+    farmSchedulerAi(farm, now, r);
+    changed = true;
+  }
   return changed;
 }
 
-/* 农场操作：本地直接调用，Worker 也调用同一套函数 */
-function farmExchangePoints(s, points, now){
-  points = Math.floor(petNum(points, 0));
-  if(!(points >= 1) || points > 9999) return { ok:false, error:'请输入 1–9999 的整数积分' };
-  if(petNum(s.score, 0) < points) return { ok:false, error:'积分不足' };
-  s.farm = normalizeFarm(s.farm);
-  s.score = petRound1(petNum(s.score, 0) - points);
-  s.farm.coins += points * FARM_COIN_RATE;
-  farmLog(s.farm, now || Date.now(), '用 ' + points + ' 积分兑换 ' + (points * FARM_COIN_RATE) + ' 农场币');
-  return { ok:true, msg:'兑换成功：+' + (points * FARM_COIN_RATE) + ' 农场币' };
-}
-function farmBuySeed(s, seedId, qty){
+/* 农场购买种子：扣指定学生的积分（不允许把积分扣成负数） */
+function farmBuySeed(farm, student, seedId, qty, now){
   const sd = farmSeedOf(seedId);
   qty = Math.floor(petNum(qty, 0));
   if(!sd) return { ok:false, error:'种子不存在' };
   if(!(qty >= 1) || qty > 99) return { ok:false, error:'购买数量需为 1–99' };
-  s.farm = normalizeFarm(s.farm);
+  if(!student) return { ok:false, error:'请选择花哪位同学的积分' };
   const cost = sd.cost * qty;
-  if(s.farm.coins < cost) return { ok:false, error:'农场币不足，需要 ' + cost + ' 农场币' };
-  s.farm.coins -= cost;
-  s.farm.seeds[sd.id] = Math.min(9999, Number(s.farm.seeds[sd.id] || 0) + qty);
-  farmLog(s.farm, Date.now(), '购买 ' + sd.name + '种子 ×' + qty + ' -' + cost + ' 农场币');
-  return { ok:true, msg:'已购买 ' + sd.name + '种子 ×' + qty };
+  if(petNum(student.score, 0) < cost) return { ok:false, error:'「' + String(student.name || '同学') + '」积分不足，需要 ' + cost + ' 分' };
+  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
+  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
+  student.score = petRound1(petNum(student.score, 0) - cost);
+  farm.seeds[sd.id] = Math.min(9999, Number(farm.seeds[sd.id] || 0) + qty);
+  farmLog(farm, now || Date.now(), '购买 ' + sd.name + '种子 ×' + qty + ' -' + cost + ' 分（' + String(student.name || '同学') + '）');
+  return { ok:true, msg:'已购买 ' + sd.name + '种子 ×' + qty + '（' + String(student.name || '同学') + ' -' + cost + ' 分）', cost:cost };
 }
-function farmPlantPlot(s, idx, seedId, now){
+/* 种下作物：不扣积分；记录种植者，收获积分归种植者 */
+function farmPlantPlot(farm, ownerStudent, idx, seedId, now){
   idx = Math.floor(petNum(idx, -1));
   if(!(idx >= 0 && idx < FARM_PLOT_COUNT)) return { ok:false, error:'地块不存在' };
-  s.farm = normalizeFarm(s.farm);
-  if(s.farm.plots[idx]) return { ok:false, error:'这块地已经种了作物' };
+  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
+  if(!Array.isArray(farm.plots)) farm.plots = new Array(FARM_PLOT_COUNT).fill(null);
+  if(farm.plots[idx]) return { ok:false, error:'这块地已经种了作物' };
   const sd = farmSeedOf(seedId);
   if(!sd) return { ok:false, error:'请先选择种子' };
-  if(Number(s.farm.seeds[sd.id] || 0) < 1) return { ok:false, error:'没有 ' + sd.name + '种子，请先去种子商店购买' };
-  s.farm.seeds[sd.id] = Number(s.farm.seeds[sd.id] || 0) - 1;
-  if(s.farm.seeds[sd.id] <= 0) delete s.farm.seeds[sd.id];
-  s.farm.plots[idx] = { seed:sd.id, plantedAt:now || Date.now(), steals:{} };
-  farmLog(s.farm, now || Date.now(), '种下 ' + sd.name);
+  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
+  if(Number(farm.seeds[sd.id] || 0) < 1) return { ok:false, error:'没有 ' + sd.name + '种子，请先去种子商店购买' };
+  if(!ownerStudent) return { ok:false, error:'请选择学生' };
+  farm.seeds[sd.id] = Number(farm.seeds[sd.id] || 0) - 1;
+  if(farm.seeds[sd.id] <= 0) delete farm.seeds[sd.id];
+  farm.plots[idx] = { seed:sd.id, plantedAt:now || Date.now(), steals:{}, ownerId:String(ownerStudent.id) };
+  farmLog(farm, now || Date.now(), '种下 ' + sd.name + '（' + String(ownerStudent.name || '同学') + '）');
   return { ok:true, msg:'已种下 ' + sd.name };
 }
-function farmHarvestPlot(s, idx, now){
+/* 收获：成熟作物按剩余产量给种植者加积分；无种植者时由 fallbackStudentId 学生获得 */
+function farmHarvestPlot(farm, students, idx, now, fallbackStudentId){
   idx = Math.floor(petNum(idx, -1));
   if(!(idx >= 0 && idx < FARM_PLOT_COUNT)) return { ok:false, error:'地块不存在' };
-  s.farm = normalizeFarm(s.farm);
-  const p = s.farm.plots[idx];
+  if(!farm || !Array.isArray(farm.plots)) return { ok:false, error:'农场不存在' };
+  const p = farm.plots[idx];
   if(!p) return { ok:false, error:'这块地还是空的' };
   if(!farmPlotRipe(p, now || Date.now())) return { ok:false, error:'作物还没成熟' };
   const sd = farmSeedOf(p.seed);
   const v = farmHarvestValue(p);
-  s.farm.coins += v;
-  s.farm.plots[idx] = null;
-  farmLog(s.farm, now || Date.now(), '收获 ' + sd.name + ' +' + v + ' 农场币');
-  return { ok:true, msg:'收获 ' + sd.name + ' +' + v + ' 农场币', value:v, seed:sd.id };
+  const list = Array.isArray(students) ? students : [];
+  let owner = farmFindStudent(list, p.ownerId) || farmFindStudent(list, fallbackStudentId) || list.find(s => s && typeof s === 'object');
+  if(!owner) return { ok:false, error:'没有学生可以获得收获积分' };
+  owner.score = petRound1(petNum(owner.score, 0) + v);
+  try{ feedPets(owner, v, now || Date.now()); }catch(e){}
+  farm.plots[idx] = null;
+  farmLog(farm, now || Date.now(), '收获 ' + sd.name + ' +' + v + ' 分（' + String(owner.name || '同学') + '）');
+  return { ok:true, msg:'收获 ' + sd.name + ' +' + v + ' 积分（' + String(owner.name || '同学') + '）', value:v, seed:sd.id, ownerName:String(owner.name || '同学') };
 }
-function farmStealPlot(thief, owner, idx, now){
-  if(!thief || !owner || String(thief.id) === String(owner.id)) return { ok:false, error:'不能偷自己家的菜' };
-  idx = Math.floor(petNum(idx, -1));
-  if(!(idx >= 0 && idx < FARM_PLOT_COUNT)) return { ok:false, error:'地块不存在' };
-  thief.farm = normalizeFarm(thief.farm);
-  owner.farm = normalizeFarm(owner.farm);
-  if(farmGuardActive(owner)) return { ok:false, error:'对方有宠物看家，偷不了' };
-  const p = owner.farm.plots[idx];
-  if(!p) return { ok:false, error:'这块地还是空的' };
-  if(!farmPlotRipe(p, now || Date.now())) return { ok:false, error:'作物还没成熟' };
-  const sd = farmSeedOf(p.seed);
-  if(!sd) return { ok:false, error:'作物不存在' };
-  if(Object.prototype.hasOwnProperty.call(p.steals || {}, String(thief.id))) return { ok:false, error:'这块地你已经偷过了' };
-  if(Object.keys(p.steals || {}).length >= FARM_MAX_STEALERS) return { ok:false, error:'这块地已经被偷光了' };
-  const amt = Math.max(1, Math.floor(sd.yield * FARM_STEAL_RATIO));
-  if(farmPlotStolen(p) + amt >= sd.yield) return { ok:false, error:'这块地已经被偷光了' };
-  if(!p.steals) p.steals = {};
-  p.steals[String(thief.id)] = amt;
-  thief.farm.coins += amt;
-  const t = now || Date.now();
-  farmLog(thief.farm, t, '偷到 ' + sd.name + ' +' + amt + ' 农场币');
-  farmLog(owner.farm, t, '被 ' + String(thief.name || '同学') + ' 偷走 ' + sd.name + ' ' + amt + ' 农场币');
-  return { ok:true, msg:'偷到 ' + sd.name + ' +' + amt + ' 农场币', amount:amt, seed:sd.id };
+function farmToggleAutoHarvest(farm, on){
+  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
+  farm.autoHarvest = !!on;
+  return { ok:true, msg:farm.autoHarvest ? '已开启自动收菜' : '已关闭自动收菜' };
 }
-function farmToggleAutoHarvest(s, on){
-  s.farm = normalizeFarm(s.farm);
-  s.farm.autoHarvest = !!on;
-  return { ok:true, msg:s.farm.autoHarvest ? '已开启自动收菜' : '已关闭自动收菜' };
-}
-function farmSetAutoPlant(s, seedId){
-  s.farm = normalizeFarm(s.farm);
-  if(!seedId){ s.farm.autoPlant = ''; return { ok:true, msg:'已关闭自动种菜' }; }
+function farmSetAutoPlant(farm, seedId, ownerId){
+  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
+  if(!seedId){ farm.autoPlant = ''; farm.autoPlantOwnerId = ''; return { ok:true, msg:'已关闭自动种菜' }; }
   const sd = farmSeedOf(seedId);
   if(!sd) return { ok:false, error:'种子不存在' };
-  s.farm.autoPlant = sd.id;
+  farm.autoPlant = sd.id;
+  farm.autoPlantOwnerId = String(ownerId || '');
   return { ok:true, msg:'自动种菜已设为 ' + sd.name };
 }
-function farmUnlockAutoSteal(s){
-  s.farm = normalizeFarm(s.farm);
-  if(s.farm.stealUnlocked) return { ok:true, msg:'自动偷菜已解锁' };
-  if(petNum(s.score, 0) < FARM_STEAL_UNLOCK_COST) return { ok:false, error:'积分不足，解锁自动偷菜需要 ' + FARM_STEAL_UNLOCK_COST + ' 积分' };
-  s.score = petRound1(petNum(s.score, 0) - FARM_STEAL_UNLOCK_COST);
-  s.farm.stealUnlocked = true;
-  s.farm.autoSteal = true;
-  farmLog(s.farm, Date.now(), '花费 ' + FARM_STEAL_UNLOCK_COST + ' 积分解锁自动偷菜');
-  return { ok:true, msg:'已解锁自动偷菜（-' + FARM_STEAL_UNLOCK_COST + ' 积分）' };
-}
-function farmToggleAutoSteal(s, on){
-  s.farm = normalizeFarm(s.farm);
-  if(!s.farm.stealUnlocked) return { ok:false, error:'自动偷菜需要先花 ' + FARM_STEAL_UNLOCK_COST + ' 积分解锁' };
-  s.farm.autoSteal = !!on;
-  return { ok:true, msg:s.farm.autoSteal ? '已开启自动偷菜' : '已关闭自动偷菜' };
-}
-function farmSetGuardPet(s, petId){
-  s.farm = normalizeFarm(s.farm);
-  petId = String(petId || '');
-  if(!petId){ s.farm.guardPetId = ''; return { ok:true, msg:'已取消宠物看家' }; }
-  const pet = normalizePets(s.pets).find(p => String(p.id) === petId);
+/* 看家宠物：key 为 "学生id|宠物id"，空字符串表示取消 */
+function farmSetGuardPet(farm, students, key){
+  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
+  key = String(key || '');
+  if(!key){ farm.guardOwnerId = ''; farm.guardPetId = ''; return { ok:true, msg:'已取消宠物看家' }; }
+  const parts = key.split('|');
+  const sid = parts[0] || '', pid = parts.slice(1).join('|');
+  const owner = farmFindStudent(students, sid);
+  if(!owner) return { ok:false, error:'没有找到这位学生' };
+  const pet = normalizePets(owner.pets).find(p => String(p.id) === String(pid));
   if(!pet) return { ok:false, error:'没有找到这只宠物' };
   if(pet.dead) return { ok:false, error:'这只宠物已经离开了' };
-  s.farm.guardPetId = petId;
+  farm.guardOwnerId = String(owner.id);
+  farm.guardPetId = String(pet.id);
   return { ok:true, msg:'宠物已去农场看家' };
 }
 
@@ -633,7 +913,7 @@ function normalizeShop(raw) {
   return { avatar: pick(src.avatar, DEFAULT_SHOP.avatar), name: pick(src.name, DEFAULT_SHOP.name), pet: pick(src.pet, DEFAULT_SHOP.pet) };
 }
 function emptyState() {
-  return { students: [], records: [], history: [], addItems: null, subItems: null, version: 0, updatedAt: 0, className: '班级', shop: { ...DEFAULT_SHOP }, farmOps: [] };
+  return { students: [], records: [], history: [], addItems: null, subItems: null, version: 0, updatedAt: 0, className: '班级', shop: { ...DEFAULT_SHOP }, farm: emptyFarm(), holidays: [], farmOps: [] };
 }
 async function getState(env) {
   const st = await readJSON(env, STATE_KEY, null);
@@ -643,6 +923,8 @@ async function getState(env) {
   if (!Array.isArray(st.history)) st.history = [];
   if (typeof st.version !== 'number') st.version = 0;
   st.shop = normalizeShop(st.shop);
+  st.holidays = normalizeHolidays(st.holidays);
+  PET_HOLIDAYS = st.holidays;
   if(!Array.isArray(st.farmOps)) st.farmOps = [];
   st.students.forEach(s => {
     s.pets = normalizePets(s.pets);
@@ -650,6 +932,8 @@ async function getState(env) {
     s.farm = normalizeFarm(s.farm);
     s.petBuyBlockUntil = petNum(s.petBuyBlockUntil, 0);
   });
+  if(!st.farm || typeof st.farm !== 'object') st.farm = migrateClassFarm(st.students);
+  st.farm = normalizeFarm(st.farm);
   return st;
 }
 async function saveState(env, st) {
@@ -657,6 +941,9 @@ async function saveState(env, st) {
   st.updatedAt = now();
   if (st.records.length > 300) st.records = st.records.slice(-300);
   if (st.history.length > 1500) st.history = st.history.slice(-1500);
+  st.holidays = normalizeHolidays(st.holidays);
+  PET_HOLIDAYS = st.holidays;
+  st.farm = normalizeFarm(st.farm);
   await writeJSON(env, STATE_KEY, st);
   return st;
 }
@@ -706,8 +993,9 @@ function petViewOfStudent(s, t) {
 }
 function publicState(st, extra) {
   const t = now();
+  st.holidays = normalizeHolidays(st.holidays);
+  PET_HOLIDAYS = st.holidays;
   const students = st.students.map(s => petViewOfStudent(s, t));
-  farmTickAll(students, t);
   return {
     ok: true,
     version: st.version,
@@ -720,6 +1008,8 @@ function publicState(st, extra) {
     addItems: st.addItems,
     subItems: st.subItems,
     shop: normalizeShop(st.shop),
+    farm: normalizeFarm(st.farm),
+    holidays: st.holidays,
     ...extra
   };
 }
@@ -823,7 +1113,8 @@ async function handleOp(request, env, user) {
   const body = await request.json().catch(() => ({}));
   const st = await getState(env);
   const type = String(body.type || '');
-  if(st.students.length) farmTickAll(st.students, now());
+  st.farm = normalizeFarm(st.farm);
+  if(st.students.length) farmTickAll(st.farm, st.students, now(), Math.random);
 
   if (type === 'score') {
     const rid = String(body.rid || '').slice(0, 64);
@@ -947,6 +1238,13 @@ async function handleOp(request, env, user) {
     return json(publicState(st));
   }
 
+  if (type === 'holidays') {
+    st.holidays = normalizeHolidays(Array.isArray(body.holidays) ? body.holidays : []);
+    PET_HOLIDAYS = st.holidays;
+    await saveState(env, st);
+    return json(publicState(st));
+  }
+
   if (type === 'verifyPwd') {
     const ok = await verifyPasswordOf(env, user.name, body.password);
     if (!ok) return json({ ok: false, error: '登录密码不正确' }, 403);
@@ -1044,12 +1342,26 @@ async function handleOp(request, env, user) {
   }
 
   if (type === 'petPet') {
+    return json({ ok: false, error: '摸头功能已移除' }, 400);
+  }
+
+  if (type === 'petShop') {
+    const rid = String(body.rid || '').slice(0, 64);
+    if (!rid) return json({ ok: false, error: '记录编号缺失' }, 400);
+    if (st.records.some(r => r.rid === rid)) return json(publicState(st));
     const s = st.students.find(x => String(x.id) === String(body.studentId));
     if (!s) return json({ ok: false, error: '学生不存在，请先在电脑端同步名单' }, 404);
-    s.pets = normalizePets(s.pets);
-    const tOp = Math.max(now(), Number(body.time) || 0);
-    const res = touchPet(s, body.petId, tOp);
-    if (!res.ok) return json({ ok: false, error: res.error }, 400);
+    const t0 = now();
+    s.pets = normalizePets(s.pets).map(p => evolvePet(p, t0));
+    const res = petShopBuy(s, body.petId, String(body.itemId || ''), t0);
+    if (!res.ok) return json({ ok: false, error: res.error }, 409);
+    const rec = {
+      rid, time: Number(body.time) || t0, kind: 'pet', locked: true,
+      name: s.name, studentId: s.id, item: '宠物商店 · ' + res.item.name,
+      delta: -res.cost, initial: s.initial || initialForName(s.name), petKind: res.pet.kind
+    };
+    st.records.push(rec);
+    st.history.push({ ...rec });
     await saveState(env, st);
     return json(publicState(st));
   }
@@ -1084,7 +1396,7 @@ async function handleOp(request, env, user) {
     if (!s) return json({ ok: false, error: '学生不存在，请先在电脑端同步名单' }, 404);
     const t0 = now();
     s.pets = normalizePets(s.pets).map(p => evolvePet(p, t0));
-    const res = petAbandonForStudent(s, body.petId, t0);
+    const res = petAbandonForStudent(s, body.petId, t0, st.farm);
     if (!res.ok) return json({ ok: false, error: res.error }, 409);
     const oldK = petKindOfName(res.oldKind);
     const rec = {
@@ -1101,25 +1413,25 @@ async function handleOp(request, env, user) {
   if (type === 'farmOp') {
     const rid = String(body.rid || '').slice(0, 64);
     if (rid && st.farmOps.includes(rid)) return json(publicState(st));
-    const s = st.students.find(x => String(x.id) === String(body.studentId));
-    if (!s) return json({ ok: false, error: '学生不存在，请先在电脑端同步名单' }, 404);
+    const s = st.students.find(x => String(x.id) === String(body.studentId)) || null;
     const action = String(body.action || '');
     const t0 = now();
     let res = { ok: false, error: '未知农场操作' };
-    if (action === 'exchange') res = farmExchangePoints(s, body.points, t0);
-    else if (action === 'buySeed') res = farmBuySeed(s, body.seedId, body.qty);
-    else if (action === 'plant') res = farmPlantPlot(s, body.plotIdx, body.seedId, t0);
-    else if (action === 'harvest') res = farmHarvestPlot(s, body.plotIdx, t0);
-    else if (action === 'steal') {
-      const owner = st.students.find(x => String(x.id) === String(body.targetId));
-      if (!owner) return json({ ok: false, error: '对方同学不存在' }, 404);
-      res = farmStealPlot(s, owner, body.plotIdx, t0);
+    if (action === 'buySeed') {
+      if (!s) return json({ ok: false, error: '学生不存在，请先在电脑端同步名单' }, 404);
+      res = farmBuySeed(st.farm, s, String(body.seedId || ''), body.qty, t0);
+    } else if (action === 'plant') {
+      if (!s) return json({ ok: false, error: '学生不存在，请先在电脑端同步名单' }, 404);
+      res = farmPlantPlot(st.farm, s, body.plotIdx, String(body.seedId || ''), t0);
+    } else if (action === 'harvest') {
+      res = farmHarvestPlot(st.farm, st.students, body.plotIdx, t0, s ? s.id : '');
+    } else if (action === 'autoHarvest') {
+      res = farmToggleAutoHarvest(st.farm, !!body.value);
+    } else if (action === 'autoPlant') {
+      res = farmSetAutoPlant(st.farm, String(body.seedId || ''), s ? s.id : '');
+    } else if (action === 'guardPet') {
+      res = farmSetGuardPet(st.farm, st.students, String(body.guardKey || ''));
     }
-    else if (action === 'autoHarvest') res = farmToggleAutoHarvest(s, !!body.value);
-    else if (action === 'autoPlant') res = farmSetAutoPlant(s, String(body.seedId || ''));
-    else if (action === 'unlockSteal') res = farmUnlockAutoSteal(s);
-    else if (action === 'autoSteal') res = farmToggleAutoSteal(s, !!body.value);
-    else if (action === 'guardPet') res = farmSetGuardPet(s, String(body.petId || ''));
     if (!res.ok) return json({ ok: false, error: res.error }, 409);
     if (rid) {
       st.farmOps.push(rid);
@@ -1233,6 +1545,10 @@ async function handleSyncUpload(request, env, user) {
   if (Array.isArray(body.subItems)) st.subItems = body.subItems.slice(0, 40);
   if (body.shop) st.shop = normalizeShop(body.shop);
   if (body.className) st.className = String(body.className).slice(0, 30);
+  if (body.farm && typeof body.farm === 'object') st.farm = normalizeFarm(body.farm);
+  else st.farm = migrateClassFarm(body.students);
+  if (Array.isArray(body.holidays)) st.holidays = normalizeHolidays(body.holidays);
+  PET_HOLIDAYS = st.holidays;
   st.farmOps = [];
   await saveState(env, st);
   const users = await getUsers(env);
@@ -1261,6 +1577,7 @@ async function handleApi(request, env, url) {
     const user = await requireAuth(request, env);
     if (!user) return json({ ok: false, error: '未登录' }, 401);
     const st = await getState(env);
+    if (st.students.length && farmTickAll(st.farm, st.students, now(), Math.random)) await saveState(env, st);
     const users = await getUsers(env);
     return json(publicState(st, { me: { name: user.name, role: user.role, isAdmin: user.role === 'admin' }, hasAdmin: users.some(u => u.role === 'admin') }));
   }
