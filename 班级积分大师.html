@@ -689,6 +689,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 /* ============ 2.9.0 农场 / 宠物属性 / 同步冲突 ============ */
 .farm-modal .farm-top{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
 .farm-modal .farm-top h3{margin:0;flex:none}
+#farmPayerModal,#classModal{z-index:130}
 .farm-modal select{height:2.2rem;border:1px solid var(--line);border-radius:.55rem;padding:0 .55rem;background:#fff;color:var(--text);font-size:.8rem;outline:none}
 .farm-modal .farm-top select{flex:1;min-width:0}
 .farm-stats{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem}
@@ -794,6 +795,42 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
   .pet-pk-grid{grid-template-columns:1fr}
   .pet-pk-vs{text-align:center}
 }
+
+/* ============ 2.12.0 多班级 / 双货币 / 看家 / 同步推荐 ============ */
+header .class-pill{display:inline-flex;align-items:center;gap:.35rem;height:2rem;max-width:13rem;padding:0 .7rem;border-radius:999px;background:var(--header-2);color:#fff;border:1px solid var(--header-line);font-size:.8rem;font-weight:700;cursor:pointer;flex:none}
+header .class-pill:hover{border-color:#b59cf5;background:#3b2a5a}
+header .class-pill .i{width:.9rem;height:.9rem;color:#d8c6ff}
+header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.class-list{display:flex;flex-direction:column;gap:.5rem;margin:.2rem 0 .8rem;max-height:44vh;overflow-y:auto}
+.class-row{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:.8rem;padding:.55rem .65rem;background:#fff}
+.class-row.active{border-color:var(--accent-line);background:#faf7ff}
+.class-row-info{flex:1;min-width:0}
+.class-row-info b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.class-row-info span{font-size:.68rem;color:var(--muted)}
+.class-row-btns{display:flex;align-items:center;gap:.35rem;flex:none}
+.class-cur{font-size:.68rem;font-weight:800;color:var(--accent-hover);background:var(--accent-soft);border-radius:.45rem;padding:.22rem .48rem}
+.class-create{display:flex;gap:.5rem}
+.class-create input{flex:1;min-width:0;height:2.2rem;border:1px solid var(--line);border-radius:.55rem;padding:0 .6rem;font-size:.8rem;background:#fbf9ff;color:var(--text)}
+.farm-plots{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.farm-plot{min-height:6.35rem!important}
+.farm-tools .farm-tool:last-child:nth-child(odd){grid-column:1/-1}
+.farm-payer-info{font-size:.78rem;color:var(--text-2);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:.65rem;padding:.55rem .7rem;line-height:1.55;margin-bottom:.55rem}
+.farm-payer-list{display:flex;flex-direction:column;gap:.4rem;max-height:44vh;overflow-y:auto;margin-bottom:.7rem}
+.farm-payer-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:2.4rem;padding:.35rem .7rem;border:1px solid var(--line);border-radius:.65rem;background:#fff;font-size:.82rem;color:var(--text);cursor:pointer;text-align:left}
+.farm-payer-row:hover{border-color:var(--accent-line);background:#fbf9ff}
+.farm-payer-row b{font-size:.76rem;color:var(--accent-hover);white-space:nowrap}
+.farm-payer-row:disabled{opacity:.45;cursor:default}
+.pet-guard-box{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;background:#fbf7ff;border:1px solid var(--line);border-radius:.7rem;padding:.45rem .55rem;margin-bottom:.55rem}
+.pet-guard-box>span{font-size:.7rem;font-weight:800;color:var(--accent-hover);flex:none}
+.pet-guard-box:empty{display:none}
+.pet-guard-chip{display:inline-flex;align-items:center;gap:.28rem;height:1.8rem;padding:0 .5rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text-2);font-size:.7rem;font-weight:700;cursor:pointer}
+.pet-guard-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pet-guard-chip svg{width:18px;height:18px;display:block;border-radius:50%;background:#f3edff}
+.sync-rec{display:none;margin-left:.35rem;padding:.08rem .42rem;border-radius:999px;background:rgba(255,255,255,.22);font-size:.66rem;font-weight:800;white-space:nowrap}
+.btn.sync-recommend{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;box-shadow:0 0 0 2px rgba(124,58,237,.2)}
+.btn.sync-recommend .sync-rec{display:inline-block}
+@media(max-width:1120px){.farm-plots{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:900px){.farm-plots{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -850,6 +887,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 <header>
   <div class="logo"><svg class="i"><use href="#i-trophy"></use></svg></div>
   <h1>班级积分大师</h1>
+  <button class="class-pill" id="classPill" onclick="openClassModal()" title="切换班级"><span id="classPillName">默认班级</span><svg class="i"><use href="#i-chevron-down"></use></svg></button>
   <div class="stats">
     <span class="chip"><svg class="i"><use href="#i-users"></use></svg><span id="statCount">0 人</span></span>
     <span class="chip"><svg class="i"><use href="#i-trending"></use></svg><span id="statAvg">平均 0 分</span></span>
@@ -892,6 +930,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       <div class="menu-pop" id="menuPop">
         <button class="menu-item" onclick="menuAction('rank')"><svg class="i"><use href="#i-trophy"></use></svg>积分排行榜</button>
         <button class="menu-item" onclick="menuAction('records')"><svg class="i"><use href="#i-clock"></use></svg>最近操作记录</button>
+        <button class="menu-item" onclick="menuAction('classes')"><span style="width:1em;text-align:center">🏫</span>班级管理</button>
         <div class="menu-sep"></div>
         <button class="menu-item" onclick="menuAction('import')"><svg class="i"><use href="#i-upload"></use></svg>导入学生名单</button>
         <button class="menu-item" onclick="menuAction('add')"><svg class="i"><use href="#i-user-plus"></use></svg>添加学生</button>
@@ -1034,8 +1073,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
   <div class="modal modal-pad farm-modal" style="max-width:46rem">
     <div class="farm-top">
       <h3>🌱 开心农场</h3>
-      <select id="farmStuSel" title="买种子扣这位同学的积分，收获也归这位同学" onchange="farmSelectStudent(this.value)"></select>
-      <button class="icon-btn" onclick="closeModal('farmModal')" title="关闭">✕</button>
+      <button class="icon-btn" onclick="closeModal('farmModal')" title="关闭" style="margin-left:auto">✕</button>
     </div>
     <div class="farm-stats" id="farmStats"></div>
     <div class="farm-tabs">
@@ -1044,6 +1082,29 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
     </div>
     <div class="farm-body" id="farmBody"></div>
     <div class="actions"><button class="btn" onclick="closeModal('farmModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 农场买种子补差价：选择用哪位学生的积分 -->
+<div class="modal-mask" id="farmPayerModal">
+  <div class="modal modal-pad" style="max-width:27rem">
+    <h3>选择学生补差价</h3>
+    <div class="farm-payer-info" id="farmPayerInfo"></div>
+    <div class="farm-payer-list" id="farmPayerList"></div>
+    <div class="actions"><button class="btn" onclick="closeFarmPayer()">取消</button></div>
+  </div>
+</div>
+
+<!-- 班级管理 -->
+<div class="modal-mask" id="classModal">
+  <div class="modal modal-pad" style="max-width:30rem">
+    <h3>🏫 班级管理</h3>
+    <div class="class-list" id="classList"></div>
+    <div class="class-create">
+      <input id="newClassName" maxlength="20" placeholder="新班级名称">
+      <button class="btn primary-solid" id="newClassBtn" onclick="createClassFromModal()">新建班级</button>
+    </div>
+    <div class="actions"><button class="btn" onclick="closeModal('classModal')">关闭</button></div>
   </div>
 </div>
 
@@ -1072,8 +1133,8 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
     <div class="sub">请选择同步方向</div>
     <table class="sync-table" id="syncConflictTable"></table>
     <div class="actions">
-      <button class="btn" onclick="resolveSyncConflict('server')">从服务器同步到本地</button>
-      <button class="btn primary-solid" onclick="resolveSyncConflict('local')">从本地同步到服务器</button>
+      <button class="btn" id="syncBtnServer" onclick="resolveSyncConflict('server')">从服务器同步到本地<span class="sync-rec" id="syncRecServer">最新 · 推荐</span></button>
+      <button class="btn" id="syncBtnLocal" onclick="resolveSyncConflict('local')">从本地同步到服务器<span class="sync-rec" id="syncRecLocal">最新 · 推荐</span></button>
     </div>
   </div>
 </div>
@@ -1162,7 +1223,6 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
         <button class="icon-btn" onclick="openShopFor(currentStudentId)" title="积分商店">
           <svg class="i"><use href="#i-gift"></use></svg>
         </button>
-        <button class="icon-btn" onclick="openFarmFor(currentStudentId)" title="开心农场">🌱</button>
         <button class="icon-btn" onclick="openReportModalByStudent()" title="家长反馈">
           <svg class="i"><use href="#i-file-text"></use></svg>
         </button>
@@ -1172,6 +1232,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
       </button>
     </div>
     <div class="score-body">
+      <div class="pet-guard-box" id="smGuard"></div>
       <div class="pet-strip" id="smPets"></div>
       <div class="group-label"><svg class="i"><use href="#i-plus-circle"></use></svg>加分项目</div>
       <div class="item-grid" id="smAddGrid"></div>
@@ -1603,9 +1664,12 @@ function sunnyAvatarColor(c){
 const state = {
   students: [], addItems: [], subItems: [], records: [], history: [],
   sortByScore: false, settings: {...DEFAULT_SETTINGS}, shop: { avatar: 25, name: 20, pet: 15 },
-  farm: null, holidays: [],
+  farm: null, holidays: [], className: '默认班级',
   updatedAt: 0
 };
+let workspace = null;
+let activeClassId = 'default';
+let classSwitching = false;
 let hadLocalSavedData = false;
 let filterInitial = 'ALL';
 let filterKeyword = '';
@@ -1813,6 +1877,90 @@ function ensureRecordIds(){
     state.history = state.records.map(r => ({...r}));
   }
 }
+function newClassId(){
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function normalizeSnapshot(raw){
+  const d = raw && typeof raw === 'object' ? raw : {};
+  const legacyStudents = Array.isArray(d.students) ? d.students.slice() : [];
+  const students = legacyStudents.map((s, i) => ({
+    id: s.id != null ? (/^\d+$/.test(String(s.id)) ? Number(s.id) : s.id) : i + 1,
+    name: String(s.name || '').trim() || '未命名',
+    nickname: String(s.nickname || '').trim(),
+    score: round1(s.score),
+    avatar: (s.avatar && (s.avatar.type === 'image' || s.avatar.type === 'color'))
+      ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar})
+      : null,
+    pets: normalizePets(s.pets),
+    petAdoptCount: Math.max(Math.floor(petNum(s.petAdoptCount, 0)), normalizePets(s.pets).length ? 1 : 0),
+    petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0)
+  }));
+  const farm = (d.farm && typeof d.farm === 'object') ? normalizeFarm(d.farm) : migrateClassFarm(legacyStudents);
+  const records = Array.isArray(d.records) ? d.records.map(r => ({...r})) : [];
+  const history = Array.isArray(d.history) ? d.history.map(r => ({...r})) : [];
+  const latest = Math.max(0,
+    ...records.map(r => Number(r.time) || 0),
+    ...history.map(r => Number(r.time) || 0));
+  const snap = {
+    students: students,
+    farm: farm,
+    holidays: normalizeHolidays(d.holidays),
+    addItems: normalizeItems(d.addItems, DEFAULT_ADD),
+    subItems: normalizeItems(d.subItems, DEFAULT_SUB),
+    records: records,
+    history: history,
+    sortByScore: !!d.sortByScore,
+    settings: Object.assign({}, DEFAULT_SETTINGS, d.settings || {}),
+    shop: normalizeShop(d.shop),
+    className: String(d.className || '').trim().slice(0, 20),
+    updatedAt: petNum(d.updatedAt, 0) || latest || 0
+  };
+  if(!snap.addItems.length) snap.addItems = DEFAULT_ADD.map(x => ({...x}));
+  if(!snap.subItems.length) snap.subItems = DEFAULT_SUB.map(x => ({...x}));
+  return snap;
+}
+function adoptSnapshot(raw){
+  const snap = normalizeSnapshot(raw);
+  Object.assign(state, snap);
+  ensureRecordIds();
+  applyShopPrices(state.shop);
+  if(!String(state.className || '').trim()) state.className = '默认班级';
+}
+function syncCurrentIntoWorkspace(){
+  if(!workspace || !Array.isArray(workspace.classes)){
+    workspace = { __classWorkspace:2, activeClassId:activeClassId || 'default', classes:[] };
+  }
+  const cid = String(activeClassId || 'default');
+  state.className = String(state.className || '').trim().slice(0, 20) || '默认班级';
+  let meta = workspace.classes.find(c => String(c.id) === cid);
+  if(!meta){
+    meta = { id:cid, name:state.className, createdAt:Date.now(), updatedAt:Number(state.updatedAt)||0 };
+    workspace.classes.push(meta);
+  }
+  meta.name = state.className;
+  meta.updatedAt = Number(state.updatedAt) || 0;
+  meta.state = JSON.parse(JSON.stringify(state));
+  workspace.activeClassId = cid;
+  return workspace;
+}
+function persistWorkspace(){
+  try{
+    syncCurrentIntoWorkspace();
+    localStorage.setItem(storageKey(), JSON.stringify(workspace));
+  }catch(e){
+    toast('保存失败：浏览器存储空间可能已满，请先导出备份');
+  }
+}
+function newClassSnapshot(name){
+  return normalizeSnapshot({
+    students: [], farm: emptyFarm(), holidays: [],
+    addItems: DEFAULT_ADD, subItems: DEFAULT_SUB,
+    records: [], history: [],
+    sortByScore: false, settings: Object.assign({}, state.settings),
+    shop: normalizeShop(state.shop),
+    className: name, updatedAt: Date.now()
+  });
+}
 function load(){
   let saved = null;
   try{ saved = JSON.parse(localStorage.getItem(storageKey())); }catch(e){}
@@ -1820,7 +1968,7 @@ function load(){
   if(!saved && !nativeShell()){
     try{
       const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if(legacy && Array.isArray(legacy.students)) saved = legacy;
+      if(legacy && (Array.isArray(legacy.students) || (legacy.__classWorkspace === 2 && Array.isArray(legacy.classes)))) saved = legacy;
     }catch(e){}
   }
   // 安装版/便携版：主进程已把旧版数据目录搬过来；若还解析出一份 JSON，也在这里接住。
@@ -1834,61 +1982,219 @@ function load(){
       }
     }catch(e){}
   }
-  if(saved && Array.isArray(saved.students)){
-    hadLocalSavedData = true;
-    const legacyStudents = saved.students.slice();
-    state.students = saved.students.map((s, i) => ({
-      id: Number(s.id) || i + 1,
-      name: String(s.name || '').trim() || '未命名',
-      nickname: String(s.nickname || '').trim(),
-      score: round1(s.score),
-      avatar: (s.avatar && (s.avatar.type === 'image' || s.avatar.type === 'color'))
-        ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar})
-        : null,
-      pets: normalizePets(s.pets),
-      petAdoptCount: Math.max(Math.floor(petNum(s.petAdoptCount, 0)), normalizePets(s.pets).length ? 1 : 0),
-      petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0)
-    }));
-    state.farm = (saved.farm && typeof saved.farm === 'object') ? normalizeFarm(saved.farm) : migrateClassFarm(legacyStudents);
-    state.holidays = normalizeHolidays(saved.holidays);
-    state.addItems = normalizeItems(saved.addItems, DEFAULT_ADD);
-    state.subItems = normalizeItems(saved.subItems, DEFAULT_SUB);
-    state.records = Array.isArray(saved.records) ? saved.records.map(r => ({...r})) : [];
-    state.history = Array.isArray(saved.history) ? saved.history.map(r => ({...r})) : [];
-    state.sortByScore = !!saved.sortByScore;
-    state.settings = Object.assign({}, DEFAULT_SETTINGS, saved.settings || {});
-    state.shop = normalizeShop(saved.shop);
-    const latest = Math.max(0,
-      ...state.records.map(r => Number(r.time) || 0),
-      ...state.history.map(r => Number(r.time) || 0));
-    state.updatedAt = petNum(saved.updatedAt, 0) || latest || 0;
-  }else{
-    state.students = ['张三','李四','王五','赵六','小明','小红'].map((n, i) => ({ id:i+1, name:n, nickname:'', score:0, avatar:null, pets:[], petAdoptCount:0, petBuyBlockUntil:0 }));
-    state.farm = emptyFarm();
-    state.holidays = [];
-    state.updatedAt = 0;
-    state.addItems = DEFAULT_ADD.map(x => ({...x}));
-    state.subItems = DEFAULT_SUB.map(x => ({...x}));
-    state.records = [];
-    state.history = [];
+  let loadedWorkspace = null;
+  if(saved && saved.__classWorkspace === 2 && Array.isArray(saved.classes) && saved.classes.length){
+    const list = [];
+    const seen = new Set();
+    saved.classes.forEach((c, idx) => {
+      if(!c || typeof c !== 'object') return;
+      let id = String(c.id || '').trim();
+      if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)){
+        id = idx === 0 ? 'default' : ('c' + idx + Math.random().toString(36).slice(2, 7));
+      }
+      if(seen.has(id)) return;
+      seen.add(id);
+      const snap = normalizeSnapshot(c.state || c);
+      const nm = String(c.name || snap.className || '默认班级').trim().slice(0, 20) || '默认班级';
+      snap.className = nm;
+      list.push({
+        id: id,
+        name: nm,
+        createdAt: petNum(c.createdAt, 0) || Date.now(),
+        updatedAt: petNum(c.updatedAt, snap.updatedAt) || snap.updatedAt || 0,
+        state: snap
+      });
+    });
+    if(list.length){
+      const wanted = String(saved.activeClassId || '');
+      const active = list.find(c => String(c.id) === wanted) || list[0];
+      loadedWorkspace = { __classWorkspace:2, activeClassId:active.id, classes:list };
+      activeClassId = active.id;
+      adoptSnapshot(active.state);
+      hadLocalSavedData = true;
+    }
   }
-  if(!state.addItems.length) state.addItems = DEFAULT_ADD.map(x => ({...x}));
-  if(!state.subItems.length) state.subItems = DEFAULT_SUB.map(x => ({...x}));
-  ensureRecordIds();
-  applyShopPrices(state.shop);
+  if(!loadedWorkspace && saved && Array.isArray(saved.students)){
+    hadLocalSavedData = true;
+    const snap = normalizeSnapshot(saved);
+    const nm = snap.className || '默认班级';
+    snap.className = nm;
+    activeClassId = 'default';
+    loadedWorkspace = { __classWorkspace:2, activeClassId:'default', classes:[{
+      id:'default', name:nm, createdAt:snap.updatedAt || Date.now(), updatedAt:snap.updatedAt || 0, state:snap
+    }] };
+    adoptSnapshot(snap);
+  }
+  if(!loadedWorkspace){
+    activeClassId = 'default';
+    const snap = normalizeSnapshot({
+      students: ['张三','李四','王五','赵六','小明','小红'].map((n, i) => ({ id:i+1, name:n, nickname:'', score:0, avatar:null, pets:[] })),
+      farm: emptyFarm(), holidays: [], addItems: DEFAULT_ADD, subItems: DEFAULT_SUB,
+      records: [], history: [], updatedAt: 0, className: '默认班级'
+    });
+    loadedWorkspace = { __classWorkspace:2, activeClassId:'default', classes:[{
+      id:'default', name:'默认班级', createdAt:Date.now(), updatedAt:0, state:snap
+    }] };
+    adoptSnapshot(snap);
+  }
+  workspace = loadedWorkspace;
+  workspace.activeClassId = activeClassId;
+  syncCurrentIntoWorkspace();
   if(legacyStatePending){
     // 旧版 JSON 只读一次：立刻写入当前键，并让主进程删掉这份临时文件。
-    try{ localStorage.setItem(storageKey(), JSON.stringify(state)); }catch(e){}
+    persistWorkspace();
     try{ const shell = nativeShell(); if(shell && shell.consumeLegacyState) shell.consumeLegacyState(); }catch(e){}
     legacyStatePending = false;
   }
 }
 function save(touch){
   if(touch !== false) state.updatedAt = Date.now();
+  persistWorkspace();
+}
+function renderClassPill(){
+  const el = $('classPillName');
+  if(el) el.textContent = state.className || '默认班级';
+}
+function renderClassModal(){
+  const box = $('classList');
+  if(!box || !workspace) return;
+  const list = workspace.classes.slice().sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+  box.innerHTML = list.map(c => {
+    const active = String(c.id) === String(activeClassId);
+    const st = c.state || {};
+    const count = Array.isArray(st.students) ? st.students.length : 0;
+    const cid = esc(String(c.id));
+    return '<div class="class-row' + (active ? ' active' : '') + '">'
+      + '<div class="class-row-info"><b>' + esc(c.name) + '</b><span>' + count + ' 名学生</span></div>'
+      + '<div class="class-row-btns">'
+      + (active ? '<span class="class-cur">当前</span>' : '<button class="btn small primary-solid" onclick="switchClass(\'' + cid + '\')">切换</button>')
+      + '<button class="btn small" onclick="renameClass(\'' + cid + '\')">重命名</button>'
+      + '<button class="btn small danger-soft" onclick="deleteClass(\'' + cid + '\')"' + (workspace.classes.length <= 1 ? ' disabled' : '') + '>删除</button>'
+      + '</div></div>';
+  }).join('');
+}
+function openClassModal(){
+  syncCurrentIntoWorkspace();
+  renderClassModal();
+  openModal('classModal');
+  if(typeof refreshCloudClassIndex === 'function' && cloudToken){ refreshCloudClassIndex().catch(() => {}); }
+}
+function createClassFromModal(){
+  if(!workspace) return;
+  const input = $('newClassName');
+  const name = String(input ? input.value : '').trim();
+  if(!name){ toast('请输入班级名称'); return; }
+  if(name.length > 20){ toast('班级名称最多 20 个字'); return; }
+  syncCurrentIntoWorkspace();
+  let id = '';
+  do{ id = newClassId(); }while(workspace.classes.some(c => String(c.id) === id));
+  const snap = newClassSnapshot(name);
+  workspace.classes.push({ id:id, name:name, createdAt:Date.now(), updatedAt:snap.updatedAt, state:snap });
+  activeClassId = id;
+  workspace.activeClassId = id;
+  adoptSnapshot(snap);
+  persistWorkspace();
+  cloudLastVersion = -1;
+  if(input) input.value = '';
+  render();
+  updateSettingsUI();
+  applyScale();
+  renderClassModal();
+  toast('已新建班级「' + name + '」');
+  if(cloudToken && typeof cloudCreateRemoteClass === 'function') cloudCreateRemoteClass(id, name, snap).catch(() => {});
+}
+async function switchClass(id){
+  id = String(id || '');
+  if(!workspace) return;
+  if(id === String(activeClassId)){ closeModal('classModal'); return; }
+  const target = workspace.classes.find(c => String(c.id) === id);
+  if(!target || classSwitching) return;
+  classSwitching = true;
   try{
-    localStorage.setItem(storageKey(), JSON.stringify(state));
+    if(cloudToken && typeof flushCloudOps === 'function') await flushCloudOps();
+    syncCurrentIntoWorkspace();
+    activeClassId = id;
+    workspace.activeClassId = id;
+    adoptSnapshot(target.state);
+    persistWorkspace();
+    cloudLastVersion = -1;
+    document.querySelectorAll('.modal-mask.show').forEach(m => m.classList.remove('show'));
+    render();
+    updateSettingsUI();
+    applyScale();
+    toast('已切换到「' + target.name + '」');
+    if(cloudToken && typeof cloudAfterClassSwitch === 'function') await cloudAfterClassSwitch(target);
   }catch(e){
-    toast('保存失败：浏览器存储空间可能已满，请先导出备份');
+    toast(e && e.message ? e.message : '切换班级失败');
+  }finally{
+    classSwitching = false;
+  }
+}
+async function renameClass(id){
+  id = String(id || '');
+  const c = workspace && workspace.classes.find(x => String(x.id) === id);
+  if(!c) return;
+  const input = prompt('班级名称', c.name);
+  if(input === null) return;
+  const name = String(input).trim();
+  if(!name){ toast('请输入班级名称'); return; }
+  if(name.length > 20){ toast('班级名称最多 20 个字'); return; }
+  if(name === c.name) return;
+  const stamp = Date.now();
+  if(id === String(activeClassId)){
+    state.className = name;
+    state.updatedAt = stamp;
+    syncCurrentIntoWorkspace();
+  }else{
+    c.name = name;
+    c.updatedAt = stamp;
+    if(c.state){ c.state.className = name; c.state.updatedAt = stamp; }
+  }
+  persistWorkspace();
+  renderClassModal();
+  renderClassPill();
+  toast('已重命名为「' + name + '」');
+  if(cloudToken && typeof cloudRenameRemoteClass === 'function') cloudRenameRemoteClass(id, name).catch(() => {});
+}
+async function deleteClass(id){
+  id = String(id || '');
+  if(!workspace) return;
+  const c = workspace.classes.find(x => String(x.id) === id);
+  if(!c || classSwitching) return;
+  if(workspace.classes.length <= 1){ toast('至少保留一个班级'); return; }
+  if(!confirm('确定删除班级「' + c.name + '」吗？该班级的学生、积分、宠物和农场数据都会删除。')) return;
+  classSwitching = true;
+  try{
+    if(cloudToken && typeof flushCloudOps === 'function') await flushCloudOps();
+    const wasActive = id === String(activeClassId);
+    workspace.classes = workspace.classes.filter(x => String(x.id) !== id);
+    if(typeof readPendingOps === 'function'){
+      const ops = readPendingOps().filter(op => String(op.classId || 'default') !== id);
+      writePendingOps(ops);
+    }
+    if(wasActive){
+      const next = workspace.classes[0];
+      activeClassId = next.id;
+      workspace.activeClassId = next.id;
+      adoptSnapshot(next.state);
+      cloudLastVersion = -1;
+      persistWorkspace();
+      render();
+      updateSettingsUI();
+      applyScale();
+    }else{
+      persistWorkspace();
+    }
+    renderClassModal();
+    toast('已删除班级「' + c.name + '」');
+    if(cloudToken && typeof cloudDeleteRemoteClass === 'function'){
+      try{ await cloudDeleteRemoteClass(id); }catch(e){ toast(e && e.message ? e.message : '云端删除班级失败'); }
+    }
+    if(wasActive && cloudToken && typeof cloudAfterClassSwitch === 'function'){
+      await cloudAfterClassSwitch(workspace.classes[0]);
+    }
+  }finally{
+    classSwitching = false;
   }
 }
 
@@ -2059,6 +2365,7 @@ function renderSidePanels(){
   col.hidden = !(showRank || showRecords);
 }
 function render(){
+  renderClassPill();
   applyShopPrices(state.shop);
   renderHeader();
   renderFilter();
@@ -3747,6 +4054,7 @@ function menuAction(action){
   switch(action){
     case 'rank': renderRank(); openModal('rankModal'); break;
     case 'records': renderRecords(); openModal('recordsModal'); break;
+    case 'classes': openClassModal(); break;
     case 'import': openImportModal(); break;
     case 'add': openAddStudentModal(); break;
     case 'shop': openShop(); break;
@@ -4322,9 +4630,14 @@ function petAbandonForStudent(stu, petId, now, classFarm){
   stu.petAdoptCount = Math.max(1, hadCount);
   stu.pets = list;
   stu.score = petRound1(petNum(stu.score, 0) - PET_ABANDON_COST);
-  if(classFarm && String(classFarm.guardPetId || '') === String(petId) && String(classFarm.guardOwnerId || '') === String(stu.id)){
-    classFarm.guardPetId = '';
-    classFarm.guardOwnerId = '';
+  if(classFarm){
+    if(Array.isArray(classFarm.guardPets)){
+      classFarm.guardPets = classFarm.guardPets.filter(g => !(g && String(g.ownerId) === String(stu.id) && String(g.petId) === String(petId)));
+    }
+    if(String(classFarm.guardPetId || '') === String(petId) && String(classFarm.guardOwnerId || '') === String(stu.id)){
+      classFarm.guardPetId = '';
+      classFarm.guardOwnerId = '';
+    }
   }
   return { ok:true, pet:target, oldKind:oldKind, cost:PET_ABANDON_COST };
 }
@@ -4386,28 +4699,28 @@ function petPkCalc(a, b, rng){
 }
 
 /* ===== 全班共享农场（电脑端 / 云端 Worker / 手机端共用规则） =====
- * 6 块格子田由全班共用；种子用积分购买（原 10 农场币 = 1 积分折算并取整）。
- * 买种子扣「当前选择学生」的积分；种下时记录种植者，收获所得积分归种植者。
- * 自动收菜、自动种菜可开关；自动偷菜已移除，改由人机随机时间、随机数量偷菜。
- * 安排宠物看家后，人机不会来偷菜。
+ * 2.12.0：30 块格子田由全班共用，不标学生姓名；积分与全班农场币双货币（10 农场币 = 1 积分）。
+ * 买种子先扣全班农场币，不足时弹窗选学生，用整数积分补足（不出现小数）；收获只加全班农场币。
+ * 自动收菜、自动种菜可开关；人机随机时间、随机数量偷菜；多只宠物可同时在学生加扣分面板安排看家。
  */
-const FARM_PLOT_COUNT = 6;
+const FARM_PLOT_COUNT = 30;
+const FARM_COIN_RATE = 10;
 const FARM_AI_MIN_MS = 10 * 60 * 1000;
 const FARM_AI_MAX_MS = 40 * 60 * 1000;
 const FARM_SEEDS = [
-  { id:'carrot', name:'胡萝卜', icon:'🥕', cost:1, growMs:2*60*1000, yield:3 },
-  { id:'strawberry', name:'草莓', icon:'🍓', cost:2, growMs:5*60*1000, yield:6 },
-  { id:'corn', name:'玉米', icon:'🌽', cost:4, growMs:15*60*1000, yield:10 },
-  { id:'tomato', name:'番茄', icon:'🍅', cost:6, growMs:30*60*1000, yield:17 },
-  { id:'watermelon', name:'西瓜', icon:'🍉', cost:9, growMs:60*60*1000, yield:30 },
-  { id:'grape', name:'葡萄', icon:'🍇', cost:14, growMs:120*60*1000, yield:50 }
+  { id:'carrot', name:'胡萝卜', icon:'🥕', cost:10, growMs:2*60*1000, yield:28 },
+  { id:'strawberry', name:'草莓', icon:'🍓', cost:20, growMs:5*60*1000, yield:56 },
+  { id:'corn', name:'玉米', icon:'🌽', cost:35, growMs:15*60*1000, yield:100 },
+  { id:'tomato', name:'番茄', icon:'🍅', cost:55, growMs:30*60*1000, yield:170 },
+  { id:'watermelon', name:'西瓜', icon:'🍉', cost:90, growMs:60*60*1000, yield:300 },
+  { id:'grape', name:'葡萄', icon:'🍇', cost:140, growMs:120*60*1000, yield:500 }
 ];
 const FARM_SEED_MAP = {};
 FARM_SEEDS.forEach(s => { FARM_SEED_MAP[s.id] = s; });
 function farmSeedOf(id){ return FARM_SEED_MAP[String(id || '')] || null; }
 function emptyFarm(){
-  return { seeds:{}, plots:new Array(FARM_PLOT_COUNT).fill(null), autoHarvest:false,
-    autoPlant:'', autoPlantOwnerId:'', guardOwnerId:'', guardPetId:'', aiNextAt:0, logs:[] };
+  return { coins:0, seeds:{}, plots:new Array(FARM_PLOT_COUNT).fill(null), autoHarvest:false,
+    autoPlant:'', guardPets:[], aiNextAt:0, logs:[] };
 }
 function normalizePlot(raw){
   if(!raw || typeof raw !== 'object') return null;
@@ -4421,11 +4734,30 @@ function normalizePlot(raw){
       if(v > 0) steals[String(k).slice(0, 40)] = v;
     });
   }
-  return { seed:sd.id, plantedAt:plantedAt, steals:steals, ownerId:String(raw.ownerId || '') };
+  return { seed:sd.id, plantedAt:plantedAt, steals:steals };
+}
+function farmGuardKeyOf(ownerId, petId){
+  return String(ownerId == null ? '' : ownerId) + '|' + String(petId == null ? '' : petId);
+}
+function normalizeGuardPets(src){
+  const out = [];
+  const seen = new Set();
+  (Array.isArray(src) ? src : []).forEach(g => {
+    if(!g || typeof g !== 'object') return;
+    const sid = String(g.ownerId == null ? '' : g.ownerId).trim();
+    const pid = String(g.petId == null ? '' : g.petId).trim();
+    if(!sid || !pid) return;
+    const key = farmGuardKeyOf(sid, pid);
+    if(seen.has(key)) return;
+    seen.add(key);
+    out.push({ ownerId:sid, petId:pid });
+  });
+  return out;
 }
 function normalizeFarm(raw){
   const src = raw && typeof raw === 'object' ? raw : {};
   const f = emptyFarm();
+  f.coins = Math.max(0, Math.floor(petNum(src.coins, 0)));
   if(src.seeds && typeof src.seeds === 'object'){
     Object.keys(src.seeds).forEach(k => {
       if(FARM_SEED_MAP[k]){
@@ -4439,25 +4771,31 @@ function normalizeFarm(raw){
   }
   f.autoHarvest = !!src.autoHarvest;
   f.autoPlant = farmSeedOf(src.autoPlant) ? String(src.autoPlant) : '';
-  f.autoPlantOwnerId = String(src.autoPlantOwnerId || '');
-  f.guardOwnerId = String(src.guardOwnerId || '');
-  f.guardPetId = String(src.guardPetId || '');
+  let guard = normalizeGuardPets(src.guardPets);
+  if(!guard.length && src.guardPetId){
+    guard = normalizeGuardPets([{ ownerId:src.guardOwnerId, petId:src.guardPetId }]);
+  }
+  f.guardPets = guard;
   f.aiNextAt = Math.max(0, Math.round(petNum(src.aiNextAt, 0)));
   if(Array.isArray(src.logs)){
     f.logs = src.logs.filter(x => x && typeof x === 'object').slice(-16).map(x => ({
-      time:petNum(x.time, 0), text:String(x.text || '').slice(0, 80)
+      time:petNum(x.time, 0), text:String(x.text || '').slice(0, 100)
     }));
   }
   return f;
 }
-/* 旧版每人一个农场升级到 2.11 全班共享农场：保留旧种子与已种作物，旧农场币不再使用 */
+/* 旧版每人一个农场升级到全班共享农场：保留旧种子、已种作物和旧农场币（汇总到全班钱包） */
 function migrateClassFarm(students){
   const f = emptyFarm();
   let slot = 0;
+  let coins = 0;
+  const guards = [];
   (Array.isArray(students) ? students : []).forEach(s => {
     if(!s || typeof s !== 'object') return;
     const old = s.farm && typeof s.farm === 'object' ? s.farm : null;
     if(!old) return;
+    const c = Math.floor(petNum(old.coins, 0));
+    if(c > 0) coins += c;
     if(old.seeds && typeof old.seeds === 'object'){
       Object.keys(old.seeds).forEach(k => {
         if(FARM_SEED_MAP[k]) f.seeds[k] = Math.min(9999, Number(f.seeds[k] || 0) + Math.floor(petNum(old.seeds[k], 0)));
@@ -4466,26 +4804,23 @@ function migrateClassFarm(students){
     if(Array.isArray(old.plots)){
       old.plots.forEach(p => {
         if(p && slot < FARM_PLOT_COUNT){
-          const np = normalizePlot({ seed:p.seed, plantedAt:p.plantedAt, steals:p.steals, ownerId:p.ownerId || String(s.id) });
+          const np = normalizePlot({ seed:p.seed, plantedAt:p.plantedAt, steals:p.steals });
           if(np) f.plots[slot++] = np;
         }
       });
     }
     if(old.autoHarvest) f.autoHarvest = true;
-    if(!f.autoPlant && old.autoPlant && farmSeedOf(old.autoPlant)){
-      f.autoPlant = String(old.autoPlant);
-      f.autoPlantOwnerId = String(s.id);
-    }
-    if(!f.guardPetId && old.guardPetId){
-      f.guardPetId = String(old.guardPetId);
-      f.guardOwnerId = String(s.id);
-    }
+    if(!f.autoPlant && old.autoPlant && farmSeedOf(old.autoPlant)) f.autoPlant = String(old.autoPlant);
+    if(Array.isArray(old.guardPets)) guards.push(...old.guardPets);
+    if(old.guardPetId) guards.push({ ownerId:s.id, petId:old.guardPetId });
   });
+  f.coins = Math.min(99999999, coins);
+  f.guardPets = normalizeGuardPets(guards);
   return normalizeFarm(f);
 }
 function farmLog(f, time, text){
   if(!Array.isArray(f.logs)) f.logs = [];
-  f.logs.push({ time:time, text:String(text || '').slice(0, 80) });
+  f.logs.push({ time:time, text:String(text || '').slice(0, 100) });
   if(f.logs.length > 16) f.logs = f.logs.slice(-16);
 }
 function farmPlotStolen(plot){
@@ -4501,20 +4836,31 @@ function farmPlotRipe(plot, now){
   const sd = farmSeedOf(plot && plot.seed);
   return !!(sd && plot && now >= Number(plot.plantedAt) + sd.growMs);
 }
-function farmGuardPet(farm, students){
+function farmGuardPets(farm, students){
   const f = farm && typeof farm === 'object' ? farm : null;
-  if(!f || !f.guardPetId) return null;
+  if(!f || !Array.isArray(f.guardPets) || !f.guardPets.length) return [];
   const list = Array.isArray(students) ? students : [];
-  for(let i = 0; i < list.length; i++){
-    const s = list[i];
-    if(!s || String(s.id) !== String(f.guardOwnerId)) continue;
-    const pets = normalizePets(s.pets);
-    const pet = pets.find(p => String(p.id) === String(f.guardPetId) && !p.dead);
-    if(pet) return { owner:s, pet:pet };
-  }
-  return null;
+  const out = [];
+  const seen = new Set();
+  f.guardPets.forEach(g => {
+    if(!g || typeof g !== 'object') return;
+    const key = farmGuardKeyOf(g.ownerId, g.petId);
+    if(seen.has(key)) return;
+    const owner = list.find(x => x && String(x.id) === String(g.ownerId));
+    if(!owner) return;
+    const pet = normalizePets(owner.pets).find(p => !p.dead && String(p.id) === String(g.petId));
+    if(pet){ seen.add(key); out.push({ owner:owner, pet:pet }); }
+  });
+  return out;
 }
-function farmGuardActive(farm, students){ return !!farmGuardPet(farm, students); }
+function farmGuardPet(farm, students){
+  const list = farmGuardPets(farm, students);
+  return list[0] || null;
+}
+function farmGuardActive(farm, students){ return farmGuardPets(farm, students).length > 0; }
+function farmIsGuarding(farm, students, ownerId, petId){
+  return farmGuardPets(farm, students).some(e => String(e.owner.id) === String(ownerId) && String(e.pet.id) === String(petId));
+}
 function farmFormatRemain(ms){
   const totalSec = Math.max(1, Math.ceil(ms / 1000));
   const h = Math.floor(totalSec / 3600);
@@ -4535,17 +4881,22 @@ function farmFindStudent(students, id){
   if(!Array.isArray(students)) return null;
   return students.find(s => s && String(s.id) === String(id)) || null;
 }
-/* 全班农场推进：自动收菜、自动种菜、人机随机偷菜；返回是否有变化 */
+/* 全班农场推进：自动收菜（加全班农场币）、自动种菜、人机随机偷菜；返回是否有变化 */
 function farmTickAll(farm, students, now, rng){
-  if(!farm || typeof farm !== 'object' || !Array.isArray(students) || !students.length) return false;
+  if(!farm || typeof farm !== 'object') return false;
+  const list = Array.isArray(students) ? students : [];
   if(!Array.isArray(farm.plots)) farm.plots = new Array(FARM_PLOT_COUNT).fill(null);
   if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
   if(!Array.isArray(farm.logs)) farm.logs = [];
+  if(!Array.isArray(farm.guardPets)) farm.guardPets = [];
+  farm.coins = Math.max(0, Math.floor(petNum(farm.coins, 0)));
   const r = typeof rng === 'function' ? rng : Math.random;
   let changed = false;
-  if(farm.guardPetId && !farmGuardActive(farm, students)){
-    farm.guardPetId = ''; farm.guardOwnerId = ''; changed = true;
-  }
+
+  // 清理已经离世、被舍弃或不存在的看家宠物
+  const validKeys = new Set(farmGuardPets(farm, list).map(e => farmGuardKeyOf(e.owner.id, e.pet.id)));
+  const pruned = farm.guardPets.filter(g => g && validKeys.has(farmGuardKeyOf(g.ownerId, g.petId)));
+  if(pruned.length !== farm.guardPets.length){ farm.guardPets = pruned; changed = true; }
   if(!farm.aiNextAt){ farmSchedulerAi(farm, now, r); changed = true; }
 
   if(farm.autoHarvest){
@@ -4554,27 +4905,22 @@ function farmTickAll(farm, students, now, rng){
       if(!p || !farmPlotRipe(p, now)) continue;
       const sd = farmSeedOf(p.seed);
       if(!sd) continue;
-      let owner = farmFindStudent(students, p.ownerId);
-      if(!owner) owner = students.find(s => s && typeof s === 'object') || null;
-      if(!owner) continue;
       const v = farmHarvestValue(p);
-      owner.score = petRound1(petNum(owner.score, 0) + v);
-      try{ feedPets(owner, v, now); }catch(e){}
+      farm.coins = Math.min(99999999, Math.floor(petNum(farm.coins, 0) + v));
       farm.plots[i] = null;
-      farmLog(farm, now, '自动收获 ' + sd.name + ' +' + v + ' 分（' + String(owner.name || '同学') + '）');
+      farmLog(farm, now, '自动收获 ' + sd.name + ' +' + v + ' 农场币');
       changed = true;
     }
   }
   if(farm.autoPlant && Number(farm.seeds[farm.autoPlant] || 0) > 0){
     const sd = farmSeedOf(farm.autoPlant);
-    const owner = farmFindStudent(students, farm.autoPlantOwnerId) || students.find(s => s && typeof s === 'object');
-    if(sd && owner){
+    if(sd){
       for(let i = 0; i < FARM_PLOT_COUNT; i++){
         if(!farm.plots[i] && Number(farm.seeds[sd.id] || 0) > 0){
           farm.seeds[sd.id] = Number(farm.seeds[sd.id] || 0) - 1;
           if(farm.seeds[sd.id] <= 0) delete farm.seeds[sd.id];
-          farm.plots[i] = { seed:sd.id, plantedAt:now, steals:{}, ownerId:String(owner.id) };
-          farmLog(farm, now, '自动种植 ' + sd.name + '（' + String(owner.name || '同学') + '）');
+          farm.plots[i] = { seed:sd.id, plantedAt:now, steals:{} };
+          farmLog(farm, now, '自动种植 ' + sd.name);
           changed = true;
         }
       }
@@ -4582,7 +4928,7 @@ function farmTickAll(farm, students, now, rng){
   }
 
   if(now >= farm.aiNextAt){
-    if(!farmGuardActive(farm, students)){
+    if(!farmGuardActive(farm, list)){
       const ripeIdx = [];
       for(let i = 0; i < FARM_PLOT_COUNT; i++){ if(farm.plots[i] && farmPlotRipe(farm.plots[i], now)) ripeIdx.push(i); }
       if(ripeIdx.length){
@@ -4598,7 +4944,7 @@ function farmTickAll(farm, students, now, rng){
             let k = 1;
             while(Object.prototype.hasOwnProperty.call(p.steals, 'ai' + k)) k++;
             p.steals['ai' + k] = amt;
-            farmLog(farm, now, '人机偷菜 ' + sd.name + ' -' + amt + ' 分，剩余 ' + farmHarvestValue(p) + ' 分');
+            farmLog(farm, now, '人机偷菜 ' + sd.name + ' -' + amt + ' 农场币，剩余 ' + farmHarvestValue(p) + ' 农场币');
             changed = true;
           }
         }
@@ -4610,24 +4956,55 @@ function farmTickAll(farm, students, now, rng){
   return changed;
 }
 
-/* 农场购买种子：扣指定学生的积分（不允许把积分扣成负数） */
-function farmBuySeed(farm, student, seedId, qty, now){
+/* 买种子报价：先看全班农场币够不够，不够时按 10 农场币 = 1 积分向上取整所需积分（无小数） */
+function farmSeedQuote(farm, seedId, qty){
   const sd = farmSeedOf(seedId);
   qty = Math.floor(petNum(qty, 0));
   if(!sd) return { ok:false, error:'种子不存在' };
   if(!(qty >= 1) || qty > 99) return { ok:false, error:'购买数量需为 1–99' };
-  if(!student) return { ok:false, error:'请选择花哪位同学的积分' };
   const cost = sd.cost * qty;
-  if(petNum(student.score, 0) < cost) return { ok:false, error:'「' + String(student.name || '同学') + '」积分不足，需要 ' + cost + ' 分' };
-  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
-  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
-  student.score = petRound1(petNum(student.score, 0) - cost);
-  farm.seeds[sd.id] = Math.min(9999, Number(farm.seeds[sd.id] || 0) + qty);
-  farmLog(farm, now || Date.now(), '购买 ' + sd.name + '种子 ×' + qty + ' -' + cost + ' 分（' + String(student.name || '同学') + '）');
-  return { ok:true, msg:'已购买 ' + sd.name + '种子 ×' + qty + '（' + String(student.name || '同学') + ' -' + cost + ' 分）', cost:cost };
+  const coins = Math.max(0, Math.floor(petNum(farm && farm.coins, 0)));
+  const shortfall = Math.max(0, cost - coins);
+  const pointsNeeded = shortfall > 0 ? Math.ceil(shortfall / FARM_COIN_RATE) : 0;
+  const leftover = coins + pointsNeeded * FARM_COIN_RATE - cost;
+  return { ok:true, seed:sd, qty:qty, cost:cost, coins:coins, shortfall:shortfall, pointsNeeded:pointsNeeded, leftover:leftover };
 }
-/* 种下作物：不扣积分；记录种植者，收获积分归种植者 */
-function farmPlantPlot(farm, ownerStudent, idx, seedId, now){
+
+/* 农场购买种子：优先扣全班农场币，不足时扣指定学生整数积分兑换农场币补足；积分不足则拒绝且不扣 */
+function farmBuySeed(farm, seedId, qty, now, payerStudent){
+  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
+  const q = farmSeedQuote(farm, seedId, qty);
+  if(!q.ok) return q;
+  if(q.pointsNeeded > 0 && !payerStudent){
+    return { ok:false, needPayer:true, error:'农场币不足，请选择一位学生用积分补足',
+      quote:{ cost:q.cost, coins:q.coins, shortfall:q.shortfall, pointsNeeded:q.pointsNeeded } };
+  }
+  if(q.pointsNeeded > 0){
+    const score = petNum(payerStudent.score, 0);
+    if(score < q.pointsNeeded){
+      return { ok:false, error:'「' + String(payerStudent.name || '同学') + '」积分不足，需要 ' + q.pointsNeeded + ' 分' };
+    }
+  }
+  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
+  let pointsUsed = 0;
+  if(q.pointsNeeded > 0){
+    pointsUsed = q.pointsNeeded;
+    payerStudent.score = petRound1(petNum(payerStudent.score, 0) - pointsUsed);
+    farm.coins = Math.floor(petNum(farm.coins, 0) + pointsUsed * FARM_COIN_RATE);
+  }
+  farm.coins = Math.max(0, Math.floor(petNum(farm.coins, 0) - q.cost));
+  farm.seeds[q.seed.id] = Math.min(9999, Number(farm.seeds[q.seed.id] || 0) + q.qty);
+  let logText = '购买 ' + q.seed.name + '种子 ×' + q.qty + ' -' + q.cost + ' 农场币';
+  if(pointsUsed > 0) logText += '（' + pointsUsed + ' 积分兑换 ' + (pointsUsed * FARM_COIN_RATE) + ' 农场币）';
+  farmLog(farm, now || Date.now(), logText);
+  const msg = '已购买 ' + q.seed.name + '种子 ×' + q.qty
+    + (pointsUsed > 0
+      ? '（使用 ' + pointsUsed + ' 积分兑换农场币，剩余 ' + farm.coins + ' 农场币）'
+      : '（花费 ' + q.cost + ' 农场币，剩余 ' + farm.coins + ' 农场币）');
+  return { ok:true, msg:msg, cost:q.cost, pointsUsed:pointsUsed, coinsLeft:farm.coins, payerName:pointsUsed > 0 ? String(payerStudent.name || '同学') : '' };
+}
+/* 种下作物：只消耗种子库存，不扣积分；全班共用，不记录种植者 */
+function farmPlantPlot(farm, idx, seedId, now){
   idx = Math.floor(petNum(idx, -1));
   if(!(idx >= 0 && idx < FARM_PLOT_COUNT)) return { ok:false, error:'地块不存在' };
   if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
@@ -4637,15 +5014,14 @@ function farmPlantPlot(farm, ownerStudent, idx, seedId, now){
   if(!sd) return { ok:false, error:'请先选择种子' };
   if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
   if(Number(farm.seeds[sd.id] || 0) < 1) return { ok:false, error:'没有 ' + sd.name + '种子，请先去种子商店购买' };
-  if(!ownerStudent) return { ok:false, error:'请选择学生' };
   farm.seeds[sd.id] = Number(farm.seeds[sd.id] || 0) - 1;
   if(farm.seeds[sd.id] <= 0) delete farm.seeds[sd.id];
-  farm.plots[idx] = { seed:sd.id, plantedAt:now || Date.now(), steals:{}, ownerId:String(ownerStudent.id) };
-  farmLog(farm, now || Date.now(), '种下 ' + sd.name + '（' + String(ownerStudent.name || '同学') + '）');
+  farm.plots[idx] = { seed:sd.id, plantedAt:now || Date.now(), steals:{} };
+  farmLog(farm, now || Date.now(), '种下 ' + sd.name);
   return { ok:true, msg:'已种下 ' + sd.name };
 }
-/* 收获：成熟作物按剩余产量给种植者加积分；无种植者时由 fallbackStudentId 学生获得 */
-function farmHarvestPlot(farm, students, idx, now, fallbackStudentId){
+/* 收获：成熟作物按剩余产量给全班农场币，不加任何学生积分 */
+function farmHarvestPlot(farm, idx, now){
   idx = Math.floor(petNum(idx, -1));
   if(!(idx >= 0 && idx < FARM_PLOT_COUNT)) return { ok:false, error:'地块不存在' };
   if(!farm || !Array.isArray(farm.plots)) return { ok:false, error:'农场不存在' };
@@ -4653,45 +5029,58 @@ function farmHarvestPlot(farm, students, idx, now, fallbackStudentId){
   if(!p) return { ok:false, error:'这块地还是空的' };
   if(!farmPlotRipe(p, now || Date.now())) return { ok:false, error:'作物还没成熟' };
   const sd = farmSeedOf(p.seed);
+  if(!sd) return { ok:false, error:'作物不存在' };
   const v = farmHarvestValue(p);
-  const list = Array.isArray(students) ? students : [];
-  let owner = farmFindStudent(list, p.ownerId) || farmFindStudent(list, fallbackStudentId) || list.find(s => s && typeof s === 'object');
-  if(!owner) return { ok:false, error:'没有学生可以获得收获积分' };
-  owner.score = petRound1(petNum(owner.score, 0) + v);
-  try{ feedPets(owner, v, now || Date.now()); }catch(e){}
+  farm.coins = Math.min(99999999, Math.floor(petNum(farm.coins, 0) + v));
   farm.plots[idx] = null;
-  farmLog(farm, now || Date.now(), '收获 ' + sd.name + ' +' + v + ' 分（' + String(owner.name || '同学') + '）');
-  return { ok:true, msg:'收获 ' + sd.name + ' +' + v + ' 积分（' + String(owner.name || '同学') + '）', value:v, seed:sd.id, ownerName:String(owner.name || '同学') };
+  farmLog(farm, now || Date.now(), '收获 ' + sd.name + ' +' + v + ' 农场币');
+  return { ok:true, msg:'收获 ' + sd.name + ' +' + v + ' 农场币', value:v, seed:sd.id, coinsLeft:farm.coins };
 }
 function farmToggleAutoHarvest(farm, on){
   if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
   farm.autoHarvest = !!on;
   return { ok:true, msg:farm.autoHarvest ? '已开启自动收菜' : '已关闭自动收菜' };
 }
-function farmSetAutoPlant(farm, seedId, ownerId){
+function farmSetAutoPlant(farm, seedId){
   if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
-  if(!seedId){ farm.autoPlant = ''; farm.autoPlantOwnerId = ''; return { ok:true, msg:'已关闭自动种菜' }; }
+  if(!seedId){ farm.autoPlant = ''; return { ok:true, msg:'已关闭自动种菜' }; }
   const sd = farmSeedOf(seedId);
   if(!sd) return { ok:false, error:'种子不存在' };
   farm.autoPlant = sd.id;
-  farm.autoPlantOwnerId = String(ownerId || '');
   return { ok:true, msg:'自动种菜已设为 ' + sd.name };
 }
-/* 看家宠物：key 为 "学生id|宠物id"，空字符串表示取消 */
-function farmSetGuardPet(farm, students, key){
+/* 看家宠物：key 为 "学生id|宠物id"；支持多只同时看家，enable 明确开启/取消，不传则切换 */
+function farmSetGuardPet(farm, students, key, enable){
   if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
+  if(!Array.isArray(farm.guardPets)) farm.guardPets = [];
   key = String(key || '');
-  if(!key){ farm.guardOwnerId = ''; farm.guardPetId = ''; return { ok:true, msg:'已取消宠物看家' }; }
+  if(!key){
+    if(enable === false){ farm.guardPets = []; return { ok:true, msg:'已取消全部看家' }; }
+    return { ok:false, error:'请选择宠物' };
+  }
   const parts = key.split('|');
   const sid = parts[0] || '', pid = parts.slice(1).join('|');
+  if(!sid || !pid) return { ok:false, error:'宠物信息不正确' };
+  const gk = farmGuardKeyOf(sid, pid);
+  const idx = farm.guardPets.findIndex(g => g && farmGuardKeyOf(g.ownerId, g.petId) === gk);
+  const want = typeof enable === 'boolean' ? enable : (idx < 0);
+  if(!want){
+    if(idx >= 0) farm.guardPets.splice(idx, 1);
+    return { ok:true, msg:'已取消宠物看家' };
+  }
   const owner = farmFindStudent(students, sid);
   if(!owner) return { ok:false, error:'没有找到这位学生' };
   const pet = normalizePets(owner.pets).find(p => String(p.id) === String(pid));
   if(!pet) return { ok:false, error:'没有找到这只宠物' };
   if(pet.dead) return { ok:false, error:'这只宠物已经离开了' };
-  farm.guardOwnerId = String(owner.id);
-  farm.guardPetId = String(pet.id);
+  if(idx < 0) farm.guardPets.push({ ownerId:String(owner.id), petId:String(pet.id) });
   return { ok:true, msg:'宠物已去农场看家' };
+}
+function farmToggleGuardPet(farm, students, key){
+  const parts = String(key || '').split('|');
+  const sid = parts[0] || '', pid = parts.slice(1).join('|');
+  const guarding = !!(sid && pid && farmIsGuarding(farm, students, sid, pid));
+  return farmSetGuardPet(farm, students, key, !guarding);
 }
 
 /* 状态：dead / sick / hungry / sad / happy */
@@ -4720,8 +5109,7 @@ function petStateLabel(st){
   return { dead:'已离开', sick:'生病', hungry:'饥饿', sad:'伤心', happy:'开心' }[st] || '开心';
 }
 function petGuardInfo(s, p){
-  const gp = farmGuardPet(state.farm, state.students);
-  return !!(gp && String(gp.owner.id) === String(s.id) && String(gp.pet.id) === String(p.id) && !p.dead);
+  return !!(s && p && !p.dead && farmIsGuarding(state.farm, state.students, s.id, p.id));
 }
 function petDeadTip(s, now){
   const block = petAdoptBlock(s, now);
@@ -4778,14 +5166,42 @@ function petIntroHTML(s, now){
   if(st === 'happy' && Number(p.intimacy) >= 60) txt = k.name + '和你特别亲密，正黏着你撒娇';
   return petSvg(p.kind, 20) + '<span>' + esc(txt) + '</span>';
 }
+function renderScoreGuard(s, now){
+  const box = $('smGuard');
+  if(!box) return;
+  const alive = normalizePets(s.pets).filter(p => p && !p.dead);
+  if(!alive.length){ box.innerHTML = ''; return; }
+  box.innerHTML = '<span>看家</span>' + alive.map(p => {
+    const on = farmIsGuarding(state.farm, state.students, s.id, p.id);
+    const k = petKindOf(p.kind);
+    return '<button class="pet-guard-chip' + (on ? ' on' : '') + '" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(String(p.id)) + '" onclick="scoreToggleGuard(this.dataset.sid,this.dataset.pid)">'
+      + petSvg(p.kind, 18) + '<span>' + esc(k.name) + (on ? ' · 看家中' : ' · 看家') + '</span></button>';
+  }).join('');
+}
+function scoreToggleGuard(sid, pid){
+  const s = findStudentById(sid);
+  if(!s) return;
+  const key = String(s.id) + '|' + String(pid);
+  const on = farmIsGuarding(state.farm, state.students, s.id, pid);
+  const want = !on;
+  state.farm = normalizeFarm(state.farm);
+  const res = farmSetGuardPet(state.farm, state.students, key, want);
+  if(!res.ok){ toast(res.error); return; }
+  save();
+  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'guardPet', guardKey:key, value:want });
+  toast(res.msg);
+  render();
+  if($('scoreModal').classList.contains('show') && String(currentStudentId) === String(s.id)) renderScorePets();
+}
 function renderScorePets(){
   const box = $('smPets');
   if(!box) return;
   const s = findStudentById(currentStudentId);
   const intro = $('smPetIntro');
-  if(!s){ box.innerHTML = ''; if(intro) intro.innerHTML = ''; return; }
+  if(!s){ box.innerHTML = ''; const gb = $('smGuard'); if(gb) gb.innerHTML = ''; if(intro) intro.innerHTML = ''; return; }
   const now = nowMs();
   try{ if(intro) intro.innerHTML = petIntroHTML(s, now); }catch(e){ if(intro) intro.innerHTML = ''; }
+  try{ renderScoreGuard(s, now); }catch(e){ console.error('renderScoreGuard failed:', e); const gb = $('smGuard'); if(gb) gb.innerHTML = ''; }
   const pets = normalizePets(s.pets).map(p => evolvePet(p, now));
   const block = petAdoptBlock(s, now);
   let html = pets.map(p => petCardHTML(s, p, now)).join('');
@@ -4952,11 +5368,13 @@ function petDetailGuard(){
   const s = findStudentById(petDetailCtx.sid);
   if(!s) return;
   const currently = petGuardInfo(s, { id:petDetailCtx.pid, dead:false });
-  const key = currently ? '' : (String(s.id) + '|' + String(petDetailCtx.pid));
-  const res = farmSetGuardPet(state.farm, state.students, key);
+  const key = String(s.id) + '|' + String(petDetailCtx.pid);
+  const want = !currently;
+  state.farm = normalizeFarm(state.farm);
+  const res = farmSetGuardPet(state.farm, state.students, key, want);
   if(!res.ok){ toast(res.error); return; }
   save();
-  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'guardPet', guardKey:key });
+  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'guardPet', guardKey:key, value:want });
   toast(res.msg);
   render();
   if($('petDetailModal').classList.contains('show')) openPetDetail(s.id, petDetailCtx.pid);
@@ -5123,14 +5541,11 @@ function petPkRun(){
   toast(petPkCtx.result);
 }
 
-/* ================= 开心农场（电脑端） ================= */
-let farmStudentId = null;
+/* ================= 开心农场（电脑端，2.12.0 全班共用 30 格） ================= */
 let farmTab = 'mine';
 let farmSeedChoice = '';
+let farmPayerCtx = null;
 function openFarm(preferId){
-  if(!state.students.length){ toast('先添加学生，再玩农场'); return; }
-  const pref = findStudentById(preferId) || findStudentById(currentStudentId) || state.students[0];
-  farmStudentId = pref.id;
   farmTab = 'mine';
   state.farm = normalizeFarm(state.farm);
   if(!cloudToken){
@@ -5139,13 +5554,7 @@ function openFarm(preferId){
   openModal('farmModal');
   renderFarm();
 }
-function openFarmFor(id){ openFarm(id); }
-function farmSelectStudent(id){
-  const s = findStudentById(id);
-  if(!s) return;
-  farmStudentId = s.id;
-  renderFarm();
-}
+function openFarmFor(){ openFarm(); }
 function setFarmTab(tab){
   farmTab = tab === 'shop' ? 'shop' : 'mine';
   renderFarm();
@@ -5154,59 +5563,94 @@ function farmSetSeedChoice(id){
   farmSeedChoice = String(id || '');
   renderFarm();
 }
-function farmDoBuySeed(seedId, qty){
-  const s = findStudentById(farmStudentId);
-  if(!s) return;
+function closeFarmPayer(){
+  farmPayerCtx = null;
+  closeModal('farmPayerModal');
+}
+function renderFarmPayer(){
+  const ctx = farmPayerCtx;
+  if(!ctx) return;
+  const sd = farmSeedOf(ctx.seedId);
+  const q = ctx.quote;
+  const info = $('farmPayerInfo');
+  if(info){
+    info.innerHTML = '购买 ' + ctx.qty + ' 颗' + esc(sd.name) + '种子，共需 <b>' + q.cost + '</b> 农场币，当前全班农场币 <b>' + q.coins + '</b>，还差 <b>' + q.shortfall + '</b> 农场币。<br>选择一位学生用积分补足：扣 <b>' + q.pointsNeeded + '</b> 积分（1 积分 = 10 农场币）';
+  }
+  const list = $('farmPayerList');
+  if(!list) return;
+  const rows = state.students.slice().sort((a, b) => (b.score - a.score) || String(a.name).localeCompare(String(b.name), 'zh-Hans-CN'));
+  if(!rows.length){
+    list.innerHTML = '<div class="empty-tip">还没有学生，无法用积分补足</div>';
+    return;
+  }
+  list.innerHTML = rows.map(s => {
+    const enough = Number(s.score) >= q.pointsNeeded;
+    return '<button class="farm-payer-row" data-sid="' + esc(String(s.id)) + '" onclick="confirmFarmPayer(this.dataset.sid)"' + (enough ? '' : ' disabled') + '>'
+      + '<span>' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + '</span>'
+      + '<b>' + (enough ? ('需 ' + q.pointsNeeded + ' 分 · 现有 ' + fmtScore(s.score) + ' 分') : ('积分不足 · 现有 ' + fmtScore(s.score) + ' 分')) + '</b>'
+      + '</button>';
+  }).join('');
+}
+function openFarmPayer(seedId, qty, quote){
+  farmPayerCtx = { seedId:seedId, qty:qty, quote:quote };
+  renderFarmPayer();
+  openModal('farmPayerModal');
+}
+function confirmFarmPayer(sid){
+  const ctx = farmPayerCtx;
+  if(!ctx) return;
+  const seedId = ctx.seedId, qty = ctx.qty;
+  closeFarmPayer();
+  completeFarmBuy(seedId, qty, sid);
+}
+function completeFarmBuy(seedId, qty, payerId){
   state.farm = normalizeFarm(state.farm);
-  const res = farmBuySeed(state.farm, s, seedId, qty, nowMs());
-  if(!res.ok){ toast(res.error); return; }
+  const payer = payerId ? findStudentById(payerId) : null;
+  const res = farmBuySeed(state.farm, seedId, qty, nowMs(), payer);
+  if(!res.ok){
+    if(res.needPayer && res.quote){ openFarmPayer(seedId, qty, res.quote); return false; }
+    toast(res.error || '购买失败');
+    return false;
+  }
   save();
-  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'buySeed', seedId:seedId, qty:qty });
+  const op = { type:'farmOp', rid:newRid(), action:'buySeed', seedId:seedId, qty:qty };
+  if(payer) op.studentId = payer.id;
+  cloudQueueOp(op);
   toast(res.msg);
   render();
   renderFarm();
+  return true;
+}
+function farmDoBuySeed(seedId, qty){
+  state.farm = normalizeFarm(state.farm);
+  const q = farmSeedQuote(state.farm, seedId, qty);
+  if(!q.ok){ toast(q.error || '购买失败'); return; }
+  if(q.shortfall > 0){ openFarmPayer(seedId, qty, q); return; }
+  completeFarmBuy(seedId, qty, null);
 }
 function farmToggleAuto(kind){
   if(kind !== 'harvest') return;
-  const s = findStudentById(farmStudentId) || state.students[0];
-  if(!s) return;
   state.farm = normalizeFarm(state.farm);
   const v = !state.farm.autoHarvest;
   const res = farmToggleAutoHarvest(state.farm, v);
   if(!res.ok){ toast(res.error); return; }
   save();
-  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'autoHarvest', value:v });
+  cloudQueueOp({ type:'farmOp', rid:newRid(), action:'autoHarvest', value:v });
   toast(res.msg);
   render();
   renderFarm();
 }
 function farmSetAutoPlantChoice(seedId){
-  const s = findStudentById(farmStudentId) || state.students[0];
-  if(!s) return;
   state.farm = normalizeFarm(state.farm);
-  const res = farmSetAutoPlant(state.farm, seedId, s.id);
+  const res = farmSetAutoPlant(state.farm, String(seedId || ''));
   if(!res.ok){ toast(res.error); return; }
   save();
-  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'autoPlant', seedId:String(seedId || '') });
-  toast(res.msg);
-  render();
-  renderFarm();
-}
-function farmSetGuardChoice(key){
-  const s = findStudentById(farmStudentId) || state.students[0];
-  if(!s) return;
-  state.farm = normalizeFarm(state.farm);
-  const res = farmSetGuardPet(state.farm, state.students, key);
-  if(!res.ok){ toast(res.error); return; }
-  save();
-  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'guardPet', guardKey:String(key || '') });
+  cloudQueueOp({ type:'farmOp', rid:newRid(), action:'autoPlant', seedId:String(seedId || '') });
   toast(res.msg);
   render();
   renderFarm();
 }
 function farmPlotClick(idx){
-  const s = findStudentById(farmStudentId);
-  if(!s) return;
   const now = nowMs();
   state.farm = normalizeFarm(state.farm);
   const f = state.farm;
@@ -5217,10 +5661,10 @@ function farmPlotClick(idx){
       farmSeedChoice = owned[0] || '';
     }
     if(!farmSeedChoice){ toast('还没有种子，请到种子商店购买'); return; }
-    const res = farmPlantPlot(f, s, idx, farmSeedChoice, now);
+    const res = farmPlantPlot(f, idx, farmSeedChoice, now);
     if(!res.ok){ toast(res.error); return; }
     save();
-    cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'plant', plotIdx:idx, seedId:farmSeedChoice });
+    cloudQueueOp({ type:'farmOp', rid:newRid(), action:'plant', plotIdx:idx, seedId:farmSeedChoice });
     toast(res.msg);
     render();
     renderFarm();
@@ -5231,10 +5675,10 @@ function farmPlotClick(idx){
     toast('还在生长，剩 ' + farmFormatRemain(p.plantedAt + sd.growMs - now));
     return;
   }
-  const res = farmHarvestPlot(f, state.students, idx, now, s.id);
+  const res = farmHarvestPlot(f, idx, now);
   if(!res.ok){ toast(res.error); return; }
   save();
-  cloudQueueOp({ type:'farmOp', rid:newRid(), studentId:s.id, action:'harvest', plotIdx:idx });
+  cloudQueueOp({ type:'farmOp', rid:newRid(), action:'harvest', plotIdx:idx });
   toast(res.msg);
   render();
   renderFarm();
@@ -5248,43 +5692,36 @@ function farmPlotHTML(p, idx, now){
   const remain = Math.max(0, p.plantedAt + sd.growMs - now);
   const prog = Math.max(0, Math.min(100, Math.round((now - p.plantedAt) / sd.growMs * 100)));
   const stolen = Math.round(farmPlotStolen(p));
-  const owner = findStudentById(p.ownerId);
-  const sub = ripe ? ('可收获 +' + farmHarvestValue(p) + ' 分') : ('剩 ' + farmFormatRemain(remain));
-  const tag = stolen > 0 ? '<span class="steal-tag">被偷 ' + stolen + ' 分</span>' : '';
+  const sub = ripe ? ('可收获 +' + farmHarvestValue(p) + ' 农场币') : ('剩 ' + farmFormatRemain(remain));
+  const tag = stolen > 0 ? '<span class="steal-tag">被偷 ' + stolen + ' 农场币</span>' : '';
   return '<div class="farm-plot' + (ripe ? ' ripe' : '') + '" onclick="farmPlotClick(' + idx + ')">'
     + '<span class="crop-icon">' + sd.icon + '</span>'
-    + '<span class="crop-name">' + esc(sd.name) + (owner ? ' · ' + esc(owner.name) : '') + '</span>'
+    + '<span class="crop-name">' + esc(sd.name) + '</span>'
     + '<span class="crop-sub">' + esc(sub) + '</span>'
     + (ripe ? '' : '<span class="crop-prog"><em style="width:' + prog + '%"></em></span>')
     + tag + '</div>';
 }
 function renderFarm(){
   if(!$('farmModal') || !$('farmModal').classList.contains('show')) return;
-  if(!state.students.length){ closeModal('farmModal'); return; }
   const now = nowMs();
   if(!cloudToken && farmTickAll(state.farm, state.students, now, Math.random)) save(false);
   state.farm = normalizeFarm(state.farm);
-  let s = findStudentById(farmStudentId);
-  if(!s){ s = state.students[0]; farmStudentId = s.id; }
   const f = state.farm;
-  const sel = $('farmStuSel');
-  sel.innerHTML = state.students.map(st => '<option value="' + esc(String(st.id)) + '"' + (String(st.id) === String(s.id) ? ' selected' : '') + '>' + esc(st.name) + (st.nickname ? '（' + esc(st.nickname) + '）' : '') + ' · ' + fmtScore(st.score) + ' 分</option>').join('');
-  const gp = farmGuardPet(f, state.students);
-  const guardPet = gp ? gp.pet : null;
-  const seedCount = Object.keys(f.seeds).reduce((a,k) => a + Number(f.seeds[k] || 0), 0);
-  $('farmStats').innerHTML = '<div class="farm-stat">当前学生<b>' + esc(s.name) + '</b></div>'
-    + '<div class="farm-stat">积分<b>' + fmtScore(s.score) + '</b></div>'
+  const guards = farmGuardPets(f, state.students);
+  const seedCount = Object.keys(f.seeds).reduce((a, k) => a + Number(f.seeds[k] || 0), 0);
+  const planted = f.plots.filter(Boolean).length;
+  $('farmStats').innerHTML = '<div class="farm-stat">全班农场币<b>' + Math.round(f.coins) + '</b></div>'
     + '<div class="farm-stat">种子库存<b>' + seedCount + ' 颗</b></div>'
-    + '<div class="farm-stat">看家宠物<b>' + (guardPet ? esc(petKindOf(guardPet.kind).name) : '未安排') + '</b></div>';
+    + '<div class="farm-stat">已种作物<b>' + planted + ' / 30 块</b></div>'
+    + '<div class="farm-stat">看家宠物<b>' + guards.length + ' 只</b></div>';
   $('farmTabMine').classList.toggle('on', farmTab === 'mine');
   $('farmTabShop').classList.toggle('on', farmTab === 'shop');
   if(farmTab === 'shop'){
-    $('farmBody').innerHTML = '<div class="pet-pk-hint" style="text-align:left;margin-bottom:.45rem">买种子扣 ' + esc(s.name) + ' 的积分 · 收获积分归种植者</div>'
-      + '<div class="farm-shop-grid">' + FARM_SEEDS.map(sd =>
-        '<div class="farm-seed-card"><span class="crop-icon">' + sd.icon + '</span><div class="seed-info"><b>' + esc(sd.name) + '种子</b>'
-        + sd.cost + ' 积分 · 收获 ' + sd.yield + ' 积分<br>成熟 ' + farmFormatRemain(sd.growMs) + '</div>'
-        + '<div class="seed-btns"><button class="farm-mini-btn" onclick="farmDoBuySeed(\'' + sd.id + '\',1)">买 1</button>'
-        + '<button class="farm-mini-btn" onclick="farmDoBuySeed(\'' + sd.id + '\',5)">买 5</button></div></div>').join('') + '</div>';
+    $('farmBody').innerHTML = '<div class="farm-shop-grid">' + FARM_SEEDS.map(sd =>
+      '<div class="farm-seed-card"><span class="crop-icon">' + sd.icon + '</span><div class="seed-info"><b>' + esc(sd.name) + '种子</b>'
+      + sd.cost + ' 农场币 · 收获 ' + sd.yield + ' 农场币<br>成熟 ' + farmFormatRemain(sd.growMs) + '</div>'
+      + '<div class="seed-btns"><button class="farm-mini-btn" onclick="farmDoBuySeed(\'' + sd.id + '\',1)">买 1</button>'
+      + '<button class="farm-mini-btn" onclick="farmDoBuySeed(\'' + sd.id + '\',5)">买 5</button></div></div>').join('') + '</div>';
     return;
   }
   const ownedSeedIds = FARM_SEEDS.map(sd => sd.id).filter(id => Number(f.seeds[id] || 0) > 0);
@@ -5293,17 +5730,10 @@ function renderFarm(){
     ? ownedSeedIds.map(id => '<option value="' + id + '"' + (farmSeedChoice === id ? ' selected' : '') + '>' + esc(farmSeedOf(id).name) + '（' + f.seeds[id] + '）</option>').join('')
     : '<option value="">没有种子</option>';
   const plantOpts = '<option value=""' + (!f.autoPlant ? ' selected' : '') + '>关闭</option>' + FARM_SEEDS.map(sd => '<option value="' + sd.id + '"' + (f.autoPlant === sd.id ? ' selected' : '') + '>' + esc(sd.name) + '</option>').join('');
-  const aliveEntries = allAlivePetEntries();
-  const guardKey = (gp && guardPet) ? (String(gp.owner.id) + '|' + String(guardPet.id)) : '';
-  const guardOpts = '<option value=""' + (!guardKey ? ' selected' : '') + '>不安排</option>' + aliveEntries.map(e => {
-    const key = petPkKeyOf(e.s, e.p);
-    return '<option value="' + esc(key) + '"' + (guardKey === key ? ' selected' : '') + '>' + esc(e.s.name) + ' · ' + esc(petKindOf(e.p.kind).name) + '</option>';
-  }).join('');
-  const logs = f.logs.slice(-6).reverse();
+  const logs = (f.logs || []).slice(-6).reverse();
   $('farmBody').innerHTML = '<div class="farm-tools">'
     + '<div class="farm-tool"><span>自动收菜</span><button class="switch' + (f.autoHarvest ? ' on' : '') + '" onclick="farmToggleAuto(\'harvest\')"></button></div>'
     + '<div class="farm-tool"><span>自动种菜</span><select onchange="farmSetAutoPlantChoice(this.value)">' + plantOpts + '</select></div>'
-    + '<div class="farm-tool"><span>看家宠物</span><select onchange="farmSetGuardChoice(this.value)">' + guardOpts + '</select></div>'
     + '<div class="farm-tool"><span>要种的种子</span><select onchange="farmSetSeedChoice(this.value)">' + seedOpts + '</select></div>'
     + '</div>'
     + '<div class="farm-plots">' + f.plots.map((p, i) => farmPlotHTML(p, i, now)).join('') + '</div>'
@@ -5341,7 +5771,7 @@ async function confirmAdminPwd(){
   btn.disabled = true;
   $('adminPwdStatus').textContent = '';
   try{
-    await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'verifyPwd', password: pwd }) });
+    await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'verifyPwd', classId:activeClassId, password: pwd }) });
     closeModal('adminPwdModal');
     openAdminPanel();
   }catch(err){
@@ -5370,7 +5800,7 @@ function renderAdminHolidays(){
 }
 async function adminSaveHolidays(list){
   try{
-    const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'holidays', holidays:list }) });
+    const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'holidays', classId:activeClassId, holidays:list }) });
     cloudApplyState(body, { force:true });
     renderAdminHolidays();
     if(typeof renderFarm === 'function') renderFarm();
@@ -5410,7 +5840,7 @@ async function saveAdminPanel(){
   const btn = $('adminSaveBtn');
   btn.disabled = true;
   try{
-    const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'shopPrice', avatar:av, name:nm, pet:pet }) });
+    const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'shopPrice', classId:activeClassId, avatar:av, name:nm, pet:pet }) });
     cloudApplyState(body, { force:true });
     closeModal('adminModal');
     toast('已保存：换头像 ' + av + ' 分，换昵称 ' + nm + ' 分，领养宠物 ' + pet + ' 分');
@@ -5498,11 +5928,20 @@ function samePendingOp(a, b){
   return JSON.stringify(a) === JSON.stringify(b);
 }
 let cloudFlushPromise = null;
+function pendingOpClass(op){ return String((op && op.classId) || 'default'); }
+function hasPendingOpsForActive(){
+  return readPendingOps().some(op => pendingOpClass(op) === String(activeClassId));
+}
+function clearPendingOpsForActive(){
+  writePendingOps(readPendingOps().filter(op => pendingOpClass(op) !== String(activeClassId)));
+}
 function cloudQueueOp(op){
   if(!cloudToken) return;
+  if(!op || typeof op !== 'object') return;
+  const rec = Object.assign({}, op, { classId: op.classId || activeClassId });
   const list = readPendingOps();
-  if(op.rid && list.some(x => x.rid === op.rid && x.type === op.type)) return;
-  list.push(op);
+  if(rec.rid && list.some(x => x.rid === rec.rid && x.type === rec.type && pendingOpClass(x) === pendingOpClass(rec))) return;
+  list.push(rec);
   writePendingOps(list);
   flushCloudOps();
 }
@@ -5513,7 +5952,8 @@ function flushCloudOps(){
     while(cloudToken){
       const list = readPendingOps();
       if(!list.length) break;
-      const op = list[0];
+      // 优先处理当前班级的待同步操作；其他班级的操作也会顺带发送，但响应不会套用到当前班级
+      let op = list.find(x => pendingOpClass(x) === String(activeClassId)) || list[0];
       try{
         const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify(op) });
         // 只移除已完成的那一条，保留等待期间新追加的操作，避免连点加分等操作被覆盖丢失
@@ -5521,7 +5961,7 @@ function flushCloudOps(){
         const idx = cur.findIndex(x => samePendingOp(x, op));
         if(idx >= 0) cur.splice(idx, 1); else if(cur.length) cur.shift();
         writePendingOps(cur);
-        if(!cur.length) cloudApplyState(body);
+        if(!cur.length && pendingOpClass(op) === String(activeClassId)) cloudApplyState(body);
       }catch(err){
         if(err && [400,403,404,409].includes(err.status)){
           const cur = readPendingOps();
@@ -5529,7 +5969,7 @@ function flushCloudOps(){
           if(idx >= 0) cur.splice(idx, 1); else if(cur.length) cur.shift();
           writePendingOps(cur);
           toast(err.message || '有一条同步操作被云端拒绝');
-          cloudPull(true);
+          if(pendingOpClass(op) === String(activeClassId)) cloudPull(true);
           break;
         }
         break;
@@ -5545,6 +5985,7 @@ function cloudStudentFallbackAvatar(id, name){
 }
 function cloudApplyState(body, options){
   if(!body || !Array.isArray(body.students)) return;
+  if(body.classId && String(body.classId) !== String(activeClassId)) return;
   if(typeof body.serverTime === 'number') clockSkew = body.serverTime - Date.now();
   if(!options || !options.force){
     if(readPendingOps().length) return;
@@ -5569,6 +6010,7 @@ function cloudApplyState(body, options){
   if(Array.isArray(body.addItems) && body.addItems.length) state.addItems = body.addItems.map(x => ({ ...x }));
   if(Array.isArray(body.subItems) && body.subItems.length) state.subItems = body.subItems.map(x => ({ ...x }));
   if(body.shop) state.shop = normalizeShop(body.shop);
+  if(typeof body.className === 'string' && body.className.trim()) state.className = body.className.trim().slice(0, 20);
   if(typeof body.updatedAt === 'number' && body.updatedAt > 0) state.updatedAt = body.updatedAt;
   ensureRecordIds();
   save(false);
@@ -5577,6 +6019,8 @@ function cloudApplyState(body, options){
 }
 function cloudRosterPayload(){
   return {
+    classId: activeClassId,
+    className: state.className || '',
     students: state.students.map(s => ({
       id: s.id, name: s.name, nickname: s.nickname || '', score: s.score,
       initial: initialOfName(s.name),
@@ -5605,10 +6049,12 @@ function cloudRosterSoon(){
 
 async function cloudPull(force){
   if(!cloudToken) return;
+  const reqClassId = String(activeClassId);
   try{
     if(!force) await flushCloudOps();
-    if(!force && readPendingOps().length) return;
-    const body = await cloudRequest('/api/state');
+    if(!force && hasPendingOpsForActive()) return;
+    const body = await cloudRequest('/api/state?classId=' + encodeURIComponent(reqClassId));
+    if(String(activeClassId) !== reqClassId) return;
     if(body.me) cloudMe = body.me;
     cloudApplyState(body, { force: !!force });
     updateAccountUI();
@@ -5677,12 +6123,23 @@ function syncCoreStudent(s){
     petAdoptCount:petAdoptCountOf(s), petBuyBlockUntil:petNum(s.petBuyBlockUntil, 0)
   };
 }
+function farmSnapshotCore(farm){
+  const f = normalizeFarm(farm);
+  return {
+    coins: f.coins,
+    seeds: f.seeds,
+    plots: f.plots,
+    autoHarvest: f.autoHarvest,
+    autoPlant: f.autoPlant,
+    guardPets: f.guardPets
+  };
+}
 function cloudSnapshotOfLocal(){
   return JSON.stringify({
     students:state.students.map(syncCoreStudent).sort((a,b) => String(a.id).localeCompare(String(b.id))),
     records:state.records, history:state.history,
     addItems:state.addItems, subItems:state.subItems, shop:normalizeShop(state.shop),
-    farm:normalizeFarm(state.farm), holidays:normalizeHolidays(state.holidays)
+    farm:farmSnapshotCore(state.farm), holidays:normalizeHolidays(state.holidays)
   });
 }
 function cloudSnapshotOfServer(body){
@@ -5692,14 +6149,16 @@ function cloudSnapshotOfServer(body){
     addItems:(body.addItems && body.addItems.length) ? body.addItems : state.addItems,
     subItems:(body.subItems && body.subItems.length) ? body.subItems : state.subItems,
     shop:normalizeShop(body.shop || state.shop),
-    farm:(body.farm && typeof body.farm === 'object') ? normalizeFarm(body.farm) : normalizeFarm(state.farm),
+    farm:(body.farm && typeof body.farm === 'object') ? farmSnapshotCore(body.farm) : farmSnapshotCore(state.farm),
     holidays:Array.isArray(body.holidays) ? normalizeHolidays(body.holidays) : normalizeHolidays(state.holidays)
   });
 }
 function syncSummary(side){
   const students = side.students || [];
   const pets = students.reduce((a, s) => a + normalizePets(s.pets).length, 0);
-  const plots = normalizeFarm(side.farm).plots.filter(Boolean).length;
+  const normFarm = normalizeFarm(side.farm);
+  const plots = normFarm.plots.filter(Boolean).length;
+  const guards = farmGuardPets(normFarm, students).length;
   const holidays = normalizeHolidays(side.holidays).length;
   const shop = normalizeShop(side.shop || state.shop);
   const records = side.records || [];
@@ -5707,48 +6166,80 @@ function syncSummary(side){
   return {
     updatedAt: side.updatedAt || 0,
     students: students.length, records: records.length, history: history.length,
-    pets: pets, plots: plots, holidays: holidays,
+    pets: pets, plots: plots, guards: guards, coins: Math.round(normFarm.coins || 0), holidays: holidays,
     shop: shop.avatar + '/' + shop.name + '/' + shop.pet
   };
+}
+function applySyncRecommendation(which){
+  const bs = $('syncBtnServer'), bl = $('syncBtnLocal');
+  if(bs){ bs.classList.toggle('sync-recommend', which === 'server'); bs.classList.toggle('primary-solid', which === 'server'); }
+  if(bl){ bl.classList.toggle('sync-recommend', which === 'local'); bl.classList.toggle('primary-solid', which === 'local'); }
 }
 function showSyncConflict(serverState){
   syncConflictServer = serverState;
   stopCloudPolling();
   const L = syncSummary({ students:state.students, records:state.records, history:state.history, shop:state.shop, farm:state.farm, holidays:state.holidays, updatedAt:state.updatedAt });
   const S = syncSummary(serverState);
+  const skew = (typeof serverState.serverTime === 'number') ? (serverState.serverTime - Date.now()) : 0;
+  const localAdj = (Number(L.updatedAt) || 0) + skew;
+  const serverTs = Number(S.updatedAt) || 0;
+  // 自动比较本地/服务器更新时间：较新的一方高亮推荐；时间相同则推荐服务器
+  const recommend = localAdj > serverTs ? 'local' : 'server';
+  syncConflictRecommend = recommend;
+  const tag = side => (side === recommend ? ' · 最新推荐' : '');
   const row = (label, a, b) => '<tr><th>' + label + '</th><td>' + esc(a) + '</td><td>' + esc(b) + '</td></tr>';
   $('syncConflictTable').innerHTML = '<thead><tr><th>数据</th><th>本地</th><th>服务器</th></tr></thead><tbody>'
-    + row('更新时间', fmtDateTime(L.updatedAt), fmtDateTime(S.updatedAt))
+    + row('更新时间', fmtDateTime(L.updatedAt) + tag('local'), fmtDateTime(S.updatedAt) + tag('server'))
     + row('学生', L.students + ' 人', S.students + ' 人')
     + row('最近记录', L.records + ' 条', S.records + ' 条')
     + row('历史记录', L.history + ' 条', S.history + ' 条')
     + row('宠物', L.pets + ' 只', S.pets + ' 只')
     + row('全班农场作物', L.plots + ' 块', S.plots + ' 块')
+    + row('全班农场币', L.coins + ' 农场币', S.coins + ' 农场币')
+    + row('看家宠物', L.guards + ' 只', S.guards + ' 只')
     + row('节假日', L.holidays + ' 段', S.holidays + ' 段')
     + row('商店价格（头像/昵称/宠物）', L.shop, S.shop)
     + '</tbody>';
+  applySyncRecommendation(recommend);
   openModal('syncConflictModal');
 }
-async function cloudUploadLocalFull(){
-  const payload = {
-    className: state.className || '',
-    students: state.students.map(s => ({
+function cloudUploadPayloadOf(snap, classId, className){
+  const st = snap || state;
+  return {
+    classId: classId || activeClassId,
+    className: className || st.className || '',
+    students: (st.students || []).map(s => ({
       id: s.id, name: s.name, nickname: s.nickname || '', score: s.score,
       initial: initialOfName(s.name), avatar: s.avatar || null,
       pets: normalizePets(s.pets), petAdoptCount: petAdoptCountOf(s), petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0)
     })),
-    records: state.records, history: state.history,
-    addItems: state.addItems, subItems: state.subItems, shop: normalizeShop(state.shop),
-    farm: normalizeFarm(state.farm), holidays: normalizeHolidays(state.holidays)
+    records: st.records || [], history: st.history || [],
+    addItems: st.addItems || [], subItems: st.subItems || [], shop: normalizeShop(st.shop),
+    farm: normalizeFarm(st.farm), holidays: normalizeHolidays(st.holidays)
   };
-  return await cloudRequest('/api/sync-upload', { method:'POST', body: JSON.stringify(payload) });
+}
+async function cloudUploadLocalFull(){
+  return await cloudRequest('/api/sync-upload', { method:'POST', body: JSON.stringify(cloudUploadPayloadOf(state, activeClassId, state.className)) });
+}
+async function cloudCreateRemoteClass(id, name, snap){
+  const body = await cloudRequest('/api/classes', { method:'POST', body: JSON.stringify({ action:'create', id:String(id), name:String(name) }) });
+  if(snap){
+    await cloudRequest('/api/sync-upload', { method:'POST', body: JSON.stringify(cloudUploadPayloadOf(snap, id, name)) });
+  }
+  return body;
+}
+async function cloudRenameRemoteClass(id, name){
+  return await cloudRequest('/api/classes', { method:'POST', body: JSON.stringify({ action:'rename', id:String(id), name:String(name) }) });
+}
+async function cloudDeleteRemoteClass(id){
+  return await cloudRequest('/api/classes', { method:'POST', body: JSON.stringify({ action:'delete', id:String(id) }) });
 }
 async function resolveSyncConflict(choice){
   const btns = document.querySelectorAll('#syncConflictModal .btn');
   btns.forEach(b => { b.disabled = true; });
   try{
     if(choice === 'server'){
-      writePendingOps([]);
+      clearPendingOpsForActive();
       const server = syncConflictServer;
       cloudApplyState(server, { force:true });
       if(server && typeof server.version === 'number') await cloudConfigSet({ cloudVersion:server.version });
@@ -5757,7 +6248,7 @@ async function resolveSyncConflict(choice){
       startCloudPolling();
       toast('已从服务器同步到本地');
     }else{
-      writePendingOps([]);
+      clearPendingOpsForActive();
       const body = await cloudUploadLocalFull();
       cloudApplyState(body, { force:true });
       if(typeof body.version === 'number') await cloudConfigSet({ cloudVersion:body.version });
@@ -5772,7 +6263,124 @@ async function resolveSyncConflict(choice){
     btns.forEach(b => { b.disabled = false; });
   }
 }
+function serverBodyToSnapshot(body, base){
+  const local = base ? normalizeSnapshot(base) : null;
+  const useItems = Array.isArray(body.addItems) && body.addItems.length;
+  const useSub = Array.isArray(body.subItems) && body.subItems.length;
+  return normalizeSnapshot({
+    students: Array.isArray(body.students) ? body.students : [],
+    records: body.records, history: body.history,
+    addItems: useItems ? body.addItems : (local ? local.addItems : DEFAULT_ADD),
+    subItems: useSub ? body.subItems : (local ? local.subItems : DEFAULT_SUB),
+    shop: body.shop || (local ? local.shop : undefined),
+    farm: body.farm, holidays: body.holidays,
+    settings: local ? local.settings : state.settings,
+    sortByScore: local ? local.sortByScore : false,
+    className: body.className || (local ? local.className : '默认班级'),
+    updatedAt: body.updatedAt || 0
+  });
+}
+async function refreshCloudClassIndex(){
+  if(!cloudToken || !workspace) return;
+  const body = await cloudRequest('/api/classes');
+  const serverList = Array.isArray(body.classes) ? body.classes : [];
+  let changed = false;
+  for(const sc of serverList){
+    if(!sc || !sc.id) continue;
+    if(workspace.classes.some(c => String(c.id) === String(sc.id))) continue;
+    try{
+      const st = await cloudRequest('/api/state?classId=' + encodeURIComponent(String(sc.id)));
+      const snap = serverBodyToSnapshot(st, null);
+      snap.className = String(sc.name || snap.className || '新班级').trim().slice(0, 20) || '新班级';
+      workspace.classes.push({
+        id:String(sc.id), name:snap.className,
+        createdAt:petNum(sc.createdAt, 0) || Date.now(),
+        updatedAt:petNum(st.updatedAt, 0) || petNum(sc.updatedAt, 0) || snap.updatedAt || 0,
+        state:snap
+      });
+      changed = true;
+    }catch(e){}
+  }
+  if(changed){
+    persistWorkspace();
+    renderClassModal();
+    toast('已从云端同步班级列表');
+  }
+}
+async function cloudBootstrapClassesAfterLogin(){
+  if(!cloudToken || !workspace) return;
+  syncCurrentIntoWorkspace();
+  let lc = null;
+  try{ lc = await cloudRequest('/api/classes'); }catch(e){ return; }
+  const serverList = Array.isArray(lc.classes) ? lc.classes : [];
+  // 1) 服务器独有的班级：拉取到本地（保留当前班不变）
+  for(const sc of serverList){
+    if(!sc || !sc.id || workspace.classes.some(c => String(c.id) === String(sc.id))) continue;
+    try{
+      const st = await cloudRequest('/api/state?classId=' + encodeURIComponent(String(sc.id)));
+      const snap = serverBodyToSnapshot(st, null);
+      snap.className = String(sc.name || snap.className || sc.id).trim().slice(0, 20) || '新班级';
+      workspace.classes.push({
+        id:String(sc.id), name:snap.className,
+        createdAt:petNum(sc.createdAt, 0) || Date.now(),
+        updatedAt:petNum(st.updatedAt, 0) || petNum(sc.updatedAt, 0) || snap.updatedAt || 0,
+        state:snap
+      });
+    }catch(e){}
+  }
+  // 2) 本地独有的班级：在服务器创建并上传本地数据
+  for(const c of workspace.classes.slice()){
+    if(serverList.some(sc => String(sc.id) === String(c.id))) continue;
+    try{ await cloudCreateRemoteClass(c.id, c.name, c.state); }catch(e){}
+  }
+  // 3) 非当前班级但两边都有：按更新时间自动同步较新的一方
+  for(const sc of serverList){
+    if(!sc || !sc.id || String(sc.id) === String(activeClassId)) continue;
+    const c = workspace.classes.find(x => String(x.id) === String(sc.id));
+    if(!c) continue;
+    const localUpdated = petNum(c.state && c.state.updatedAt, 0) || petNum(c.updatedAt, 0);
+    const serverUpdated = petNum(sc.updatedAt, 0);
+    if(localUpdated > serverUpdated + 500){
+      try{ await cloudRequest('/api/sync-upload', { method:'POST', body: JSON.stringify(cloudUploadPayloadOf(c.state, c.id, c.name)) }); }catch(e){}
+    }else if(serverUpdated > localUpdated + 500){
+      try{
+        const st = await cloudRequest('/api/state?classId=' + encodeURIComponent(String(sc.id)));
+        const snap = serverBodyToSnapshot(st, c.state);
+        snap.className = String(sc.name || snap.className || c.name).trim().slice(0, 20) || c.name;
+        c.state = snap;
+        c.name = snap.className;
+        c.updatedAt = petNum(st.updatedAt, 0) || serverUpdated;
+      }catch(e){}
+    }
+  }
+  persistWorkspace();
+  renderClassPill();
+  if($('classModal') && $('classModal').classList.contains('show')) renderClassModal();
+  // 4) 当前班级：沿用登录后的冲突检查与同步方向选择
+  try{
+    const st = await cloudRequest('/api/state?classId=' + encodeURIComponent(String(activeClassId)));
+    if(st.me) cloudMe = st.me;
+    await cloudAfterAuthState(st);
+  }catch(e){}
+}
+async function cloudAfterClassSwitch(target){
+  if(!cloudToken || !target) return;
+  const cid = String(activeClassId);
+  try{
+    let lc = await cloudRequest('/api/classes');
+    let exists = (lc.classes || []).some(x => String(x.id) === cid);
+    if(!exists){
+      await cloudCreateRemoteClass(cid, target.name || state.className, target.state || state);
+      return;
+    }
+    const st = await cloudRequest('/api/state?classId=' + encodeURIComponent(cid));
+    if(String(activeClassId) !== cid) return;
+    if(st.me) cloudMe = st.me;
+    await cloudAfterAuthState(st);
+  }catch(e){}
+}
 let syncConflictServer = null;
+let syncConflictRecommend = 'server';
 async function cloudAfterAuthState(serverState){
   if(!serverState || !Array.isArray(serverState.students)) return;
   const localHasData = state.students.length > 0 || state.records.length > 0 || state.history.length > 0;
@@ -5824,8 +6432,7 @@ async function submitAuth(){
     closeAuthOverlay();
     updateAccountUI();
     toast(body.first ? ('已注册并登录：' + body.name + '（管理员）') : ('已登录：' + body.name));
-    const st = await cloudRequest('/api/state');
-    await cloudAfterAuthState(st);
+    await cloudBootstrapClassesAfterLogin();
   }catch(err){
     status.textContent = err && err.message ? err.message : '登录失败';
   }finally{
@@ -5857,8 +6464,7 @@ async function cloudInit(){
     const me = await cloudRequest('/api/me');
     cloudMe = me;
     updateAccountUI();
-    const st = await cloudRequest('/api/state');
-    await cloudAfterAuthState(st);
+    await cloudBootstrapClassesAfterLogin();
   }catch(e){
     await cloudSaveToken('');
     cloudMe = null;
@@ -5895,7 +6501,7 @@ async function confirmDeletePick(){
   const wasPick = !target || target.kind === 'pick' || target.undeletable;
   try{
     const body = await cloudRequest('/api/op', {
-      method:'POST', body: JSON.stringify({ type:'delete', rid: pendingPickRid, adminPassword: pwd })
+      method:'POST', body: JSON.stringify({ type:'delete', classId:activeClassId, rid: pendingPickRid, adminPassword: pwd })
     });
     cloudApplyState(body, { force:true });
     toast(wasPick ? '已删除随机点名记录' : '已删除扣分记录，积分已补回');
@@ -6110,11 +6716,15 @@ function refreshPip(){
 
 /* ================= 数据备份 ================= */
 function exportData(){
+  syncCurrentIntoWorkspace();
   const data = {
-    app:'班级积分大师', version:2, exportedAt:new Date().toISOString(),
+    app:'班级积分大师', version:3, exportedAt:new Date().toISOString(),
+    className: state.className,
     students:state.students, addItems:state.addItems, subItems:state.subItems,
     records:state.records, history:state.history, sortByScore:state.sortByScore, settings:state.settings,
-    shop:state.shop, updatedAt:state.updatedAt
+    shop:state.shop, farm:normalizeFarm(state.farm), holidays:normalizeHolidays(state.holidays),
+    workspace: JSON.parse(JSON.stringify(workspace)),
+    updatedAt:state.updatedAt
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
   const a = document.createElement('a');
@@ -6130,28 +6740,54 @@ function exportData(){
 }
 function handleDataImport(input){ importBackupFile(input, '导入备份'); }
 function applyImportedState(d){
-  const legacyStudents = d.students.slice();
-  state.students = d.students.map((s,i) => ({
-    id:Number(s.id) || i+1,
-    name:String(s.name || '未命名').trim(),
-    nickname:String(s.nickname || '').trim(),
-    score:round1(s.score),
-    avatar:(s.avatar && (s.avatar.type === 'image' || s.avatar.type === 'color')) ? (s.avatar.type === 'color' ? { type:'color', color:sunnyAvatarColor(s.avatar.color) } : {...s.avatar}) : null,
-    pets: normalizePets(s.pets),
-    petAdoptCount: Math.max(Math.floor(petNum(s.petAdoptCount, 0)), normalizePets(s.pets).length ? 1 : 0),
-    petBuyBlockUntil: petNum(s.petBuyBlockUntil, 0)
-  }));
-  state.farm = (d.farm && typeof d.farm === 'object') ? normalizeFarm(d.farm) : migrateClassFarm(legacyStudents);
-  state.holidays = normalizeHolidays(d.holidays);
-  state.addItems = normalizeItems(d.addItems, DEFAULT_ADD);
-  state.subItems = normalizeItems(d.subItems, DEFAULT_SUB);
-  state.records = Array.isArray(d.records) ? d.records.map(r => ({...r})) : [];
-  state.history = Array.isArray(d.history) ? d.history.map(r => ({...r})) : [];
-  state.sortByScore = !!d.sortByScore;
-  state.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
-  state.shop = normalizeShop(d.shop);
+  const keepName = state.className;
+  const snap = normalizeSnapshot(d);
+  snap.className = snap.className || keepName || '默认班级';
+  adoptSnapshot(snap);
   state.updatedAt = petNum(d.updatedAt, 0) || Date.now();
-  ensureRecordIds();
+}
+function applyImportedWorkspace(raw){
+  const src = (raw && raw.workspace && raw.workspace.__classWorkspace === 2) ? raw.workspace : raw;
+  if(!src || !Array.isArray(src.classes) || !src.classes.length) return false;
+  const list = [];
+  const seen = new Set();
+  src.classes.forEach((c, idx) => {
+    if(!c || typeof c !== 'object') return;
+    let id = String(c.id || '').trim();
+    if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)) id = idx === 0 ? 'default' : ('c' + idx + Math.random().toString(36).slice(2, 7));
+    if(seen.has(id)) return;
+    seen.add(id);
+    const snap = normalizeSnapshot(c.state || c);
+    const nm = String(c.name || snap.className || '默认班级').trim().slice(0, 20) || '默认班级';
+    snap.className = nm;
+    list.push({
+      id:id, name:nm,
+      createdAt:petNum(c.createdAt, 0) || Date.now(),
+      updatedAt:petNum(c.updatedAt, snap.updatedAt) || snap.updatedAt || 0,
+      state:snap
+    });
+  });
+  if(!list.length) return false;
+  const wanted = String(src.activeClassId || '');
+  const active = list.find(c => String(c.id) === wanted) || list[0];
+  workspace = { __classWorkspace:2, activeClassId:active.id, classes:list };
+  activeClassId = active.id;
+  adoptSnapshot(active.state);
+  hadLocalSavedData = true;
+  persistWorkspace();
+  return true;
+}
+async function cloudPushAllClassesAfterImport(){
+  if(!cloudToken || !workspace) return;
+  try{
+    const lc = await cloudRequest('/api/classes');
+    const ids = new Set((lc.classes || []).map(c => String(c.id)));
+    for(const c of workspace.classes){
+      if(!ids.has(String(c.id))){ try{ await cloudRequest('/api/classes', { method:'POST', body:JSON.stringify({ action:'create', id:c.id, name:c.name }) }); }catch(e){} }
+      try{ await cloudRequest('/api/sync-upload', { method:'POST', body:JSON.stringify(cloudUploadPayloadOf(c.state, c.id, c.name)) }); }catch(e){}
+    }
+    cloudPull(true);
+  }catch(e){}
 }
 async function importLegacyDirNative(){
   const shell = nativeShell();
@@ -6234,7 +6870,17 @@ function importBackupFile(input, mode){
   reader.onload = ev => {
     try{
       const raw = JSON.parse(ev.target.result);
+      const isWorkspace = raw && ((raw.workspace && raw.workspace.__classWorkspace === 2) || raw.__classWorkspace === 2);
       const d = raw && raw.data && Array.isArray(raw.data.students) ? raw.data : raw;
+      if(isWorkspace){
+        if(mode === '迁移旧版数据') throw new Error('bad');
+        if(!confirm('导入备份将覆盖当前全部班级的学生、积分、宠物、农场和记录，确定继续吗？')) return;
+        if(!applyImportedWorkspace(raw)) throw new Error('bad');
+        render(); updateSettingsUI(); applyScale(); closeModal('settingsModal');
+        if(cloudToken) cloudPushAllClassesAfterImport();
+        toast('备份已导入（含全部班级）');
+        return;
+      }
       if(!d || !Array.isArray(d.students)) throw new Error('bad');
       const prompt = mode === '迁移旧版数据'
         ? '迁移会用旧版数据覆盖当前全部学生、积分、项目和记录，确定继续吗？'
