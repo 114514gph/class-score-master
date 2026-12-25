@@ -207,48 +207,11 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 .rec.undone{opacity:.55}
 .rec.undone .rec-main span{text-decoration:line-through}
 
-/* ============ 2.9.0 手机端农场 / 宠物属性 / 详情 ============ */
-.farm-head-m{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:9px;box-shadow:0 2px 10px rgba(76,29,149,.05)}
-.farm-head-m select{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:#FBF9FE;padding:0 10px;font-size:14px;color:var(--text)}
-.farm-stats-m{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
-.farm-stats-m div{background:var(--purple-soft);border-radius:10px;padding:6px 3px;text-align:center;font-size:9px;color:var(--muted)}
-.farm-stats-m b{display:block;font-size:13px;color:var(--purple-deep);margin-bottom:1px}
-.farm-tabs-m{display:flex;gap:6px;margin-bottom:9px}
-.farm-tabs-m button{flex:1;height:34px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
-.farm-tabs-m button.on{background:var(--purple);border-color:var(--purple);color:#fff}
-.farm-tools-m{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
-.farm-tool-m{background:#fff;border-radius:11px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:var(--text)}
-.farm-tool-m select{max-width:92px;height:30px;border:1px solid var(--line);border-radius:8px;background:#FBF9FE;font-size:11px;padding:0 4px;color:var(--text)}
-.farm-tool-m button[disabled]{opacity:.5}
+/* ============ 2.9.0 宠物属性 / 详情 ============ */
 .switch-m{width:38px;height:22px;border-radius:99px;background:#DDD5EC;position:relative;flex:none;transition:.15s}
 .switch-m::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .switch-m.on{background:var(--purple)}
 .switch-m.on::after{left:19px}
-.farm-btn-m{height:30px;padding:0 9px;border-radius:8px;background:var(--purple-soft);color:var(--purple-deep);font-size:10px;font-weight:800;flex:none}
-.farm-plots-m{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px}
-.farm-plot-m{min-height:96px;border-radius:12px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px;text-align:center}
-.farm-plot-m.empty{border-style:dashed;color:var(--muted);background:#FBF9FE}
-.farm-plot-m.ripe{border-color:#A8D88F;background:#F2FCEC}
-.farm-plot-m .ci{font-size:27px;line-height:1.1}
-.farm-plot-m .cn{font-size:11px;font-weight:800}
-.farm-plot-m .cs{font-size:9px;color:var(--muted);line-height:1.3}
-.farm-plot-m .cp{width:78%;height:4px;border-radius:99px;background:#E8DFF7;overflow:hidden;margin-top:2px}
-.farm-plot-m .cp em{display:block;height:100%;background:var(--purple);border-radius:99px}
-.farm-inv-m{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-.farm-inv-m span{font-size:10px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted)}
-.farm-log-m{list-style:none;background:#fff;border-radius:11px;padding:7px 10px;font-size:10px;color:var(--muted);line-height:1.75}
-.farm-exchange-m{background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:9px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.farm-exchange-m input{width:66px;height:34px;border:1px solid var(--line);border-radius:9px;text-align:center;font-size:15px;background:#FBF9FE}
-.farm-exchange-m span{font-size:10px;color:var(--muted)}
-.farm-seed-m{background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:7px;display:flex;align-items:center;gap:9px}
-.farm-seed-m .ci{font-size:28px;flex:none}
-.farm-seed-m .si{flex:1;min-width:0;font-size:10px;color:var(--muted);line-height:1.55}
-.farm-seed-m .si b{display:block;font-size:13px;color:var(--text)}
-.farm-seed-m .sb{display:flex;gap:5px;flex:none}
-.farm-visit-m{background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:9px;display:flex;align-items:center;gap:6px}
-.farm-visit-m select{flex:1;height:34px;border:1px solid var(--line);border-radius:9px;background:#FBF9FE;font-size:13px;padding:0 6px}
-.farm-note-m{font-size:10px;color:var(--muted);margin:0 2px 8px;line-height:1.6}
-.farm-guard-m{font-size:9px;font-weight:800;color:#15803d;background:#eaf8f0;border-radius:99px;padding:2px 7px;flex:none}
 .pet-row-m{cursor:pointer}
 .pet-pick-m.on{border-color:var(--purple);box-shadow:inset 0 0 0 2px var(--purple);background:var(--purple-soft)}
 .pet-pick-info-m{background:#FBF9FE;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:11px}
@@ -308,7 +271,7 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 .petpk-result-m{background:var(--purple-soft);border:1px solid #d9c8fb;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:800;color:var(--purple-deep);text-align:center;margin:6px 0 8px;line-height:1.5}
 @media (max-width:360px){.petshop-items-m{grid-template-columns:1fr}}
 
-/* 2.12.0 多班级 / 农场双货币 / 看家按钮 / 补差价弹窗 */
+/* 2.12.0 多班级 */
 .brand b{cursor:pointer}
 .brand b::after{content:' ▾';font-size:10px;opacity:.55;font-weight:700}
 .class-list-m{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
@@ -325,18 +288,69 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 .class-create-m{display:flex;gap:7px}
 .class-create-m input{flex:1;min-width:0;height:40px;border:1px solid #e2d9f3;border-radius:11px;padding:0 12px;font-size:13px;background:#faf8ff;color:var(--text)}
 .class-create-m button{height:40px;padding:0 14px;border-radius:11px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;flex:none}
-.pet-guard-btn-m{height:25px;padding:0 8px;border-radius:8px;background:var(--purple-soft);color:var(--purple-deep);font-size:10px;font-weight:800;flex:none}
-.pet-row-m.guarding{background:#fbf7ff}
-.farm-payer-list-m{display:flex;flex-direction:column;gap:6px;max-height:46dvh;overflow-y:auto;margin:8px 0}
-.farm-payer-row-m{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:8px 11px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--text);text-align:left}
-.farm-payer-row-m b{font-size:12px;color:var(--purple-deep);white-space:nowrap}
-.farm-payer-row-m:disabled{opacity:.45}
-.farm-payer-info-m{font-size:11px;color:var(--muted);line-height:1.5;background:var(--purple-soft);border-radius:10px;padding:8px 10px}
-.farm-head-m .farm-stats-m{margin-top:0;grid-template-columns:repeat(4,1fr)}
-.farm-note-m{font-size:10px;color:var(--muted);line-height:1.5;margin-bottom:8px}
+
+/* 2.13.0 动物园 / 自绘 SVG 图标 */
+.mi{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fab-item i .mi{width:23px;height:23px}
+.rec-del .mi{width:15px;height:15px}
+.shop-card .mi{width:19px;height:19px}
+.sheet-head button .mi{width:16px;height:16px}
+.holiday-item-m button .mi{width:15px;height:15px}
+.mcheck .mi{width:13px;height:13px;stroke-width:2.2}
+.pet-zoo-btn-m{height:25px;padding:0 8px;border-radius:8px;background:var(--purple-soft);color:var(--purple-deep);font-size:10px;font-weight:800;flex:none}
+.pet-row-m.in-zoo{background:#fbf7ff}
+.zoo-tag-m{font-size:9px;font-weight:800;color:#0f766e;background:#e6faf6;border-radius:99px;padding:2px 7px;flex:none;margin-left:4px}
+.zoo-summary-m{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.zoo-stat-m{background:#fff;border-radius:11px;padding:8px 4px;text-align:center;font-size:9px;color:var(--muted);box-shadow:0 2px 10px rgba(76,29,149,.04)}
+.zoo-stat-m b{display:flex;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--purple-deep);margin-bottom:2px}
+.zoo-stat-m b .mi{width:13px;height:13px}
+.zoo-card-m{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 11px;margin-bottom:8px;box-shadow:0 2px 10px rgba(76,29,149,.05)}
+.zoo-card-head-m{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.zoo-av-m{width:44px;height:44px;flex:none;border-radius:50%;background:#f3edff;display:flex;align-items:center;justify-content:center}
+.zoo-av-m svg{width:38px;height:38px;display:block}
+.zoo-who-m{flex:1;min-width:0}
+.zoo-who-m b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoo-who-m span{display:block;font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoo-coin-m{display:flex;align-items:center;gap:5px;background:#fff8e8;border:1px solid #f5dfb0;color:#92400e;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800}
+.zoo-coin-m .mi{width:15px;height:15px;color:#d97706}
+.zoo-coin-m b{font-size:16px}
+.shop-emoji{width:18px;height:18px;vertical-align:-3px;margin-right:2px;display:inline-block;flex:none}
+.zoo-meta-m{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);margin-top:5px;flex-wrap:wrap}
+.zoo-meta-m .mi{width:12px;height:12px}
+.zoo-actions-m{display:flex;gap:6px;margin-top:8px}
+.zoo-actions-m button{flex:1;height:34px;border-radius:10px;font-size:11px;font-weight:800;background:var(--purple-soft);color:var(--purple-deep);display:flex;align-items:center;justify-content:center;gap:4px}
+.zoo-actions-m button.primary{background:var(--purple);color:#fff}
+.zoo-actions-m button .mi{width:13px;height:13px}
+.zoo-empty-m{text-align:center;color:var(--muted);font-size:12px;padding:24px 12px;background:#fff;border:1px dashed var(--line);border-radius:14px;line-height:1.8}
+.zoo-detail-m{background:#fff8e8;border:1px solid #f5dfb0;border-radius:11px;padding:8px 10px;margin-top:8px;font-size:11px;color:#92400e;line-height:1.7}
+.zoo-detail-m .zt{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.zoo-detail-m .zt b{font-size:15px}
+.zoo-detail-m .mi{width:14px;height:14px}
+.zoo-detail-m button{margin-top:6px;width:100%;height:36px;border-radius:10px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="mi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="mi-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8 21h8M9.5 18h5"/></symbol>
+  <symbol id="mi-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-1.5-4-6-4-6-1.5S9.5 8 12 8Zm0 0c1.5-4 6-4 6-1.5S14.5 8 12 8Z"/></symbol>
+  <symbol id="mi-paw" viewBox="0 0 24 24"><ellipse cx="7.2" cy="8.2" rx="2" ry="2.7"/><ellipse cx="12" cy="6.2" rx="2" ry="2.7"/><ellipse cx="16.8" cy="8.2" rx="2" ry="2.7"/><ellipse cx="19.5" cy="12.4" rx="1.7" ry="2.2"/><path d="M7.6 15.4c0-2.2 2-4.1 4.4-4.1s4.4 1.9 4.4 4.1c0 1.5-1.1 2.4-2.4 2.2-.9-.2-1.2-.7-2-.7s-1.1.5-2 .7c-1.3.2-2.4-.7-2.4-2.2Z"/></symbol>
+  <symbol id="mi-zoo" viewBox="0 0 24 24"><path d="M4 21V10a8 8 0 0 1 16 0v11"/><path d="M2.5 21h19"/><path d="M7.2 21v-6.8M16.8 21v-6.8"/><circle cx="9.2" cy="10.4" r="1.1"/><circle cx="14.8" cy="10.4" r="1.1"/><path d="M8.9 15.2c.7-1.3 2.2-1.3 3.1-1.3s2.4 0 3.1 1.3c.5 1.1-.3 2.2-1.4 2-.8-.1-1.1-.5-1.7-.5s-.9.4-1.7.5c-1.1.2-1.9-.9-1.4-2Z"/></symbol>
+  <symbol id="mi-shop" viewBox="0 0 24 24"><path d="M4.2 9.5 5.6 5h12.8l1.4 4.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-5.5h6V20"/><path d="M3.8 9.5a2 2 0 0 0 4.1 0 2 2 0 0 0 4.1 0 2 2 0 0 0 4.1 0 2 2 0 0 0 4.1 0"/><path d="M8 5v4.5M12 5v4.5M16 5v4.5"/></symbol>
+  <symbol id="mi-swords" viewBox="0 0 24 24"><path d="M4 3.5 15 14.5"/><path d="M4 3.5h3.5L18 14"/><path d="m14.5 17 3.8-3.8"/><path d="m16.8 15.2 4 4"/><path d="m17.6 19.8 2.2-2.2"/><path d="m20 3.5-11 11"/><path d="M20 3.5h-3.5L6 14"/><path d="m9.5 17-3.8-3.8"/><path d="m7.2 15.2-4 4"/><path d="m6.4 19.8-2.2-2.2"/></symbol>
+  <symbol id="mi-class" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V9.5l7-4.5 7 4.5V21"/><path d="M9.5 21v-5.5h5V21"/><path d="M12 5V2.8h4.2l-1.2 1.8 1.2 1.6H12"/><path d="M8.5 12h7"/><path d="M8.5 15h7"/></symbol>
+  <symbol id="mi-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.98 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.62 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.98a1.7 1.7 0 0 0-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.96 4.62 1.7 1.7 0 0 0 10 3.08V3h4v.08a1.7 1.7 0 0 0 1.02 1.54 1.7 1.7 0 0 0 1.87-.34l.06-.06 2.83 2.83-.06.06a1.7 1.7 0 0 0-.34 1.87A1.7 1.7 0 0 0 20.92 10H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></symbol>
+  <symbol id="mi-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></symbol>
+  <symbol id="mi-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.2"/></symbol>
+  <symbol id="mi-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 13h9.2l.9-13"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="mi-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+  <symbol id="mi-pencil" viewBox="0 0 24 24"><path d="m4 20 4.2-1 10.6-10.6a2 2 0 0 0 0-2.8l-.4-.4a2 2 0 0 0-2.8 0L5 15.8 4 20Z"/><path d="m14.2 6.8 3 3M5 15.8l3.2 3.2"/></symbol>
+  <symbol id="mi-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="mi-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="mi-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.7"/><path d="M12 8.6v6.8M9.8 10.4h4.4M9.8 13.6h4.4"/></symbol>
+  <symbol id="mi-visitor" viewBox="0 0 24 24"><circle cx="8.8" cy="8.2" r="2.6"/><path d="M3.2 20c0-3 2.3-5.2 5.6-5.2s5.6 2.2 5.6 5.2"/><circle cx="17.2" cy="9.2" r="2"/><path d="M15.8 15.4c2.8-.2 5 1.6 5 4.6"/></symbol>
+  <symbol id="sm-medicine" viewBox="210 -1915 2392 2392"><path fill="#000000" d="M1907 431Q1775 431 1658 383Q1542 335 1448 241L446 -761Q353 -854 304 -972Q256 -1089 256 -1220Q256 -1355 307 -1473Q358 -1591 446 -1679Q534 -1767 652 -1818Q770 -1869 905 -1869Q1034 -1869 1154 -1820Q1273 -1770 1364 -1679L2366 -677Q2459 -584 2508 -466Q2556 -349 2556 -218Q2556 -83 2505 35Q2454 153 2366 241Q2278 329 2160 380Q2042 431 1907 431Z"/><path fill="#E81224" d="M1761 -1078Q1758 -1073 1758 -1068Q1757 -1064 1757 -1059Q1757 -1030 1758 -1000Q1760 -970 1760 -941Q1760 -928 1745 -902Q1730 -876 1706 -843Q1683 -810 1654 -774Q1625 -739 1598 -706Q1570 -674 1548 -649Q1525 -624 1513 -613Q1503 -603 1482 -582Q1460 -562 1432 -536Q1405 -510 1375 -482Q1345 -455 1318 -432Q1292 -408 1272 -392Q1251 -375 1243 -373Q1231 -369 1213 -368Q1195 -367 1175 -367Q1155 -367 1136 -368Q1118 -368 1104 -368Q1090 -368 1075 -368Q1060 -367 1046 -364L547 -863Q475 -935 437 -1026Q399 -1118 399 -1220Q399 -1290 417 -1354Q435 -1419 468 -1475Q501 -1531 548 -1577Q594 -1623 650 -1656Q706 -1689 770 -1707Q835 -1725 905 -1725Q1007 -1725 1098 -1687Q1190 -1649 1262 -1577Z"/><path fill="#FFC83D" d="M1761 -1078 2264 -575Q2336 -503 2374 -412Q2412 -320 2412 -218Q2412 -148 2394 -84Q2376 -19 2343 37Q2310 93 2264 140Q2218 186 2162 219Q2106 252 2042 270Q1977 288 1907 288Q1805 288 1713 250Q1621 211 1549 139L1046 -364Q1047 -512 1104 -642Q1160 -771 1257 -868Q1354 -964 1484 -1020Q1613 -1077 1761 -1078Z"/></symbol><symbol id="sm-armor" viewBox="-62.4 -1914.4 2361.8 2361.8"><path fill="#000000" d="M256 -1222V-1499Q435 -1677 649 -1773Q863 -1869 1118 -1869Q1372 -1869 1587 -1773Q1802 -1677 1981 -1499V-1222Q1981 -967 1919 -740Q1857 -512 1744 -310Q1630 -108 1471 70Q1312 247 1118 402Q924 246 766 68Q607 -109 494 -310Q380 -512 318 -740Q256 -967 256 -1222Z"/><path fill="#CCCCCC" d="M1118 -1725Q1218 -1725 1316 -1706Q1414 -1688 1506 -1652Q1597 -1615 1681 -1562Q1765 -1508 1837 -1438V-1222Q1837 -1007 1786 -806Q1735 -606 1641 -424Q1547 -242 1414 -81Q1281 80 1118 215Q955 80 822 -81Q690 -242 596 -424Q502 -606 451 -806Q400 -1007 400 -1222V-1438Q472 -1507 556 -1560Q640 -1614 732 -1650Q823 -1687 920 -1706Q1018 -1725 1118 -1725Z"/><path fill="#E81224" d="M1331 -1328 1311 -710Q1310 -697 1310 -684Q1310 -671 1310 -658Q1310 -633 1310 -609Q1311 -585 1311 -560Q1311 -520 1309 -480Q1307 -440 1301 -401Q1296 -371 1286 -344Q1276 -316 1268 -287L1203 -59L1118 24Q986 -99 880 -240Q774 -382 699 -540Q624 -697 584 -868Q543 -1040 543 -1222V-1374Q664 -1477 812 -1529Q960 -1581 1118 -1581L1247 -1532Z"/><path fill="#F2F2F2" d="M1693 -1374V-1222Q1693 -1057 1659 -898Q1625 -740 1562 -593Q1499 -446 1408 -312Q1317 -177 1203 -59L1047 -216L1190 -360L1047 -503L1190 -647L1047 -791L1190 -935L1047 -1078L1190 -1222L1047 -1366L1190 -1510L1118 -1581Q1276 -1581 1424 -1529Q1572 -1477 1693 -1374Z"/></symbol><symbol id="sm-toy" viewBox="137.5 -1915 2392 2392"><path fill="#000000" d="M2261 -347Q2335 -289 2373 -206Q2411 -124 2411 -30Q2411 63 2374 147Q2337 231 2274 294Q2211 357 2128 394Q2044 431 1951 431Q1907 431 1865 422L1522 351Q1521 351 1514 352Q1508 352 1500 353Q1491 354 1484 354Q1476 355 1474 355Q1439 357 1404 358Q1369 359 1334 359Q1271 359 1210 356Q1194 355 1178 353Q1161 351 1145 351Q1143 351 1128 354Q1112 358 1092 362Q1073 366 1056 370Q1038 373 1034 374Q1001 381 960 390Q919 400 876 409Q833 418 792 424Q750 431 717 431Q624 431 540 394Q456 357 393 294Q330 231 293 147Q256 63 256 -30Q256 -124 295 -206Q334 -289 407 -347Q400 -378 400 -415Q400 -480 424 -536Q448 -591 489 -632Q530 -673 586 -696Q642 -719 707 -719Q750 -798 810 -863H667L691 -935H631L771 -1353Q730 -1396 708 -1450Q687 -1505 687 -1564Q687 -1627 711 -1682Q735 -1738 776 -1780Q818 -1821 874 -1845Q930 -1869 993 -1869Q1052 -1869 1107 -1847Q1162 -1825 1205 -1783Q1237 -1791 1269 -1794Q1301 -1797 1333 -1797Q1397 -1797 1462 -1783Q1505 -1825 1560 -1847Q1615 -1869 1675 -1869Q1738 -1869 1794 -1845Q1849 -1821 1891 -1780Q1933 -1738 1957 -1682Q1981 -1627 1981 -1564Q1981 -1505 1959 -1450Q1937 -1396 1897 -1353L2036 -935H1976L2000 -863H1858Q1918 -798 1961 -719Q2025 -719 2082 -696Q2138 -673 2179 -632Q2220 -591 2244 -536Q2268 -480 2268 -415Q2268 -378 2261 -347Z"/><path fill="#D48C00" d="M2071 -281Q2116 -271 2152 -248Q2189 -224 2214 -190Q2240 -157 2254 -116Q2268 -75 2268 -29Q2268 35 2242 92Q2216 150 2172 194Q2129 237 2071 262Q2013 288 1950 288Q1921 288 1894 282Q1841 271 1790 260Q1738 249 1686 238Q1652 231 1615 225Q1578 219 1547 203Q1493 211 1440 214Q1387 216 1333 216Q1279 216 1226 214Q1174 211 1120 203Q1109 208 1098 212Q1086 217 1074 219L774 282Q747 288 718 288Q655 288 597 262Q539 236 496 192Q452 149 426 92Q400 34 400 -29Q400 -75 414 -116Q428 -157 454 -190Q479 -224 516 -248Q552 -271 597 -281Q572 -308 558 -342Q543 -377 543 -414Q543 -448 556 -478Q568 -507 590 -528Q611 -550 640 -562Q670 -575 704 -575Q739 -575 772 -588Q805 -602 825 -634Q834 -649 842 -665Q850 -681 860 -696Q900 -756 954 -802Q1008 -848 1073 -879Q1038 -905 1010 -937Q982 -969 960 -1006H867L891 -1078H831L935 -1392Q915 -1412 896 -1430Q878 -1447 864 -1466Q849 -1486 840 -1510Q831 -1533 831 -1563Q831 -1596 844 -1626Q856 -1655 878 -1677Q899 -1699 928 -1712Q958 -1725 992 -1725Q1022 -1725 1046 -1716Q1069 -1707 1089 -1692Q1109 -1677 1127 -1658Q1145 -1639 1165 -1619Q1205 -1636 1248 -1644Q1290 -1653 1334 -1653Q1378 -1653 1420 -1644Q1462 -1636 1502 -1619Q1522 -1639 1540 -1658Q1558 -1677 1578 -1692Q1598 -1707 1622 -1716Q1645 -1725 1675 -1725Q1708 -1725 1738 -1712Q1767 -1699 1789 -1677Q1811 -1655 1824 -1626Q1837 -1596 1837 -1563Q1837 -1533 1828 -1510Q1819 -1487 1804 -1467Q1790 -1447 1771 -1429Q1752 -1411 1732 -1392L1837 -1078H1777L1801 -1006H1707Q1664 -931 1595 -879Q1726 -816 1807 -696Q1818 -681 1826 -666Q1834 -650 1843 -634Q1860 -606 1891 -590Q1922 -575 1954 -575Q1990 -575 2021 -564Q2052 -553 2075 -532Q2098 -511 2111 -481Q2124 -451 2124 -414Q2124 -377 2110 -342Q2096 -308 2071 -281Z"/><path fill="#FFD679" d="M1666 -223Q1625 -220 1588 -202Q1550 -185 1520 -157Q1490 -129 1469 -93Q1448 -57 1441 -17Q1387 0 1333 0Q1280 0 1226 -17Q1219 -58 1198 -94Q1178 -130 1148 -158Q1118 -185 1080 -202Q1042 -220 1001 -223Q987 -255 980 -290Q974 -324 974 -359Q974 -434 1002 -500Q1031 -565 1080 -614Q1129 -662 1194 -690Q1260 -719 1334 -719Q1408 -719 1474 -690Q1539 -662 1588 -614Q1636 -565 1664 -500Q1693 -434 1693 -360Q1693 -287 1666 -223ZM527 -29Q527 -57 536 -81Q546 -105 564 -122Q581 -140 604 -150Q628 -160 657 -160Q694 -160 728 -144Q762 -129 788 -102Q814 -76 830 -42Q846 -8 846 29Q846 86 810 122Q774 159 717 159Q680 159 646 144Q611 128 585 102Q559 76 543 42Q527 8 527 -29ZM2141 -29Q2141 8 2125 42Q2109 76 2083 102Q2057 128 2022 144Q1988 159 1951 159Q1894 159 1858 124Q1821 88 1821 31Q1821 -6 1836 -41Q1852 -76 1878 -102Q1905 -128 1939 -144Q1973 -160 2011 -160Q2069 -160 2105 -124Q2141 -87 2141 -29ZM615 -414Q615 -453 640 -478Q666 -503 704 -503Q729 -503 752 -492Q775 -482 792 -464Q810 -447 820 -424Q831 -401 831 -376Q831 -338 806 -313Q780 -288 742 -288Q717 -288 694 -298Q671 -309 654 -326Q636 -344 626 -366Q615 -389 615 -414ZM2053 -414Q2053 -389 2042 -366Q2032 -344 2014 -326Q1997 -309 1974 -298Q1951 -288 1926 -288Q1888 -288 1862 -313Q1837 -338 1837 -377Q1837 -402 1848 -424Q1858 -447 1876 -464Q1893 -482 1916 -492Q1938 -503 1963 -503Q2001 -503 2027 -478Q2053 -452 2053 -414ZM1099 -1584Q1022 -1534 972 -1457Q960 -1468 948 -1480Q936 -1491 926 -1504Q915 -1516 908 -1530Q902 -1545 902 -1563Q902 -1582 909 -1598Q916 -1615 928 -1627Q941 -1639 958 -1646Q974 -1653 993 -1653Q1011 -1653 1026 -1646Q1040 -1640 1052 -1630Q1065 -1620 1076 -1608Q1087 -1596 1099 -1584ZM1696 -1457Q1671 -1495 1639 -1527Q1607 -1559 1569 -1584Q1581 -1596 1592 -1608Q1603 -1621 1616 -1630Q1628 -1640 1642 -1646Q1657 -1653 1675 -1653Q1713 -1653 1739 -1627Q1765 -1601 1765 -1563Q1765 -1545 1758 -1530Q1752 -1516 1742 -1504Q1733 -1491 1720 -1480Q1708 -1469 1696 -1457ZM1262 -1150H1406Q1436 -1150 1462 -1138Q1488 -1127 1508 -1108Q1527 -1088 1538 -1062Q1549 -1036 1549 -1006Q1549 -978 1543 -957Q1537 -936 1526 -918Q1515 -901 1500 -885Q1485 -869 1467 -852L1456 -842Q1403 -791 1334 -791Q1306 -791 1284 -798Q1263 -804 1245 -816Q1227 -827 1210 -842Q1194 -858 1176 -876L1169 -884Q1118 -935 1118 -1006Q1118 -1036 1129 -1062Q1140 -1088 1160 -1108Q1179 -1127 1206 -1138Q1232 -1150 1262 -1150Z"/><path fill="#000000" d="M1046 -1222V-1294Q1046 -1324 1067 -1345Q1088 -1366 1118 -1366Q1148 -1366 1169 -1345Q1190 -1324 1190 -1294V-1222Q1190 -1192 1169 -1171Q1148 -1150 1118 -1150Q1088 -1150 1067 -1171Q1046 -1192 1046 -1222ZM1477 -1222V-1294Q1477 -1323 1498 -1344Q1520 -1366 1549 -1366Q1579 -1366 1600 -1345Q1621 -1324 1621 -1294V-1222Q1621 -1192 1600 -1171Q1579 -1150 1549 -1150Q1520 -1150 1498 -1172Q1477 -1193 1477 -1222ZM1333 -970Q1322 -970 1313 -976Q1304 -982 1296 -991Q1289 -1000 1282 -1010Q1276 -1019 1270 -1026Q1262 -1036 1262 -1047Q1262 -1060 1272 -1069Q1281 -1078 1294 -1078H1373Q1387 -1078 1396 -1069Q1406 -1060 1406 -1046Q1406 -1036 1398 -1026Q1392 -1019 1386 -1010Q1379 -1000 1371 -991Q1363 -982 1354 -976Q1344 -970 1333 -970Z"/><path fill="#E6808A" d="M1429 -899Q1389 -862 1334 -862Q1279 -862 1239 -899Q1266 -902 1291 -914Q1316 -927 1334 -948Q1352 -927 1377 -914Q1402 -902 1429 -899Z"/></symbol><symbol id="sm-trough" viewBox="210 -1915 2392 2392"><path fill="#000000" d="M2556 -1546Q2556 -1478 2528 -1414Q2500 -1351 2449 -1306Q2405 -1267 2360 -1230Q2316 -1192 2271 -1154Q2329 -1118 2380 -1072Q2432 -1026 2471 -972Q2510 -917 2533 -854Q2556 -791 2556 -719Q2556 -560 2515 -414Q2474 -267 2399 -139Q2324 -11 2219 94Q2114 199 1986 274Q1858 349 1711 390Q1564 431 1406 431Q1247 431 1100 390Q954 349 826 274Q698 199 593 94Q488 -11 413 -139Q338 -267 297 -414Q256 -561 256 -719Q256 -804 286 -877Q317 -950 369 -1010Q421 -1071 490 -1120Q558 -1168 633 -1206Q708 -1243 786 -1270Q863 -1296 934 -1313Q1050 -1341 1168 -1354Q1287 -1366 1406 -1366Q1466 -1366 1525 -1362Q1584 -1359 1644 -1353L1988 -1756Q2033 -1810 2098 -1840Q2163 -1869 2233 -1869H2304Q2356 -1869 2402 -1849Q2448 -1829 2482 -1795Q2516 -1761 2536 -1715Q2556 -1669 2556 -1617Z"/><path fill="#F03A17" d="M2412 -719Q2412 -580 2376 -452Q2340 -323 2274 -211Q2209 -99 2118 -8Q2026 84 1914 150Q1802 215 1674 251Q1545 287 1406 287Q1267 287 1138 251Q1010 215 898 150Q786 84 694 -8Q603 -99 538 -211Q472 -323 436 -452Q400 -580 400 -719Z"/><path fill="#EF6950" d="M400 -719Q400 -787 430 -845Q461 -903 512 -951Q562 -999 626 -1036Q691 -1074 759 -1103Q827 -1132 894 -1152Q960 -1171 1014 -1183Q1111 -1203 1209 -1212Q1307 -1222 1406 -1222Q1505 -1222 1603 -1212Q1701 -1203 1798 -1183Q1852 -1171 1918 -1152Q1985 -1132 2053 -1103Q2121 -1074 2186 -1036Q2250 -999 2300 -951Q2351 -903 2382 -845Q2412 -787 2412 -719Q2412 -650 2382 -592Q2351 -535 2300 -487Q2250 -439 2186 -402Q2121 -364 2053 -335Q1985 -306 1918 -286Q1852 -266 1798 -255Q1701 -235 1603 -226Q1505 -216 1406 -216Q1307 -216 1209 -226Q1111 -235 1014 -255Q960 -266 894 -286Q827 -306 759 -335Q691 -364 626 -402Q562 -439 512 -487Q461 -535 430 -592Q400 -650 400 -719Z"/><path fill="#F03A17" d="M2340 -719Q2340 -680 2327 -647H485Q472 -680 472 -719Q472 -780 503 -832Q534 -883 584 -924Q634 -966 698 -999Q761 -1032 827 -1056Q893 -1080 955 -1096Q1017 -1111 1064 -1120Q1149 -1136 1234 -1143Q1320 -1150 1406 -1150Q1492 -1150 1577 -1143Q1662 -1136 1747 -1120Q1794 -1111 1856 -1096Q1918 -1080 1984 -1056Q2050 -1032 2114 -999Q2178 -966 2228 -924Q2278 -883 2309 -832Q2340 -781 2340 -719Z"/><path fill="#FFD679" d="M1406 -288Q1323 -288 1241 -295Q1159 -302 1077 -316Q1030 -324 973 -338Q916 -351 856 -371Q797 -391 739 -418Q681 -444 631 -478Q581 -513 543 -554Q505 -596 486 -647Q505 -697 543 -739Q581 -781 631 -816Q681 -850 739 -876Q797 -903 856 -923Q916 -943 973 -956Q1030 -970 1077 -978Q1159 -992 1241 -999Q1323 -1006 1406 -1006Q1489 -1006 1571 -999Q1653 -992 1735 -978Q1782 -970 1839 -956Q1896 -943 1956 -923Q2015 -903 2073 -876Q2131 -850 2181 -816Q2231 -781 2269 -739Q2307 -697 2326 -647Q2307 -596 2269 -554Q2231 -513 2181 -478Q2131 -444 2073 -418Q2015 -391 1956 -371Q1896 -351 1839 -338Q1782 -324 1735 -316Q1653 -302 1571 -295Q1489 -288 1406 -288Z"/><path fill="#EBA300" d="M723 -755Q738 -755 748 -744Q759 -734 759 -719Q759 -704 748 -694Q738 -683 723 -683Q708 -683 698 -694Q687 -704 687 -719Q687 -734 698 -744Q708 -755 723 -755ZM723 -611Q738 -611 748 -600Q759 -590 759 -575Q759 -560 748 -550Q738 -539 723 -539Q708 -539 698 -550Q687 -560 687 -575Q687 -590 698 -600Q708 -611 723 -611ZM867 -611Q882 -611 892 -600Q903 -590 903 -575Q903 -560 892 -550Q882 -539 867 -539Q852 -539 842 -550Q831 -560 831 -575Q831 -590 842 -600Q852 -611 867 -611Z"/><path fill="#CCCCCC" d="M2304 -1725Q2326 -1725 2346 -1716Q2366 -1708 2380 -1694Q2395 -1679 2404 -1659Q2412 -1639 2412 -1617V-1592Q2412 -1567 2411 -1543Q2410 -1519 2404 -1496Q2399 -1474 2387 -1453Q2375 -1432 2353 -1413L1540 -719H1292L2097 -1663Q2123 -1692 2158 -1708Q2194 -1725 2233 -1725Z"/><path fill="#F2F2F2" d="M1693 -1006Q1771 -1103 1848 -1198Q1925 -1292 2003 -1388Q2012 -1400 2032 -1425Q2052 -1450 2074 -1478Q2096 -1505 2116 -1528Q2136 -1552 2146 -1560Q2158 -1570 2169 -1576Q2180 -1581 2196 -1581Q2226 -1581 2247 -1560Q2268 -1539 2268 -1509Q2268 -1493 2262 -1482Q2257 -1471 2247 -1459Q2239 -1449 2216 -1429Q2192 -1409 2164 -1387Q2137 -1365 2112 -1345Q2087 -1325 2075 -1316Q1979 -1238 1884 -1161Q1790 -1084 1693 -1006Z"/></symbol>
+</svg>
 
 <!-- 登录 -->
 <section class="auth" id="auth">
@@ -387,16 +401,16 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 
   <div class="fab-wrap">
     <div class="fab-items" id="fabItems">
-      <div class="fab-item" onclick="openSheet('records')"><span>最近记录</span><i>🕘</i></div>
-      <div class="fab-item" onclick="openSheet('rank')"><span>排行榜</span><i>🏆</i></div>
-      <div class="fab-item" onclick="openSheet('shop')"><span>积分商店</span><i>🎁</i></div>
-      <div class="fab-item" onclick="openSheet('pets')"><span>宠物</span><i>🐾</i></div>
-      <div class="fab-item" onclick="openSheet('farm')"><span>开心农场</span><i>🌱</i></div>
-      <div class="fab-item" onclick="openSheet('petshop')"><span>宠物商店</span><i>🏪</i></div>
-      <div class="fab-item" onclick="openSheet('petpk')"><span>宠物PK</span><i>⚔️</i></div>
-      <div class="fab-item" onclick="openSheet('classes')"><span>班级管理</span><i>🏫</i></div>
-      <div class="fab-item" onclick="openSheet('admin')"><span>后台</span><i>⚙️</i></div>
-      <div class="fab-item" onclick="openSheet('me')"><span>我的</span><i>👤</i></div>
+      <div class="fab-item" onclick="openSheet('records')"><span>最近记录</span><i><svg class="mi"><use href="#mi-clock"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('rank')"><span>排行榜</span><i><svg class="mi"><use href="#mi-trophy"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('shop')"><span>积分商店</span><i><svg class="mi"><use href="#mi-gift"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('pets')"><span>宠物</span><i><svg class="mi"><use href="#mi-paw"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('zoo')"><span>动物园</span><i><svg class="mi"><use href="#mi-zoo"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('petshop')"><span>宠物商店</span><i><svg class="mi"><use href="#mi-shop"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('petpk')"><span>宠物PK</span><i><svg class="mi"><use href="#mi-swords"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('classes')"><span>班级管理</span><i><svg class="mi"><use href="#mi-class"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('admin')"><span>后台</span><i><svg class="mi"><use href="#mi-gear"></use></svg></i></div>
+      <div class="fab-item" onclick="openSheet('me')"><span>我的</span><i><svg class="mi"><use href="#mi-user"></use></svg></i></div>
     </div>
     <button class="fab" id="fab" onclick="toggleFab()">+</button>
   </div>
@@ -406,7 +420,7 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 <div class="mask" id="mask" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet">
   <div class="sheet-grip"></div>
-  <div class="sheet-head"><h3 id="sheetTitle">最近记录</h3><button onclick="closeSheet()">✕</button></div>
+  <div class="sheet-head"><h3 id="sheetTitle">最近记录</h3><button onclick="closeSheet()" title="关闭"><svg class="mi"><use href="#mi-x"></use></svg></button></div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
 
@@ -430,17 +444,6 @@ button{border:0;background:none;color:inherit;cursor:pointer}
     <div class="dialog-actions">
       <button class="dlg-cancel" onclick="closeShopDialog()">取消</button>
       <button class="dlg-ok" id="shopDlgOk" onclick="confirmShop()">确认兑换</button>
-    </div>
-  </div>
-</div>
-
-<div class="dialog-mask shop-dialog" id="farmPayerDialog">
-  <div class="dialog">
-    <h3>选择学生补差价</h3>
-    <div class="farm-payer-info-m" id="farmPayerInfoM"></div>
-    <div class="farm-payer-list-m" id="farmPayerListM"></div>
-    <div class="dialog-actions">
-      <button class="dlg-cancel" onclick="closeFarmPayerM()">取消</button>
     </div>
   </div>
 </div>
@@ -484,9 +487,6 @@ let petReplacePid = null;
 let petPickKindM = 'cat';
 let petDetailM = null;
 let petBubblesM = {};
-let farmTabM = 'mine';
-let farmSeedM = '';
-let farmPayerM = null;
 let classes = [];
 let activeClassId = localStorage.getItem('csm_class') || '';
 let classBusy = false;
@@ -618,7 +618,7 @@ function petTraitText(kind){
 }
 
 /* ===== 节假日 / 宠物有效时钟 ===== */
-/* 周末与老师在后台配置的节假日期间，宠物饥饿、生命、生病、死亡冷却、玩具亲密与看家计时全部暂停 */
+/* 周末与老师在后台配置的节假日期间，宠物饥饿、生命、生病、死亡冷却与玩具亲密全部暂停 */
 function normalizeHolidays(raw){
   if(!Array.isArray(raw)) return [];
   const re = /^\d{4}-\d{2}-\d{2}$/;
@@ -729,10 +729,10 @@ var PET_TROUGH_RESTORE = 2;
 var PET_TOY_PER_HOUR = 1;
 var PET_ARMOR_FACTOR = 1.33;
 var PET_SHOP_ITEMS = [
-  { id:'medicine', name:'强化药水', icon:'💊', price:4, desc:'治愈生病，生命 +30，强化 +5（最高 30）' },
-  { id:'armor', name:'盔甲', icon:'🛡️', price:6, desc:'生命消耗 -25%，PK 战力 +15' },
-  { id:'toy', name:'玩具', icon:'🧸', price:4, desc:'每小时亲密 +1' },
-  { id:'trough', name:'食物槽', icon:'🥣', price:5, desc:'加分时存粮（每分 +5），饥饿低于 25 自动吃' }
+  { id:'medicine', name:'强化药水', icon:'<svg class="shop-emoji"><use href="#sm-medicine"></use></svg>', price:4, desc:'治愈生病，生命 +30，强化 +5（最高 30）' },
+  { id:'armor', name:'盔甲', icon:'<svg class="shop-emoji"><use href="#sm-armor"></use></svg>', price:6, desc:'生命消耗 -25%，PK 战力 +15' },
+  { id:'toy', name:'玩具', icon:'<svg class="shop-emoji"><use href="#sm-toy"></use></svg>', price:4, desc:'每小时亲密 +1' },
+  { id:'trough', name:'食物槽', icon:'<svg class="shop-emoji"><use href="#sm-trough"></use></svg>', price:5, desc:'加分时存粮（每分 +5），饥饿低于 25 自动吃' }
 ];
 var PET_SHOP_MAP = {};
 PET_SHOP_ITEMS.forEach(it => { PET_SHOP_MAP[it.id] = it; });
@@ -1031,7 +1031,7 @@ function petReplaceForStudent(stu, petId, newKind, now){
 }
 
 /* 花 2 积分舍弃已有宠物：移除宠物，保留历史领养次数（之后领养不再免费） */
-function petAbandonForStudent(stu, petId, now, classFarm){
+function petAbandonForStudent(stu, petId, now, classZoo){
   const list = normalizePets(stu.pets);
   const idx = list.findIndex(p => String(p.id) === String(petId));
   if(idx < 0) return { ok:false, error:'没有找到这只宠物' };
@@ -1043,14 +1043,8 @@ function petAbandonForStudent(stu, petId, now, classFarm){
   stu.petAdoptCount = Math.max(1, hadCount);
   stu.pets = list;
   stu.score = petRound1(petNum(stu.score, 0) - PET_ABANDON_COST);
-  if(classFarm){
-    if(Array.isArray(classFarm.guardPets)){
-      classFarm.guardPets = classFarm.guardPets.filter(g => !(g && String(g.ownerId) === String(stu.id) && String(g.petId) === String(petId)));
-    }
-    if(String(classFarm.guardPetId || '') === String(petId) && String(classFarm.guardOwnerId || '') === String(stu.id)){
-      classFarm.guardPetId = '';
-      classFarm.guardOwnerId = '';
-    }
+  if(classZoo && Array.isArray(classZoo.items)){
+    classZoo.items = classZoo.items.filter(it => !(it && String(it.ownerId) === String(stu.id) && String(it.petId) === String(petId)));
   }
   return { ok:true, pet:target, oldKind:oldKind, cost:PET_ABANDON_COST };
 }
@@ -1111,389 +1105,143 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 全班共享农场（电脑端 / 云端 Worker / 手机端共用规则） =====
- * 2.12.0：30 块格子田由全班共用，不标学生姓名；积分与全班农场币双货币（10 农场币 = 1 积分）。
- * 买种子先扣全班农场币，不足时弹窗选学生，用整数积分补足（不出现小数）；收获只加全班农场币。
- * 自动收菜、自动种菜可开关；人机随机时间、随机数量偷菜；多只宠物可同时在学生加扣分面板安排看家。
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.13.0） =====
+ * 宠物可送进全班共用的动物园；每满 2 小时，人机游客参观一次并留下 1 金币。
+ * 金币按整数累计，点宠物可查看并兑换成该学生积分（1 金币 = 1 积分）。
  */
-const FARM_PLOT_COUNT = 30;
-const FARM_COIN_RATE = 10;
-const FARM_AI_MIN_MS = 10 * 60 * 1000;
-const FARM_AI_MAX_MS = 40 * 60 * 1000;
-const FARM_SEEDS = [
-  { id:'carrot', name:'胡萝卜', icon:'🥕', cost:10, growMs:2*60*1000, yield:28 },
-  { id:'strawberry', name:'草莓', icon:'🍓', cost:20, growMs:5*60*1000, yield:56 },
-  { id:'corn', name:'玉米', icon:'🌽', cost:35, growMs:15*60*1000, yield:100 },
-  { id:'tomato', name:'番茄', icon:'🍅', cost:55, growMs:30*60*1000, yield:170 },
-  { id:'watermelon', name:'西瓜', icon:'🍉', cost:90, growMs:60*60*1000, yield:300 },
-  { id:'grape', name:'葡萄', icon:'🍇', cost:140, growMs:120*60*1000, yield:500 }
-];
-const FARM_SEED_MAP = {};
-FARM_SEEDS.forEach(s => { FARM_SEED_MAP[s.id] = s; });
-function farmSeedOf(id){ return FARM_SEED_MAP[String(id || '')] || null; }
-function emptyFarm(){
-  return { coins:0, seeds:{}, plots:new Array(FARM_PLOT_COUNT).fill(null), autoHarvest:false,
-    autoPlant:'', guardPets:[], aiNextAt:0, logs:[] };
-}
-function normalizePlot(raw){
-  if(!raw || typeof raw !== 'object') return null;
-  const sd = farmSeedOf(raw.seed);
-  const plantedAt = petNum(raw.plantedAt, 0);
-  if(!sd || !plantedAt) return null;
-  const steals = {};
-  if(raw.steals && typeof raw.steals === 'object'){
-    Object.keys(raw.steals).forEach(k => {
-      const v = Math.max(0, Math.round(petNum(raw.steals[k], 0)));
-      if(v > 0) steals[String(k).slice(0, 40)] = v;
-    });
-  }
-  return { seed:sd.id, plantedAt:plantedAt, steals:steals };
-}
-function farmGuardKeyOf(ownerId, petId){
-  return String(ownerId == null ? '' : ownerId) + '|' + String(petId == null ? '' : petId);
-}
-function normalizeGuardPets(src){
-  const out = [];
+const ZOO_COIN_PERIOD_MS = 2 * 60 * 60 * 1000;
+const ZOO_COIN_MAX = 999999;
+function zooKeyOf(ownerId, petId){ return String(ownerId) + '|' + String(petId); }
+function emptyZoo(){ return { items: [] }; }
+function normalizeZoo(raw){
+  const z = emptyZoo();
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const arr = Array.isArray(src.items) ? src.items : (Array.isArray(src) ? src : []);
   const seen = new Set();
-  (Array.isArray(src) ? src : []).forEach(g => {
-    if(!g || typeof g !== 'object') return;
-    const sid = String(g.ownerId == null ? '' : g.ownerId).trim();
-    const pid = String(g.petId == null ? '' : g.petId).trim();
-    if(!sid || !pid) return;
-    const key = farmGuardKeyOf(sid, pid);
+  arr.forEach(it => {
+    if(!it || typeof it !== 'object') return;
+    const ownerId = String(it.ownerId == null ? '' : it.ownerId).trim();
+    const petId = String(it.petId == null ? '' : it.petId).trim();
+    if(!ownerId || !petId) return;
+    const key = zooKeyOf(ownerId, petId);
     if(seen.has(key)) return;
     seen.add(key);
-    out.push({ ownerId:sid, petId:pid });
+    const since = Math.max(0, Math.floor(petNum(it.since, 0)));
+    const lastTickAt = Math.max(since, Math.floor(petNum(it.lastTickAt, since) || since));
+    const coins = Math.max(0, Math.floor(petNum(it.coins, 0)));
+    const visits = Math.max(coins, Math.floor(petNum(it.visits, coins)));
+    z.items.push({ ownerId: ownerId, petId: petId, since: since, lastTickAt: lastTickAt, coins: coins, visits: visits });
   });
-  return out;
+  return z;
 }
-function normalizeFarm(raw){
-  const src = raw && typeof raw === 'object' ? raw : {};
-  const f = emptyFarm();
-  f.coins = Math.max(0, Math.floor(petNum(src.coins, 0)));
-  if(src.seeds && typeof src.seeds === 'object'){
-    Object.keys(src.seeds).forEach(k => {
-      if(FARM_SEED_MAP[k]){
-        const n = Math.floor(petNum(src.seeds[k], 0));
-        if(n > 0) f.seeds[k] = Math.min(9999, n);
-      }
-    });
-  }
-  if(Array.isArray(src.plots)){
-    for(let i = 0; i < FARM_PLOT_COUNT; i++) f.plots[i] = normalizePlot(src.plots[i]);
-  }
-  f.autoHarvest = !!src.autoHarvest;
-  f.autoPlant = farmSeedOf(src.autoPlant) ? String(src.autoPlant) : '';
-  let guard = normalizeGuardPets(src.guardPets);
-  if(!guard.length && src.guardPetId){
-    guard = normalizeGuardPets([{ ownerId:src.guardOwnerId, petId:src.guardPetId }]);
-  }
-  f.guardPets = guard;
-  f.aiNextAt = Math.max(0, Math.round(petNum(src.aiNextAt, 0)));
-  if(Array.isArray(src.logs)){
-    f.logs = src.logs.filter(x => x && typeof x === 'object').slice(-16).map(x => ({
-      time:petNum(x.time, 0), text:String(x.text || '').slice(0, 100)
-    }));
-  }
-  return f;
+function zooFindStudent(students, ownerId){
+  return (Array.isArray(students) ? students : []).find(s => String(s.id) === String(ownerId)) || null;
 }
-/* 旧版每人一个农场升级到全班共享农场：保留旧种子、已种作物和旧农场币（汇总到全班钱包） */
-function migrateClassFarm(students){
-  const f = emptyFarm();
-  let slot = 0;
-  let coins = 0;
-  const guards = [];
-  (Array.isArray(students) ? students : []).forEach(s => {
-    if(!s || typeof s !== 'object') return;
-    const old = s.farm && typeof s.farm === 'object' ? s.farm : null;
-    if(!old) return;
-    const c = Math.floor(petNum(old.coins, 0));
-    if(c > 0) coins += c;
-    if(old.seeds && typeof old.seeds === 'object'){
-      Object.keys(old.seeds).forEach(k => {
-        if(FARM_SEED_MAP[k]) f.seeds[k] = Math.min(9999, Number(f.seeds[k] || 0) + Math.floor(petNum(old.seeds[k], 0)));
-      });
-    }
-    if(Array.isArray(old.plots)){
-      old.plots.forEach(p => {
-        if(p && slot < FARM_PLOT_COUNT){
-          const np = normalizePlot({ seed:p.seed, plantedAt:p.plantedAt, steals:p.steals });
-          if(np) f.plots[slot++] = np;
-        }
-      });
-    }
-    if(old.autoHarvest) f.autoHarvest = true;
-    if(!f.autoPlant && old.autoPlant && farmSeedOf(old.autoPlant)) f.autoPlant = String(old.autoPlant);
-    if(Array.isArray(old.guardPets)) guards.push(...old.guardPets);
-    if(old.guardPetId) guards.push({ ownerId:s.id, petId:old.guardPetId });
+function zooPetEntry(students, ownerId, petId){
+  const owner = zooFindStudent(students, ownerId);
+  if(!owner) return null;
+  const pet = normalizePets(owner.pets).find(p => String(p.id) === String(petId));
+  if(!pet || pet.dead) return null;
+  return { owner: owner, pet: pet };
+}
+function zooPrune(zoo, students, now){
+  if(!zoo || typeof zoo !== 'object') return false;
+  if(!Array.isArray(zoo.items)) zoo.items = [];
+  const before = zoo.items.length;
+  zoo.items = zoo.items.filter(it => {
+    if(!it || !zooKeyOf(it.ownerId, it.petId)) return false;
+    return !!zooPetEntry(students, it.ownerId, it.petId);
   });
-  f.coins = Math.min(99999999, coins);
-  f.guardPets = normalizeGuardPets(guards);
-  return normalizeFarm(f);
-}
-function farmLog(f, time, text){
-  if(!Array.isArray(f.logs)) f.logs = [];
-  f.logs.push({ time:time, text:String(text || '').slice(0, 100) });
-  if(f.logs.length > 16) f.logs = f.logs.slice(-16);
-}
-function farmPlotStolen(plot){
-  if(!plot || !plot.steals) return 0;
-  return Object.keys(plot.steals).reduce((a, k) => a + petNum(plot.steals[k], 0), 0);
-}
-function farmHarvestValue(plot){
-  const sd = farmSeedOf(plot && plot.seed);
-  if(!sd) return 0;
-  return Math.max(1, sd.yield - Math.round(farmPlotStolen(plot)));
-}
-function farmPlotRipe(plot, now){
-  const sd = farmSeedOf(plot && plot.seed);
-  return !!(sd && plot && now >= Number(plot.plantedAt) + sd.growMs);
-}
-function farmGuardPets(farm, students){
-  const f = farm && typeof farm === 'object' ? farm : null;
-  if(!f || !Array.isArray(f.guardPets) || !f.guardPets.length) return [];
-  const list = Array.isArray(students) ? students : [];
-  const out = [];
-  const seen = new Set();
-  f.guardPets.forEach(g => {
-    if(!g || typeof g !== 'object') return;
-    const key = farmGuardKeyOf(g.ownerId, g.petId);
-    if(seen.has(key)) return;
-    const owner = list.find(x => x && String(x.id) === String(g.ownerId));
-    if(!owner) return;
-    const pet = normalizePets(owner.pets).find(p => !p.dead && String(p.id) === String(g.petId));
-    if(pet){ seen.add(key); out.push({ owner:owner, pet:pet }); }
-  });
-  return out;
-}
-function farmGuardPet(farm, students){
-  const list = farmGuardPets(farm, students);
-  return list[0] || null;
-}
-function farmGuardActive(farm, students){ return farmGuardPets(farm, students).length > 0; }
-function farmIsGuarding(farm, students, ownerId, petId){
-  return farmGuardPets(farm, students).some(e => String(e.owner.id) === String(ownerId) && String(e.pet.id) === String(petId));
-}
-function farmFormatRemain(ms){
-  const totalSec = Math.max(1, Math.ceil(ms / 1000));
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  if(h > 0) return h + ' 小时 ' + m + ' 分钟';
-  if(m > 0) return m + ' 分钟 ' + s + ' 秒';
-  return s + ' 秒';
-}
-function farmAiNextDelay(rng){
-  const r = typeof rng === 'function' ? rng() : Math.random();
-  return FARM_AI_MIN_MS + Math.floor(Math.max(0, Math.min(0.999999, r)) * (FARM_AI_MAX_MS - FARM_AI_MIN_MS + 1));
-}
-function farmSchedulerAi(f, now, rng){
-  f.aiNextAt = now + farmAiNextDelay(rng);
-}
-function farmFindStudent(students, id){
-  if(!Array.isArray(students)) return null;
-  return students.find(s => s && String(s.id) === String(id)) || null;
-}
-/* 全班农场推进：自动收菜（加全班农场币）、自动种菜、人机随机偷菜；返回是否有变化 */
-function farmTickAll(farm, students, now, rng){
-  if(!farm || typeof farm !== 'object') return false;
-  const list = Array.isArray(students) ? students : [];
-  if(!Array.isArray(farm.plots)) farm.plots = new Array(FARM_PLOT_COUNT).fill(null);
-  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
-  if(!Array.isArray(farm.logs)) farm.logs = [];
-  if(!Array.isArray(farm.guardPets)) farm.guardPets = [];
-  farm.coins = Math.max(0, Math.floor(petNum(farm.coins, 0)));
-  const r = typeof rng === 'function' ? rng : Math.random;
-  let changed = false;
-
-  // 清理已经离世、被舍弃或不存在的看家宠物
-  const validKeys = new Set(farmGuardPets(farm, list).map(e => farmGuardKeyOf(e.owner.id, e.pet.id)));
-  const pruned = farm.guardPets.filter(g => g && validKeys.has(farmGuardKeyOf(g.ownerId, g.petId)));
-  if(pruned.length !== farm.guardPets.length){ farm.guardPets = pruned; changed = true; }
-  if(!farm.aiNextAt){ farmSchedulerAi(farm, now, r); changed = true; }
-
-  if(farm.autoHarvest){
-    for(let i = 0; i < FARM_PLOT_COUNT; i++){
-      const p = farm.plots[i];
-      if(!p || !farmPlotRipe(p, now)) continue;
-      const sd = farmSeedOf(p.seed);
-      if(!sd) continue;
-      const v = farmHarvestValue(p);
-      farm.coins = Math.min(99999999, Math.floor(petNum(farm.coins, 0) + v));
-      farm.plots[i] = null;
-      farmLog(farm, now, '自动收获 ' + sd.name + ' +' + v + ' 农场币');
+  let changed = zoo.items.length !== before;
+  zoo.items.forEach(it => {
+    if(!(Number(it.lastTickAt) > 0)){
+      it.lastTickAt = Math.max(0, petNum(it.since, 0)) || (now || Date.now());
       changed = true;
     }
-  }
-  if(farm.autoPlant && Number(farm.seeds[farm.autoPlant] || 0) > 0){
-    const sd = farmSeedOf(farm.autoPlant);
-    if(sd){
-      for(let i = 0; i < FARM_PLOT_COUNT; i++){
-        if(!farm.plots[i] && Number(farm.seeds[sd.id] || 0) > 0){
-          farm.seeds[sd.id] = Number(farm.seeds[sd.id] || 0) - 1;
-          if(farm.seeds[sd.id] <= 0) delete farm.seeds[sd.id];
-          farm.plots[i] = { seed:sd.id, plantedAt:now, steals:{} };
-          farmLog(farm, now, '自动种植 ' + sd.name);
-          changed = true;
-        }
-      }
-    }
-  }
-
-  if(now >= farm.aiNextAt){
-    if(!farmGuardActive(farm, list)){
-      const ripeIdx = [];
-      for(let i = 0; i < FARM_PLOT_COUNT; i++){ if(farm.plots[i] && farmPlotRipe(farm.plots[i], now)) ripeIdx.push(i); }
-      if(ripeIdx.length){
-        const idx = ripeIdx[Math.min(ripeIdx.length - 1, Math.floor(r() * ripeIdx.length))];
-        const p = farm.plots[idx];
-        const sd = farmSeedOf(p.seed);
-        if(sd){
-          const ratio = 0.1 + r() * 0.2;
-          let amt = Math.max(1, Math.floor(sd.yield * ratio));
-          amt = Math.min(amt, farmHarvestValue(p) - 1);
-          if(amt > 0){
-            if(!p.steals || typeof p.steals !== 'object') p.steals = {};
-            let k = 1;
-            while(Object.prototype.hasOwnProperty.call(p.steals, 'ai' + k)) k++;
-            p.steals['ai' + k] = amt;
-            farmLog(farm, now, '人机偷菜 ' + sd.name + ' -' + amt + ' 农场币，剩余 ' + farmHarvestValue(p) + ' 农场币');
-            changed = true;
-          }
-        }
-      }
-    }
-    farmSchedulerAi(farm, now, r);
-    changed = true;
-  }
+  });
   return changed;
 }
-
-/* 买种子报价：先看全班农场币够不够，不够时按 10 农场币 = 1 积分向上取整所需积分（无小数） */
-function farmSeedQuote(farm, seedId, qty){
-  const sd = farmSeedOf(seedId);
-  qty = Math.floor(petNum(qty, 0));
-  if(!sd) return { ok:false, error:'种子不存在' };
-  if(!(qty >= 1) || qty > 99) return { ok:false, error:'购买数量需为 1–99' };
-  const cost = sd.cost * qty;
-  const coins = Math.max(0, Math.floor(petNum(farm && farm.coins, 0)));
-  const shortfall = Math.max(0, cost - coins);
-  const pointsNeeded = shortfall > 0 ? Math.ceil(shortfall / FARM_COIN_RATE) : 0;
-  const leftover = coins + pointsNeeded * FARM_COIN_RATE - cost;
-  return { ok:true, seed:sd, qty:qty, cost:cost, coins:coins, shortfall:shortfall, pointsNeeded:pointsNeeded, leftover:leftover };
+function zooTickOne(it, now){
+  if(!it || typeof it !== 'object') return false;
+  if(!(Number(it.lastTickAt) > 0)) it.lastTickAt = Math.max(0, petNum(it.since, 0)) || now;
+  const elapsed = now - Number(it.lastTickAt || 0);
+  if(!(elapsed >= ZOO_COIN_PERIOD_MS)) return false;
+  const n = Math.floor(elapsed / ZOO_COIN_PERIOD_MS);
+  if(n <= 0) return false;
+  const cur = Math.max(0, Math.floor(petNum(it.coins, 0)));
+  const add = Math.min(n, Math.max(0, ZOO_COIN_MAX - cur));
+  it.coins = cur + add;
+  it.visits = Math.max(Number(it.visits) || 0, cur) + n;
+  it.lastTickAt = Number(it.lastTickAt || 0) + n * ZOO_COIN_PERIOD_MS;
+  return true;
 }
-
-/* 农场购买种子：优先扣全班农场币，不足时扣指定学生整数积分兑换农场币补足；积分不足则拒绝且不扣 */
-function farmBuySeed(farm, seedId, qty, now, payerStudent){
-  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
-  const q = farmSeedQuote(farm, seedId, qty);
-  if(!q.ok) return q;
-  if(q.pointsNeeded > 0 && !payerStudent){
-    return { ok:false, needPayer:true, error:'农场币不足，请选择一位学生用积分补足',
-      quote:{ cost:q.cost, coins:q.coins, shortfall:q.shortfall, pointsNeeded:q.pointsNeeded } };
-  }
-  if(q.pointsNeeded > 0){
-    const score = petNum(payerStudent.score, 0);
-    if(score < q.pointsNeeded){
-      return { ok:false, error:'「' + String(payerStudent.name || '同学') + '」积分不足，需要 ' + q.pointsNeeded + ' 分' };
-    }
-  }
-  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
-  let pointsUsed = 0;
-  if(q.pointsNeeded > 0){
-    pointsUsed = q.pointsNeeded;
-    payerStudent.score = petRound1(petNum(payerStudent.score, 0) - pointsUsed);
-    farm.coins = Math.floor(petNum(farm.coins, 0) + pointsUsed * FARM_COIN_RATE);
-  }
-  farm.coins = Math.max(0, Math.floor(petNum(farm.coins, 0) - q.cost));
-  farm.seeds[q.seed.id] = Math.min(9999, Number(farm.seeds[q.seed.id] || 0) + q.qty);
-  let logText = '购买 ' + q.seed.name + '种子 ×' + q.qty + ' -' + q.cost + ' 农场币';
-  if(pointsUsed > 0) logText += '（' + pointsUsed + ' 积分兑换 ' + (pointsUsed * FARM_COIN_RATE) + ' 农场币）';
-  farmLog(farm, now || Date.now(), logText);
-  const msg = '已购买 ' + q.seed.name + '种子 ×' + q.qty
-    + (pointsUsed > 0
-      ? '（使用 ' + pointsUsed + ' 积分兑换农场币，剩余 ' + farm.coins + ' 农场币）'
-      : '（花费 ' + q.cost + ' 农场币，剩余 ' + farm.coins + ' 农场币）');
-  return { ok:true, msg:msg, cost:q.cost, pointsUsed:pointsUsed, coinsLeft:farm.coins, payerName:pointsUsed > 0 ? String(payerStudent.name || '同学') : '' };
+function zooTickAll(zoo, students, now, rng){
+  if(!zoo || typeof zoo !== 'object') return false;
+  const z = normalizeZoo(zoo);
+  zoo.items = z.items;
+  let changed = zooPrune(zoo, students, now);
+  zoo.items.forEach(it => { if(zooTickOne(it, now)) changed = true; });
+  return changed;
 }
-/* 种下作物：只消耗种子库存，不扣积分；全班共用，不记录种植者 */
-function farmPlantPlot(farm, idx, seedId, now){
-  idx = Math.floor(petNum(idx, -1));
-  if(!(idx >= 0 && idx < FARM_PLOT_COUNT)) return { ok:false, error:'地块不存在' };
-  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
-  if(!Array.isArray(farm.plots)) farm.plots = new Array(FARM_PLOT_COUNT).fill(null);
-  if(farm.plots[idx]) return { ok:false, error:'这块地已经种了作物' };
-  const sd = farmSeedOf(seedId);
-  if(!sd) return { ok:false, error:'请先选择种子' };
-  if(!farm.seeds || typeof farm.seeds !== 'object') farm.seeds = {};
-  if(Number(farm.seeds[sd.id] || 0) < 1) return { ok:false, error:'没有 ' + sd.name + '种子，请先去种子商店购买' };
-  farm.seeds[sd.id] = Number(farm.seeds[sd.id] || 0) - 1;
-  if(farm.seeds[sd.id] <= 0) delete farm.seeds[sd.id];
-  farm.plots[idx] = { seed:sd.id, plantedAt:now || Date.now(), steals:{} };
-  farmLog(farm, now || Date.now(), '种下 ' + sd.name);
-  return { ok:true, msg:'已种下 ' + sd.name };
+function zooRemainingMs(it, now){
+  const t = now || Date.now();
+  const last = Number(it && it.lastTickAt) > 0 ? Number(it.lastTickAt) : (Number(it && it.since) || t);
+  const elapsed = Math.max(0, t - last);
+  return Math.max(0, ZOO_COIN_PERIOD_MS - (elapsed % ZOO_COIN_PERIOD_MS));
 }
-/* 收获：成熟作物按剩余产量给全班农场币，不加任何学生积分 */
-function farmHarvestPlot(farm, idx, now){
-  idx = Math.floor(petNum(idx, -1));
-  if(!(idx >= 0 && idx < FARM_PLOT_COUNT)) return { ok:false, error:'地块不存在' };
-  if(!farm || !Array.isArray(farm.plots)) return { ok:false, error:'农场不存在' };
-  const p = farm.plots[idx];
-  if(!p) return { ok:false, error:'这块地还是空的' };
-  if(!farmPlotRipe(p, now || Date.now())) return { ok:false, error:'作物还没成熟' };
-  const sd = farmSeedOf(p.seed);
-  if(!sd) return { ok:false, error:'作物不存在' };
-  const v = farmHarvestValue(p);
-  farm.coins = Math.min(99999999, Math.floor(petNum(farm.coins, 0) + v));
-  farm.plots[idx] = null;
-  farmLog(farm, now || Date.now(), '收获 ' + sd.name + ' +' + v + ' 农场币');
-  return { ok:true, msg:'收获 ' + sd.name + ' +' + v + ' 农场币', value:v, seed:sd.id, coinsLeft:farm.coins };
+function zooVisibleItems(zoo, students, now){
+  const z = normalizeZoo(zoo);
+  zooTickAll(z, students, now || Date.now(), null);
+  return z.items.filter(it => !!zooPetEntry(students, it.ownerId, it.petId));
 }
-function farmToggleAutoHarvest(farm, on){
-  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
-  farm.autoHarvest = !!on;
-  return { ok:true, msg:farm.autoHarvest ? '已开启自动收菜' : '已关闭自动收菜' };
+function zooView(zoo, students, now){
+  return { items: zooVisibleItems(zoo, students, now || Date.now()) };
 }
-function farmSetAutoPlant(farm, seedId){
-  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
-  if(!seedId){ farm.autoPlant = ''; return { ok:true, msg:'已关闭自动种菜' }; }
-  const sd = farmSeedOf(seedId);
-  if(!sd) return { ok:false, error:'种子不存在' };
-  farm.autoPlant = sd.id;
-  return { ok:true, msg:'自动种菜已设为 ' + sd.name };
+function zooIsInZoo(zoo, ownerId, petId){
+  const z = normalizeZoo(zoo);
+  const key = zooKeyOf(ownerId, petId);
+  return z.items.some(it => zooKeyOf(it.ownerId, it.petId) === key);
 }
-/* 看家宠物：key 为 "学生id|宠物id"；支持多只同时看家，enable 明确开启/取消，不传则切换 */
-function farmSetGuardPet(farm, students, key, enable){
-  if(!farm || typeof farm !== 'object') return { ok:false, error:'农场不存在' };
-  if(!Array.isArray(farm.guardPets)) farm.guardPets = [];
-  key = String(key || '');
-  if(!key){
-    if(enable === false){ farm.guardPets = []; return { ok:true, msg:'已取消全部看家' }; }
-    return { ok:false, error:'请选择宠物' };
-  }
-  const parts = key.split('|');
-  const sid = parts[0] || '', pid = parts.slice(1).join('|');
-  if(!sid || !pid) return { ok:false, error:'宠物信息不正确' };
-  const gk = farmGuardKeyOf(sid, pid);
-  const idx = farm.guardPets.findIndex(g => g && farmGuardKeyOf(g.ownerId, g.petId) === gk);
-  const want = typeof enable === 'boolean' ? enable : (idx < 0);
-  if(!want){
-    if(idx >= 0) farm.guardPets.splice(idx, 1);
-    return { ok:true, msg:'已取消宠物看家' };
-  }
-  const owner = farmFindStudent(students, sid);
-  if(!owner) return { ok:false, error:'没有找到这位学生' };
-  const pet = normalizePets(owner.pets).find(p => String(p.id) === String(pid));
-  if(!pet) return { ok:false, error:'没有找到这只宠物' };
-  if(pet.dead) return { ok:false, error:'这只宠物已经离开了' };
-  if(idx < 0) farm.guardPets.push({ ownerId:String(owner.id), petId:String(pet.id) });
-  return { ok:true, msg:'宠物已去农场看家' };
+function zooPlacePet(zoo, students, ownerId, petId, now){
+  if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
+  const t = now || Date.now();
+  zooTickAll(zoo, students, t, null);
+  const entry = zooPetEntry(students, ownerId, petId);
+  if(!entry) return { ok:false, error:'没有找到这只存活的宠物' };
+  const key = zooKeyOf(ownerId, petId);
+  if(zoo.items.some(it => zooKeyOf(it.ownerId, it.petId) === key)) return { ok:true, already:true, msg:'这只宠物已经在动物园里了' };
+  zoo.items.push({ ownerId:String(ownerId), petId:String(petId), since:t, lastTickAt:t, coins:0, visits:0 });
+  return { ok:true, msg:'已把宠物送进动物园' };
 }
-function farmToggleGuardPet(farm, students, key){
-  const parts = String(key || '').split('|');
-  const sid = parts[0] || '', pid = parts.slice(1).join('|');
-  const guarding = !!(sid && pid && farmIsGuarding(farm, students, sid, pid));
-  return farmSetGuardPet(farm, students, key, !guarding);
+function zooRemovePet(zoo, students, ownerId, petId){
+  if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
+  const z = normalizeZoo(zoo);
+  const key = zooKeyOf(ownerId, petId);
+  const before = z.items.length;
+  z.items = z.items.filter(it => zooKeyOf(it.ownerId, it.petId) !== key);
+  zoo.items = z.items;
+  if(before === z.items.length) return { ok:true, msg:'宠物不在动物园里' };
+  return { ok:true, msg:'已把宠物接回' };
+}
+function zooExchangeable(it){
+  return !!it && Number.isInteger(Number(it.coins)) && Number(it.coins) >= 1;
+}
+/* 兑换：清洗到当前时间，仅当金币为整数且至少 1 枚时，把全部金币加到对应学生积分。 */
+function zooExchangeForStudent(zoo, students, ownerId, petId, now){
+  if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
+  const t = now || Date.now();
+  zooTickAll(zoo, students, t, null);
+  const key = zooKeyOf(ownerId, petId);
+  const it = zoo.items.find(x => zooKeyOf(x.ownerId, x.petId) === key);
+  if(!it) return { ok:false, error:'宠物不在动物园里' };
+  const entry = zooPetEntry(students, ownerId, petId);
+  if(!entry) return { ok:false, error:'这只宠物已经离开了' };
+  const coins = Math.floor(petNum(it.coins, 0));
+  if(!zooExchangeable(it) || coins < 1) return { ok:false, error:'金币还没攒成整数，暂时不能兑换' };
+  it.coins = 0;
+  entry.owner.score = petRound1(petNum(entry.owner.score, 0) + coins);
+  feedPets(entry.owner, coins, t);
+  return { ok:true, coins:coins, owner:entry.owner, pet:entry.pet, msg:'已兑换 ' + coins + ' 积分到 ' + entry.owner.name + ' 的账上' };
 }
 
 /* 状态：dead / sick / hungry / sad / happy */
@@ -1544,6 +1292,7 @@ async function api(path, opts = {}){
   if(res.status === 401 && token){ logout(true); }
   if(!body || body.ok === false){
     const err = new Error((body && body.error) || ('网络错误 ' + res.status));
+    err.status = res.status;
     if(body){ err.body = body; }
     throw err;
   }
@@ -1601,7 +1350,7 @@ async function createClassM(){
       activeClassId = String(created.id);
       try{ localStorage.setItem('csm_class', activeClassId); }catch(e){}
     }
-    lastVersion = -1; data = null; farmSeedM = ''; farmPayerM = null; multiModeM = false; multiSelectedM = new Set();
+    lastVersion = -1; data = null; multiModeM = false; multiSelectedM = new Set();
     closeSheet();
     await loadState(true);
     renderAll();
@@ -1619,7 +1368,7 @@ async function switchClassM(id){
   try{
     activeClassId = id;
     try{ localStorage.setItem('csm_class', activeClassId); }catch(e){}
-    lastVersion = -1; data = null; farmSeedM = ''; farmPayerM = null; multiModeM = false; multiSelectedM = new Set();
+    lastVersion = -1; data = null; multiModeM = false; multiSelectedM = new Set();
     closeSheet();
     await loadState(true);
     renderAll();
@@ -1655,7 +1404,7 @@ async function deleteClassM(id){
   const c = classes.find(x => String(x.id) === id);
   if(!c || classBusy) return;
   if(classes.length <= 1){ toast('至少保留一个班级'); return; }
-  if(!confirm('确定删除班级「' + c.name + '」吗？该班级的学生、积分、宠物和农场数据都会删除。')) return;
+  if(!confirm('确定删除班级「' + c.name + '」吗？该班级的学生、积分、宠物和动物园数据都会删除。')) return;
   classBusy = true; busy = true;
   try{
     const body = await api('/api/classes', { method:'POST', body: JSON.stringify({ action:'delete', id:id }) });
@@ -1664,7 +1413,7 @@ async function deleteClassM(id){
       const next = classes.find(x => String(x.id) === String(body.activeClassId)) || classes[0];
       activeClassId = next ? String(next.id) : 'default';
       try{ localStorage.setItem('csm_class', activeClassId); }catch(e){}
-      lastVersion = -1; data = null; farmSeedM = ''; farmPayerM = null; multiModeM = false; multiSelectedM = new Set();
+      lastVersion = -1; data = null; multiModeM = false; multiSelectedM = new Set();
       closeSheet();
       await loadState(true);
       renderAll();
@@ -1704,7 +1453,7 @@ async function submitAuth(){
 }
 
 function logout(silent){
-  token = ''; localStorage.removeItem('csm_token'); me = null; data = null; classes = [];
+  token = ''; localStorage.removeItem('csm_token'); localStorage.removeItem('csm_me'); me = null; data = null; classes = [];
   if(pollTimer) clearInterval(pollTimer); pollTimer = null;
   $('app').classList.add('hide'); $('auth').classList.remove('hide');
   if(!silent) toast('已退出登录');
@@ -1735,7 +1484,7 @@ function applyState(body){
   if(!body || !Array.isArray(body.students)) return;
   if(body.classId && activeClassId && String(body.classId) !== String(activeClassId)) return;
   if(typeof body.version === 'number' && body.version < lastVersion) return;
-  body.farm = normalizeFarm(body.farm);
+  body.zoo = normalizeZoo(body.zoo);
   body.holidays = normalizeHolidays(body.holidays);
   data = body;
   if(body.classId && !classes.some(c => String(c.id) === String(body.classId))){
@@ -1751,6 +1500,10 @@ function applyState(body){
   $('className').textContent = body.className || (cur && cur.name) || '班级积分大师';
   $('syncDot').classList.remove('off');
   $('syncText').textContent = '已同步 · ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  if($('sheet').classList.contains('show')){
+    const sk = $('sheet').dataset.kind;
+    if(sk === 'zoo' || sk === 'pets') renderSheet();
+  }
 }
 
 let multiModeM = false;
@@ -1809,7 +1562,7 @@ function renderAll(){
     const sel = multiModeM && multiSelectedM.has(String(s.id));
     if(multiModeM){
       return '<div class="stu' + (sel ? ' sel' : '') + '" onclick="toggleStuM(\'' + esc(String(s.id)) + '\')">'
-        + '<span class="mcheck">' + (sel ? '✓' : '') + '</span>'
+        + '<span class="mcheck">' + (sel ? '<svg class="mi"><use href="#mi-check"></use></svg>' : '') + '</span>'
         + mobileAvatarHTML(s)
         + '<div class="stu-info"><b><span class="stu-nm">' + esc(s.name) + '</span>' + (s.nickname ? '<i class="nick-tag">' + esc(s.nickname) + '</i>' : '') + petInline + '</b><span>' + initial + ' · ' + (s.score>0?'表现不错':s.score<0?'需要加油':'等待表现') + '</span></div>'
         + '<div class="score ' + scoreCls(s.score) + '">' + scoreText(s.score) + '</div>'
@@ -2008,7 +1761,7 @@ function toggleFab(){
 function openSheet(kind){
   $('fabItems').classList.remove('show'); $('fab').classList.remove('open');
   $('sheet').dataset.kind = kind;
-  $('sheetTitle').textContent = kind === 'records' ? '最近操作记录' : kind === 'rank' ? '积分排行榜' : kind === 'shop' ? '积分商店' : kind === 'pets' ? '宠物' : kind === 'farm' ? '开心农场' : kind === 'petshop' ? '宠物商店' : kind === 'petpk' ? '宠物PK' : kind === 'classes' ? '班级管理' : kind === 'admin' ? '后台' : '我的账号';
+  $('sheetTitle').textContent = kind === 'records' ? '最近操作记录' : kind === 'rank' ? '积分排行榜' : kind === 'shop' ? '积分商店' : kind === 'pets' ? '宠物' : kind === 'zoo' ? '动物园' : kind === 'petshop' ? '宠物商店' : kind === 'petpk' ? '宠物PK' : kind === 'classes' ? '班级管理' : kind === 'admin' ? '后台' : '我的账号';
   renderSheet();
   $('mask').classList.add('show'); $('sheet').classList.add('show');
   if(kind === 'classes' && token){
@@ -2037,16 +1790,21 @@ function recordRow(r){
       + '<span class="rec-delta pick">' + tag + '</span></div>';
   }
   const isPick = r.kind === 'pick';
-  const isPet = r.kind === 'pet' || (r.locked && !isShopKind(r));
-  const isShop = r.kind === 'shop' || (r.locked && !isPet);
+  const isZoo = r.kind === 'zoo';
+  const isPet = r.kind === 'pet' || (r.locked && !isShopKind(r) && !isZoo);
+  const isShop = r.kind === 'shop' || (r.locked && !isPet && !isZoo);
   const undone = !!r.undone;
+  const lockIcon = '<svg class="mi"><use href="#mi-lock"></use></svg>';
+  const trashIcon = '<svg class="mi"><use href="#mi-trash"></use></svg>';
+  const tagText = isZoo ? '动物园' : isPet ? '宠物' : isShop ? '兑换' : isPick ? '点名' : '';
   return '<div class="rec' + (undone ? ' undone' : '') + '">'
-    + (undone ? '<span class="rec-tag">已撤销</span>' : '') + (isPet ? '<span class="rec-tag">宠物</span>' : isShop ? '<span class="rec-tag">兑换</span>' : isPick ? '<span class="rec-tag">点名</span>' : '')
+    + (undone ? '<span class="rec-tag">已撤销</span>' : (tagText ? '<span class="rec-tag">' + tagText + '</span>' : ''))
     + '<div class="rec-main"><b>' + esc(r.name) + '</b><span>' + esc(r.item) + ' · ' + time + '</span></div>'
-    + (undone ? '<span class="rec-delta ' + (r.delta>0?'pos':'neg') + '">' + fmt(r.delta) + '</span><span class="rec-del" title="已撤销的记录">🔒</span>'
-      : isShop || isPet ? '<span class="rec-delta ' + (r.delta>0?'pos':'neg') + '">' + fmt(r.delta) + '</span><span class="rec-del" title="' + (isPet ? '领养记录不可删除' : '消费记录不可删除') + '">🔒</span>'
-      : isPick ? '<span class="rec-delta pick">随机</span><button class="rec-del" onclick="askDelete(\'' + r.rid + '\')">🗑</button>'
-      : '<span class="rec-delta ' + (r.delta>0?'pos':'neg') + '">' + fmt(r.delta) + '</span><button class="rec-del" onclick="askDelete(\'' + r.rid + '\')">🗑</button>')
+    + (undone ? '<span class="rec-delta ' + (r.delta>0?'pos':'neg') + '">' + fmt(r.delta) + '</span><span class="rec-del" title="已撤销的记录">' + lockIcon + '</span>'
+      : isZoo ? '<span class="rec-delta ' + (r.delta>0?'pos':'neg') + '">' + fmt(r.delta) + '</span><span class="rec-del" title="动物园兑换记录不可删除">' + lockIcon + '</span>'
+      : isShop || isPet ? '<span class="rec-delta ' + (r.delta>0?'pos':'neg') + '">' + fmt(r.delta) + '</span><span class="rec-del" title="' + (isPet ? '领养记录不可删除' : '消费记录不可删除') + '">' + lockIcon + '</span>'
+      : isPick ? '<span class="rec-delta pick">随机</span><button class="rec-del" onclick="askDelete(\'' + r.rid + '\')">' + trashIcon + '</button>'
+      : '<span class="rec-delta ' + (r.delta>0?'pos':'neg') + '">' + fmt(r.delta) + '</span><button class="rec-del" onclick="askDelete(\'' + r.rid + '\')">' + trashIcon + '</button>')
     + '</div>';
 }
 
@@ -2072,8 +1830,8 @@ function renderSheet(){
   }else if(kind === 'shop'){
     const list = [...(data.students||[])].sort((a,b) => (Number(b.score)||0) - (Number(a.score)||0));
     const cards = '<div class="shop-cards">'
-      + '<div class="shop-card"><i class="av-i">🖼</i><div><b>换头像</b><span>图片或底色</span></div><em>' + shopCost().avatar + ' 分</em></div>'
-      + '<div class="shop-card"><i class="nm-i">✏️</i><div><b>换昵称</b><span>换新昵称</span></div><em>' + shopCost().name + ' 分</em></div>'
+      + '<div class="shop-card"><i class="av-i"><svg class="mi"><use href="#mi-image"></use></svg></i><div><b>换头像</b><span>图片或底色</span></div><em>' + shopCost().avatar + ' 分</em></div>'
+      + '<div class="shop-card"><i class="nm-i"><svg class="mi"><use href="#mi-pencil"></use></svg></i><div><b>换昵称</b><span>换新昵称</span></div><em>' + shopCost().name + ' 分</em></div>'
       + '</div>';
     const rows = list.length ? list.map(s => {
       const canAvatar = (Number(s.score)||0) >= shopCost().avatar;
@@ -2102,8 +1860,8 @@ function renderSheet(){
         + (cards || '<div class="empty" style="padding:10px 0">还没有宠物</div>') + '</div>';
     }).join('') : '<div class="empty">还没有学生<br>先在电脑端添加学生并登录同步</div>';
     $('sheetBody').innerHTML = html;
-  }else if(kind === 'farm'){
-    renderFarmSheetM();
+  }else if(kind === 'zoo'){
+    renderZooSheetM();
   }else if(kind === 'petshop'){
     renderPetShopM();
   }else if(kind === 'petpk'){
@@ -2141,9 +1899,15 @@ function renderSheet(){
       + '<button class="me-btn" onclick="logout()">退出登录</button>';
   }
 }
-function petGuardM(s, p){
+function petInZooM(s, p){
   if(!s || !p || p.dead) return false;
-  return farmIsGuarding(data && data.farm, (data && data.students) || [], s.id, p.id);
+  return zooIsInZoo(data && data.zoo, s.id, p.id);
+}
+function zooItemViewM(ownerId, petId, now){
+  const z = normalizeZoo(data && data.zoo);
+  zooTickAll(z, (data && data.students) || [], now || nowMs(), null);
+  const key = zooKeyOf(ownerId, petId);
+  return z.items.find(it => zooKeyOf(it.ownerId, it.petId) === key) || null;
 }
 function petDeadTipM(s, now){
   const block = petAdoptBlock(s, now);
@@ -2158,7 +1922,7 @@ function petRowM(s, p, now){
   const st = petStatusOf(p);
   const k = petKindOf(p.kind);
   const tr = petTraitText(p.kind);
-  const guarding = petGuardM(s, p);
+  const inZoo = petInZooM(s, p);
   const label = { dead:'已离开', sick:'生病', hungry:'饥饿', sad:'伤心', happy:'开心' }[st] || '开心';
   const gear = petEquipText(p);
   let extra = '';
@@ -2169,14 +1933,14 @@ function petRowM(s, p, now){
   }else if(gear){
     extra = '<div class="pet-left-m">' + esc(gear) + '</div>';
   }
-  return '<div class="pet-row-m' + (guarding ? ' guarding' : '') + '" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '" onclick="openPetDetailM(this.dataset.sid,this.dataset.pid)">'
+  return '<div class="pet-row-m' + (inZoo ? ' in-zoo' : '') + '" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '" onclick="openPetDetailM(this.dataset.sid,this.dataset.pid)">'
     + '<div class="pet-av-m' + (p.dead ? ' dead' : '') + '">' + petSvg(p.kind, 48) + '</div>'
-    + '<div class="pet-info-m"><b>' + esc(k.name) + '<span class="pet-tag-m ' + st + '">' + label + '</span><span class="pet-tag-m">' + esc(tr.ease) + '</span>' + (guarding ? '<span class="farm-guard-m">看家中</span>' : '') + '</b>'
+    + '<div class="pet-info-m"><b>' + esc(k.name) + '<span class="pet-tag-m ' + st + '">' + label + '</span><span class="pet-tag-m">' + esc(tr.ease) + '</span>' + (inZoo ? '<span class="zoo-tag-m">动物园中</span>' : '') + '</b>'
     + '<div class="pet-bars-m"><span class="hp" title="生命 ' + p.hp + '"><em style="width:' + Math.max(0, Math.min(100, p.hp)) + '%"></em></span>'
     + '<span class="hunger" title="饱食 ' + p.hunger + '"><em style="width:' + Math.max(0, Math.min(100, p.hunger)) + '%"></em></span>'
     + '<span class="love" title="亲密 ' + p.intimacy + '"><em style="width:' + Math.max(0, Math.min(100, p.intimacy)) + '%"></em></span></div>'
     + extra + '</div>'
-    + (!p.dead ? '<button class="pet-guard-btn-m" onclick="event.stopPropagation();mobileRowGuardM(this)" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '">' + (guarding ? '收工' : '看家') + '</button>' : '')
+    + (!p.dead ? '<button class="pet-zoo-btn-m" onclick="event.stopPropagation();mobileRowZooM(this)" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '">' + (inZoo ? '接回' : '动物园') + '</button>' : '')
     + '</div>';
 }
 function petAttrGridHTMLM(kind){
@@ -2295,12 +2059,22 @@ function openPetDetailM(sid, pid){
   const tr = petTraitText(p.kind);
   const st = petStatusOf(p);
   const label = { dead:'已离开', sick:'生病', hungry:'饥饿', sad:'伤心', happy:'开心' }[st] || '开心';
-  const guarding = petGuardM(s, p);
+  const inZoo = petInZooM(s, p);
+  const zi = inZoo ? zooItemViewM(s.id, p.id, now) : null;
   const gear = petEquipText(p);
+  const zcoins = zi ? Math.max(0, Math.floor(petNum(zi.coins, 0))) : 0;
+  const zv = zi ? Math.max(zcoins, Math.floor(petNum(zi.visits, zcoins))) : 0;
+  let zooHTML = '';
+  if(st !== 'dead' && inZoo && zi){
+    zooHTML = '<div class="zoo-detail-m"><div class="zt"><svg class="mi"><use href="#mi-coin"></use></svg>动物园金币 <b>' + zcoins + '</b> 枚 · 游客参观 ' + zv + ' 次</div>'
+      + '<div>下次 +1 金币：' + esc(petFormatRemain(zooRemainingMs(zi, now))) + '</div>'
+      + (zcoins >= 1 ? '<button onclick="mobileDetailZooExchange()"><svg class="mi"><use href="#mi-coin"></use></svg>兑换 ' + zcoins + ' 积分</button>' : '')
+      + '</div>';
+  }
   $('petDetailBodyM').innerHTML = '<div class="pet-detail-head-m">'
     + '<div class="pav' + (p.dead ? ' dead' : '') + '">' + petSvg(p.kind, 64) + '</div>'
     + '<div><div class="pname">' + esc(k.name) + ' <span class="pet-ease-m ' + tr.easeKey + '">' + esc(tr.ease) + '</span></div>'
-    + '<div class="psub">' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + ' · ' + label + (guarding ? ' · 看家中' : '') + '</div></div></div>'
+    + '<div class="psub">' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + ' · ' + label + (inZoo ? ' · 动物园中' : '') + '</div></div></div>'
     + '<div class="pet-detail-bars-m">'
     + '<div class="row"><span>生命</span><div class="bar hp"><em style="width:' + Math.max(0, Math.min(100, p.hp)) + '%"></em></div></div>'
     + '<div class="row"><span>饱食</span><div class="bar hunger"><em style="width:' + Math.max(0, Math.min(100, p.hunger)) + '%"></em></div></div>'
@@ -2308,13 +2082,14 @@ function openPetDetailM(sid, pid){
     + petAttrGridHTMLM(p.kind)
     + (gear ? '<div class="petshop-gear-m">' + esc(gear) + '</div>' : '')
     + (st === 'dead' ? '<div class="pet-left-m">' + esc(petDeadTipM(s, now)) + '</div>' : '')
-    + (st === 'sick' ? '<div class="pet-left-m" style="color:#dc2626">快喂食！还剩 ' + petFormatRemain(petSickLeftM(p, now)) + '</div>' : '');
+    + (st === 'sick' ? '<div class="pet-left-m" style="color:#dc2626">快喂食！还剩 ' + petFormatRemain(petSickLeftM(p, now)) + '</div>' : '')
+    + zooHTML;
   let acts = '';
   if(st !== 'dead'){
     acts += '<button onclick="closePetDetailM();openSheet(\'petshop\')">宠物商店</button>';
     acts += '<button onclick="openPetReplaceDialog(petDetailM.sid,petDetailM.pid)">花 ' + PET_REPLACE_COST + ' 积分更换</button>';
     acts += '<button class="danger" onclick="mobileDetailAbandon()">舍弃宠物（' + PET_ABANDON_COST + ' 积分）</button>';
-    acts += '<button onclick="mobileDetailGuard()">' + (guarding ? '取消看家' : '放到农场看家') + '</button>';
+    acts += '<button onclick="mobileDetailZooToggle()">' + (inZoo ? '从动物园接回' : '送进动物园') + '</button>';
   }
   acts += '<button class="primary" onclick="closePetDetailM()">关闭</button>';
   $('petDetailActionsM').innerHTML = acts;
@@ -2339,222 +2114,120 @@ async function mobileDetailAbandon(){
     applyState(Object.assign(body, { me }));
     closePetDetailM();
     toast('已舍弃「' + k.name + '」 -' + PET_ABANDON_COST + ' 分');
+    if($('sheet').classList.contains('show')) renderSheet();
   }catch(err){
     toast(err.message);
   }finally{ busy = false; }
 }
 function closePetDetailM(){ $('petDetailDialog').classList.remove('show'); petDetailM = null; }
-async function mobileSetGuardM(sid, pid, enable){
-  if(busy) return false;
-  busy = true;
-  try{
-    const key = String(sid) + '|' + String(pid);
-    const body = await api('/api/op', { method:'POST', body: JSON.stringify({
-      type:'farmOp', rid:newRid(), action:'guardPet', guardKey:key, value:!!enable
-    }) });
-    applyState(Object.assign(body, { me }));
-    toast(enable ? '宠物已去农场看家' : '已取消宠物看家');
-    return true;
-  }catch(err){
-    toast(err.message);
-    return false;
-  }finally{ busy = false; }
-}
-async function mobileDetailGuard(){
+async function mobileDetailZooToggle(){
   if(!petDetailM || busy) return;
   const sid = petDetailM.sid, pid = petDetailM.pid;
-  const currently = petGuardM({ id:sid }, { id:pid, dead:false });
-  const ok = await mobileSetGuardM(sid, pid, !currently);
-  if(ok){
-    openPetDetailM(sid, pid);
-    if($('sheet').classList.contains('show')) renderSheet();
-  }
+  const currently = petInZooM({ id:sid }, { id:pid, dead:false });
+  const ok = currently ? await mobileZooRemoveM(sid, pid) : await mobileZooPlaceM(sid, pid);
+  if(ok && $('petDetailDialog').classList.contains('show')) openPetDetailM(sid, pid);
 }
-async function mobileRowGuardM(el){
+async function mobileDetailZooExchange(){
+  if(!petDetailM || busy) return;
+  const sid = petDetailM.sid, pid = petDetailM.pid;
+  const ok = await mobileZooExchangeM(sid, pid);
+  if(ok && $('petDetailDialog').classList.contains('show')) openPetDetailM(sid, pid);
+}
+async function mobileRowZooM(el){
   if(!el || busy) return;
   const sid = el.dataset.sid, pid = el.dataset.pid;
-  const s = findStudentM(sid);
-  if(!s) return;
-  const currently = petGuardM(s, { id:pid, dead:false });
-  const ok = await mobileSetGuardM(sid, pid, !currently);
+  const currently = petInZooM({ id:sid }, { id:pid, dead:false });
+  const ok = currently ? await mobileZooRemoveM(sid, pid) : await mobileZooPlaceM(sid, pid);
   if(ok && $('sheet').classList.contains('show')) renderSheet();
 }
 
-/* ================= 手机端全班农场（2.12：30 格 / 积分+农场币 / 全班共用） ================= */
+/* ================= 手机端动物园（2.13.0 全班共用） ================= */
 function findStudentM(id){ return ((data && data.students) || []).find(x => String(x.id) === String(id)); }
-function setFarmTabM(tab){ farmTabM = tab === 'shop' ? 'shop' : 'mine'; renderSheet(); }
-function setFarmSeedM(id){ farmSeedM = String(id || ''); renderSheet(); }
-async function farmOpM(action, extra, okMsg){
+async function mobileZooPlaceM(sid, pid){
   if(busy) return false;
   busy = true;
   try{
-    const payload = Object.assign({ type:'farmOp', rid:newRid(), action:action }, extra || {});
-    const body = await api('/api/op', { method:'POST', body: JSON.stringify(payload) });
+    const body = await api('/api/op', { method:'POST', body: JSON.stringify({
+      type:'zooPlace', rid:newRid(), studentId:String(sid), petId:String(pid)
+    }) });
     applyState(Object.assign(body, { me }));
-    if(okMsg) toast(okMsg);
+    toast('已送进动物园');
     return true;
   }catch(err){
     toast(err.message);
     return false;
   }finally{ busy = false; }
 }
-function farmPlotHTMLM(p, idx, now){
-  if(!p){
-    return '<div class="farm-plot-m empty" onclick="farmMinePlotClickM(' + idx + ')"><span class="ci">＋</span><span class="cs">空地</span></div>';
-  }
-  const sd = farmSeedOf(p.seed);
-  const ripe = farmPlotRipe(p, now);
-  const remain = Math.max(0, p.plantedAt + sd.growMs - now);
-  const prog = Math.max(0, Math.min(100, Math.round((now - p.plantedAt) / sd.growMs * 100)));
-  const stolen = Math.round(farmPlotStolen(p));
-  const sub = ripe ? ('可收获 +' + farmHarvestValue(p) + ' 农场币') : ('剩 ' + farmFormatRemain(remain));
-  return '<div class="farm-plot-m' + (ripe ? ' ripe' : '') + '" onclick="farmMinePlotClickM(' + idx + ')">'
-    + '<span class="ci">' + sd.icon + '</span><span class="cn">' + esc(sd.name) + '</span><span class="cs">' + esc(sub) + '</span>'
-    + (ripe ? '' : '<span class="cp"><em style="width:' + prog + '%"></em></span>')
-    + (stolen > 0 ? '<span class="cs" style="color:#b45309">被偷 ' + stolen + ' 农场币</span>' : '') + '</div>';
+async function mobileZooRemoveM(sid, pid){
+  if(busy) return false;
+  busy = true;
+  try{
+    const body = await api('/api/op', { method:'POST', body: JSON.stringify({
+      type:'zooRemove', rid:newRid(), studentId:String(sid), petId:String(pid)
+    }) });
+    applyState(Object.assign(body, { me }));
+    toast('已接回宠物');
+    return true;
+  }catch(err){
+    toast(err.message);
+    return false;
+  }finally{ busy = false; }
 }
-function allAlivePetEntriesM(){
+async function mobileZooExchangeM(sid, pid){
+  if(busy) return false;
+  busy = true;
+  try{
+    const body = await api('/api/op', { method:'POST', body: JSON.stringify({
+      type:'zooExchange', rid:newRid(), time:Date.now(), studentId:String(sid), petId:String(pid)
+    }) });
+    applyState(Object.assign(body, { me }));
+    const s = findStudentM(sid);
+    toast('已兑换积分' + (s ? '到「' + s.name + '」的账上' : ''));
+    return true;
+  }catch(err){
+    toast(err.message);
+    return false;
+  }finally{ busy = false; }
+}
+function renderZooSheetM(){
   const now = nowMs();
-  const out = [];
-  ((data && data.students) || []).forEach(s => {
-    normalizePets(s.pets).map(p => evolvePet(p, now)).forEach(p => {
-      if(!p.dead) out.push({ s:s, p:p });
-    });
-  });
-  return out;
-}
-function renderFarmSheetM(){
-  const list = (data && data.students) || [];
-  const now = nowMs();
-  data.farm = normalizeFarm(data.farm);
-  const f = data.farm;
-  const guards = farmGuardPets(f, list);
-  const guardCount = guards.length;
-  const seedCount = Object.keys(f.seeds).reduce((a,k) => a + Number(f.seeds[k] || 0), 0);
-  const planted = f.plots.filter(Boolean).length;
-  const head = '<div class="farm-head-m"><div class="farm-stats-m">'
-    + '<div><b>' + f.coins + '</b>农场币</div>'
-    + '<div><b>' + seedCount + '</b>种子</div>'
-    + '<div><b>' + guardCount + '</b>看家</div>'
-    + '<div><b>' + planted + '/' + FARM_PLOT_COUNT + '</b>已种</div></div></div>'
-    + '<div class="farm-tabs-m">'
-    + '<button class="' + (farmTabM === 'mine' ? 'on' : '') + '" onclick="setFarmTabM(\'mine\')">全班农场</button>'
-    + '<button class="' + (farmTabM === 'shop' ? 'on' : '') + '" onclick="setFarmTabM(\'shop\')">种子商店</button></div>';
-  if(farmTabM === 'shop'){
-    $('sheetBody').innerHTML = head
-      + FARM_SEEDS.map(sd => '<div class="farm-seed-m"><span class="ci">' + sd.icon + '</span><div class="si"><b>' + esc(sd.name) + '种子</b>'
-        + sd.cost + ' 农场币 · 收获 ' + sd.yield + ' 农场币<br>成熟 ' + farmFormatRemain(sd.growMs) + '</div>'
-        + '<div class="sb"><button class="farm-btn-m" onclick="farmBuySeedM(\'' + sd.id + '\',1)">买 1</button>'
-        + '<button class="farm-btn-m" onclick="farmBuySeedM(\'' + sd.id + '\',5)">买 5</button></div></div>').join('');
+  const students = (data && data.students) || [];
+  const items = zooVisibleItems(data && data.zoo, students, now);
+  const totalCoins = items.reduce((a, it) => a + Math.max(0, Math.floor(petNum(it.coins, 0))), 0);
+  const totalVisits = items.reduce((a, it) => a + Math.max(0, Math.floor(petNum(it.visits, 0))), 0);
+  const summary = '<div class="zoo-summary-m">'
+    + '<div class="zoo-stat-m"><b>' + items.length + ' 只</b>动物园宠物</div>'
+    + '<div class="zoo-stat-m"><b><svg class="mi"><use href="#mi-coin"></use></svg>' + totalCoins + '</b>累计金币</div>'
+    + '<div class="zoo-stat-m"><b><svg class="mi"><use href="#mi-visitor"></use></svg>' + totalVisits + '</b>游客参观</div></div>';
+  if(!items.length){
+    $('sheetBody').innerHTML = summary + '<div class="zoo-empty-m">动物园里还没有宠物<br>在宠物详情里点「送进动物园」</div>';
     return;
   }
-  const ownedSeedIds = FARM_SEEDS.map(sd => sd.id).filter(id => Number(f.seeds[id] || 0) > 0);
-  if(!farmSeedM || !ownedSeedIds.includes(farmSeedM)) farmSeedM = ownedSeedIds[0] || '';
-  const seedOpts = ownedSeedIds.length
-    ? ownedSeedIds.map(id => '<option value="' + id + '"' + (farmSeedM === id ? ' selected' : '') + '>' + esc(farmSeedOf(id).name) + '（' + f.seeds[id] + '）</option>').join('')
-    : '<option value="">没有种子</option>';
-  const plantOpts = '<option value=""' + (!f.autoPlant ? ' selected' : '') + '>关闭</option>' + FARM_SEEDS.map(sd => '<option value="' + sd.id + '"' + (f.autoPlant === sd.id ? ' selected' : '') + '>' + esc(sd.name) + '</option>').join('');
-  const logs = f.logs.slice(-5).reverse();
-  $('sheetBody').innerHTML = head
-    + '<div class="farm-tools-m">'
-    + '<div class="farm-tool-m"><span>自动收菜</span><button class="switch-m' + (f.autoHarvest ? ' on' : '') + '" onclick="farmToggleAutoM()"></button></div>'
-    + '<div class="farm-tool-m"><span>自动种菜</span><select onchange="farmSetAutoPlantM(this.value)">' + plantOpts + '</select></div>'
-    + '<div class="farm-tool-m"><span>要种的种子</span><select onchange="setFarmSeedM(this.value)">' + seedOpts + '</select></div>'
-    + '</div>'
-    + '<div class="farm-plots-m">' + f.plots.map((p, i) => farmPlotHTMLM(p, i, now)).join('') + '</div>'
-    + '<div class="farm-inv-m">' + (ownedSeedIds.length ? ownedSeedIds.map(id => '<span>' + farmSeedOf(id).icon + ' ' + esc(farmSeedOf(id).name) + ' ×' + f.seeds[id] + '</span>').join('') : '<span>暂无种子</span>') + '</div>'
-    + (logs.length ? '<ul class="farm-log-m">' + logs.map(l => '<li>' + esc(l.text) + '</li>').join('') + '</ul>' : '');
-}
-function farmBuyOkMessage(q, pointsUsed){
-  if(pointsUsed > 0){
-    return '已购买 ' + q.seed.name + '种子 ×' + q.qty + '（使用 ' + pointsUsed + ' 积分兑换农场币，剩余 ' + q.leftover + ' 农场币）';
-  }
-  return '已购买 ' + q.seed.name + '种子 ×' + q.qty + '（花费 ' + q.cost + ' 农场币，剩余 ' + q.leftover + ' 农场币）';
-}
-function closeFarmPayerM(){
-  $('farmPayerDialog').classList.remove('show');
-  farmPayerM = null;
-}
-function renderFarmPayerM(){
-  if(!farmPayerM) return;
-  const q = farmPayerM.quote;
-  $('farmPayerInfoM').textContent = '需要 ' + q.pointsNeeded + ' 积分 · 缺少 ' + q.shortfall + ' 农场币 · 现有 ' + q.coins + ' 农场币';
-  const list = ((data && data.students) || []).slice();
-  $('farmPayerListM').innerHTML = list.length ? list.map(s => {
-    const poor = Number(s.score || 0) < q.pointsNeeded;
-    return '<button class="farm-payer-row-m" ' + (poor ? 'disabled ' : '') + 'onclick="confirmFarmPayerM(\'' + esc(String(s.id)) + '\')">'
-      + '<span>' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + '</span><b>' + scoreText(s.score) + ' 分</b></button>';
-  }).join('') : '<div class="empty">还没有学生</div>';
-}
-async function farmBuySeedM(seedId, qty){
-  if(busy) return;
-  const f = normalizeFarm(data && data.farm);
-  const q = farmSeedQuote(f, seedId, qty);
-  if(!q.ok){ toast(q.error); return; }
-  if(q.pointsNeeded <= 0){
-    await farmOpM('buySeed', { seedId:seedId, qty:qty }, farmBuyOkMessage(q, 0));
-    if($('sheet').classList.contains('show')) renderSheet();
-    return;
-  }
-  if(!(data.students || []).length){ toast('农场币不足，请先在电脑端添加学生'); return; }
-  farmPayerM = { seedId:seedId, qty:qty, quote:q };
-  renderFarmPayerM();
-  $('farmPayerDialog').classList.add('show');
-}
-async function confirmFarmPayerM(sid){
-  if(busy || !farmPayerM) return;
-  const s = findStudentM(sid);
-  if(!s) return;
-  const q = farmPayerM.quote;
-  if(Number(s.score || 0) < q.pointsNeeded){
-    toast('「' + s.name + '」积分不足，需要 ' + q.pointsNeeded + ' 分');
-    return;
-  }
-  const payload = { seedId:farmPayerM.seedId, qty:farmPayerM.qty, studentId:s.id };
-  const ok = await farmOpM('buySeed', payload, farmBuyOkMessage(q, q.pointsNeeded));
-  if(ok){
-    closeFarmPayerM();
-    if($('sheet').classList.contains('show')) renderSheet();
-  }
-}
-async function farmToggleAutoM(){
-  if(busy) return;
-  const f = normalizeFarm(data && data.farm);
-  const v = !f.autoHarvest;
-  await farmOpM('autoHarvest', { value:v }, v ? '已开启自动收菜' : '已关闭自动收菜');
-  if($('sheet').classList.contains('show')) renderSheet();
-}
-async function farmSetAutoPlantM(seedId){
-  if(busy) return;
-  const sd = farmSeedOf(seedId);
-  await farmOpM('autoPlant', { seedId:String(seedId || '') }, sd ? ('已设置自动种菜：' + sd.name) : '已关闭自动种菜');
-  if($('sheet').classList.contains('show')) renderSheet();
-}
-async function farmMinePlotClickM(idx){
-  if(busy) return;
-  const now = nowMs();
-  const f = normalizeFarm(data && data.farm);
-  const p = f.plots[idx];
-  if(!p){
-    const owned = FARM_SEEDS.map(sd => sd.id).filter(id => Number(f.seeds[id] || 0) > 0);
-    if(!farmSeedM || !Number(f.seeds[farmSeedM] || 0)) farmSeedM = owned[0] || '';
-    if(!farmSeedM){ toast('还没有种子，请到种子商店购买'); return; }
-    const sd = farmSeedOf(farmSeedM);
-    await farmOpM('plant', { plotIdx:idx, seedId:farmSeedM }, '已种下 ' + sd.name + '种子');
-    if($('sheet').classList.contains('show')) renderSheet();
-    return;
-  }
-  const sd = farmSeedOf(p.seed);
-  if(!farmPlotRipe(p, now)){ toast('还在生长，剩 ' + farmFormatRemain(p.plantedAt + sd.growMs - now)); return; }
-  await farmOpM('harvest', { plotIdx:idx }, '已收获 ' + sd.name + ' +' + farmHarvestValue(p) + ' 农场币');
-  if($('sheet').classList.contains('show')) renderSheet();
+  const cards = items.map(it => {
+    const entry = zooPetEntry(students, it.ownerId, it.petId);
+    if(!entry) return '';
+    const s = entry.owner, p = entry.pet;
+    const k = petKindOf(p.kind);
+    const coins = Math.max(0, Math.floor(petNum(it.coins, 0)));
+    const visits = Math.max(coins, Math.floor(petNum(it.visits, coins)));
+    return '<div class="zoo-card-m" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(String(p.id)) + '" onclick="openPetDetailM(this.dataset.sid,this.dataset.pid)">'
+      + '<div class="zoo-card-head-m"><div class="zoo-av-m">' + petSvg(p.kind, 38) + '</div><div class="zoo-who-m"><b>' + esc(k.name) + '</b><span>' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + '</span></div></div>'
+      + '<div class="zoo-coin-m"><svg class="mi"><use href="#mi-coin"></use></svg>已赚金币 <b>' + coins + '</b></div>'
+      + '<div class="zoo-meta-m"><svg class="mi"><use href="#mi-visitor"></use></svg>游客参观 ' + visits + ' 次<span>·</span>下次 +1 金币 ' + esc(petFormatRemain(zooRemainingMs(it, now))) + '</div>'
+      + '<div class="zoo-actions-m">'
+      + (coins >= 1 ? '<button class="primary" onclick="event.stopPropagation();mobileZooExchangeM(\'' + esc(String(s.id)) + '\',\'' + esc(String(p.id)) + '\').then(ok=>{if(ok&&$(\'sheet\').classList.contains(\'show\'))renderSheet();})"><svg class="mi"><use href="#mi-coin"></use></svg>兑换 ' + coins + ' 积分</button>' : '')
+      + '<button onclick="event.stopPropagation();mobileZooRemoveM(\'' + esc(String(s.id)) + '\',\'' + esc(String(p.id)) + '\').then(ok=>{if(ok&&$(\'sheet\').classList.contains(\'show\'))renderSheet();})">接回</button>'
+      + '</div></div>';
+  }).join('');
+  $('sheetBody').innerHTML = summary + cards;
 }
 
 /* ================= 手机端宠物商店 ================= */
 function renderPetShopM(){
   const entries = allAlivePetEntriesM();
   if(!entries.length){ $('sheetBody').innerHTML = '<div class="empty">还没有存活的宠物</div>'; return; }
-  const legend = '<div class="farm-note-m">💊 治愈/生命+30/强化+5（上限30） · 🛡️ 生命消耗-25% · 🧸 每小时亲密+1 · 🥣 加分存粮，饥饿低于25自动吃</div>';
+  const si = id => PET_SHOP_ITEMS.find(x => x.id === id).icon;
+  const legend = '<div class="zoo-meta-m" style="margin:0 2px 8px">' + si('medicine') + ' 治愈/生命+30/强化+5（上限30） · ' + si('armor') + ' 生命消耗-25% · ' + si('toy') + ' 每小时亲密+1 · ' + si('trough') + ' 加分存粮，饥饿低于25自动吃</div>';
   $('sheetBody').innerHTML = legend + entries.map(({s, p}) => {
     const k = petKindOf(p.kind);
     const items = PET_SHOP_ITEMS.map(it => {
@@ -2589,6 +2262,16 @@ async function petShopBuyM(sid, pid, itemId){
 /* ================= 手机端宠物 PK ================= */
 let petPkM = { a:'', b:'', result:'' };
 function petPkKeyM(s, p){ return String(s.id) + '|' + String(p.id); }
+function allAlivePetEntriesM(){
+  const now = nowMs();
+  const out = [];
+  ((data && data.students) || []).forEach(s => {
+    normalizePets(s.pets).map(p => evolvePet(p, now)).forEach(p => {
+      if(!p.dead) out.push({ s:s, p:p });
+    });
+  });
+  return out;
+}
 function petPkEntryM(key){
   const raw = String(key || '');
   const pos = raw.indexOf('|');
@@ -2656,8 +2339,8 @@ function renderHolidayListM(){
   const box = $('holListM');
   if(!box) return;
   const list = normalizeHolidays(data && data.holidays);
-  if(!list.length){ box.innerHTML = '<div class="farm-note-m" style="margin:0">暂无节假日</div>'; return; }
-  box.innerHTML = list.map(h => '<div class="holiday-item-m"><b>' + esc(h.name) + '</b><span>' + esc(h.start) + ' 至 ' + esc(h.end) + '</span><button title="删除" onclick="mobileDeleteHoliday(\'' + esc(h.id) + '\')">✕</button></div>').join('');
+  if(!list.length){ box.innerHTML = '<div class="zoo-meta-m" style="margin:0">暂无节假日</div>'; return; }
+  box.innerHTML = list.map(h => '<div class="holiday-item-m"><b>' + esc(h.name) + '</b><span>' + esc(h.start) + ' 至 ' + esc(h.end) + '</span><button title="删除" onclick="mobileDeleteHoliday(\'' + esc(h.id) + '\')"><svg class="mi"><use href="#mi-x"></use></svg></button></div>').join('');
 }
 async function mobileSaveHolidays(list){
   if(busy) return false;
@@ -2704,7 +2387,7 @@ function askDelete(rid){
   if(!rec) return;
   if(rec.kind === 'undo' || rec.kind === 'redo'){ toast('撤销/恢复记录不能删除'); return; }
   if(rec.undone){ toast('已撤销的记录不能删除'); return; }
-  if(rec.kind === 'shop' || rec.locked){ toast(rec.kind === 'pet' ? '领养宠物的记录不能删除' : '积分商店消费记录不能删除，避免刷分'); return; }
+  if(rec.kind === 'shop' || rec.locked){ toast(rec.kind === 'pet' ? '领养宠物的记录不能删除' : rec.kind === 'zoo' ? '动物园兑换记录不能删除' : '积分商店消费记录不能删除'); return; }
   const isPick = rec.kind === 'pick';
   const isNeg = !isPick && Number(rec.delta) < 0;
   if(!isPick && !isNeg){
@@ -2739,16 +2422,35 @@ document.addEventListener('click', e => {
   if(!e.target.closest('.fab-wrap') && $('fabItems').classList.contains('show')) toggleFab();
 });
 
-(async function init(){
+setInterval(() => {
+  try{
+    if(!data) return;
+    if($('sheet').classList.contains('show') && $('sheet').dataset.kind === 'zoo') renderSheet();
+    if($('petDetailDialog').classList.contains('show') && petDetailM) openPetDetailM(petDetailM.sid, petDetailM.pid);
+  }catch(e){}
+}, 10000);
+let initRetryTimer = null;
+let initOfflineWarned = false;
+async function initApp(){
   if(!token){ $('auth').classList.remove('hide'); return; }
+  if(initRetryTimer){ clearTimeout(initRetryTimer); initRetryTimer = null; }
+  $('auth').classList.add('hide'); $('app').classList.remove('hide');
   try{
     const meBody = await api('/api/me');
-    me = meBody;
+    me = meBody; initOfflineWarned = false;
+    try{ localStorage.setItem('csm_me', JSON.stringify(me)); }catch(e){}
     await enterApp();
   }catch(err){
-    if(token){ logout(true); }
+    if(err && err.status === 401){ logout(true); return; }
+    try{ const cached = JSON.parse(localStorage.getItem('csm_me') || 'null'); if(cached && cached.name) me = cached; }catch(e){}
+    $('userName').textContent = (me && me.name) || '老师';
+    $('syncDot').classList.add('off');
+    $('syncText').textContent = '等待网络重连…';
+    if(!initOfflineWarned){ initOfflineWarned = true; toast('网络不稳定，已保留登录状态，正在重试…'); }
+    initRetryTimer = setTimeout(() => { initRetryTimer = null; if(token) initApp(); }, 4000);
   }
-})();
+}
+initApp();
 </script>
 </body>
 </html>
