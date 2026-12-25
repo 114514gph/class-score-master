@@ -32,12 +32,13 @@ function readConfig(){
       autoUpdate: data.autoUpdate !== false,
       netAccelHosts: data.netAccelHosts === true,
       cloudToken: typeof data.cloudToken === 'string' ? data.cloudToken : '',
+      cloudMe: (data.cloudMe && typeof data.cloudMe === 'object' && data.cloudMe.name) ? { name:String(data.cloudMe.name), role:String(data.cloudMe.role || 'teacher'), isAdmin: !!data.cloudMe.isAdmin } : null,
       floatSize: Math.min(1.5, Math.max(0.75, Number(data.floatSize) || 1)),
       floatOpacity: Math.min(100, Math.max(40, Number(data.floatOpacity) || 100)),
       autoStart: data.autoStart === true
     };
   }catch(e){
-    return { floatVisible: true, netAccel: true, autoUpdate: true, netAccelHosts: false, cloudToken: '', floatSize: 1, floatOpacity: 100, autoStart: false };
+    return { floatVisible: true, netAccel: true, autoUpdate: true, netAccelHosts: false, cloudToken: '', cloudMe: null, floatSize: 1, floatOpacity: 100, autoStart: false };
   }
 }
 function writeConfig(patch){
