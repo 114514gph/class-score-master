@@ -565,11 +565,14 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.13.0） =====
- * 宠物可送进全班共用的动物园；每满 2 小时，人机游客参观一次并留下 1 金币。
- * 金币按整数累计，点宠物可查看并兑换成该学生积分（1 金币 = 1 积分）。
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.14.0） =====
+ * 宠物可送进全班共用的动物园；每分钟有 1 位人机游客参观并积攒 1/180 金币，
+ * 每满 3 小时（180 分钟）整币 +1；整币可兑换成该学生积分（1 金币 = 1 积分）。
  */
-const ZOO_COIN_PERIOD_MS = 2 * 60 * 60 * 1000;
+const ZOO_COIN_PERIOD_MS = 3 * 60 * 60 * 1000;
+const ZOO_MINUTE_MS = 60 * 1000;
+const ZOO_MINUTES_PER_COIN = ZOO_COIN_PERIOD_MS / ZOO_MINUTE_MS;
+const ZOO_VISITOR_PER_MINUTE = 1;
 const ZOO_COIN_MAX = 999999;
 function zooKeyOf(ownerId, petId){ return String(ownerId) + '|' + String(petId); }
 function emptyZoo(){ return { items: [] }; }
@@ -589,8 +592,9 @@ function normalizeZoo(raw){
     const since = Math.max(0, Math.floor(petNum(it.since, 0)));
     const lastTickAt = Math.max(since, Math.floor(petNum(it.lastTickAt, since) || since));
     const coins = Math.max(0, Math.floor(petNum(it.coins, 0)));
-    const visits = Math.max(coins, Math.floor(petNum(it.visits, coins)));
-    z.items.push({ ownerId: ownerId, petId: petId, since: since, lastTickAt: lastTickAt, coins: coins, visits: visits });
+    const coinMin = ((Math.floor(petNum(it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
+    const visits = Math.max(0, Math.floor(petNum(it.visits, 0)));
+    z.items.push({ ownerId: ownerId, petId: petId, since: since, lastTickAt: lastTickAt, coins: coins, coinMin: coinMin, visits: visits });
   });
   return z;
 }
@@ -625,14 +629,17 @@ function zooTickOne(it, now){
   if(!it || typeof it !== 'object') return false;
   if(!(Number(it.lastTickAt) > 0)) it.lastTickAt = Math.max(0, petNum(it.since, 0)) || now;
   const elapsed = now - Number(it.lastTickAt || 0);
-  if(!(elapsed >= ZOO_COIN_PERIOD_MS)) return false;
-  const n = Math.floor(elapsed / ZOO_COIN_PERIOD_MS);
+  if(!(elapsed >= ZOO_MINUTE_MS)) return false;
+  const n = Math.floor(elapsed / ZOO_MINUTE_MS);
   if(n <= 0) return false;
-  const cur = Math.max(0, Math.floor(petNum(it.coins, 0)));
-  const add = Math.min(n, Math.max(0, ZOO_COIN_MAX - cur));
-  it.coins = cur + add;
-  it.visits = Math.max(Number(it.visits) || 0, cur) + n;
-  it.lastTickAt = Number(it.lastTickAt || 0) + n * ZOO_COIN_PERIOD_MS;
+  const curCoins = Math.max(0, Math.floor(petNum(it.coins, 0)));
+  const curMin = ((Math.floor(petNum(it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
+  const totalMin = curMin + n;
+  const add = Math.floor(totalMin / ZOO_MINUTES_PER_COIN);
+  it.coins = Math.min(ZOO_COIN_MAX, curCoins + add);
+  it.coinMin = totalMin % ZOO_MINUTES_PER_COIN;
+  it.visits = Math.min(999999999, Math.max(0, Math.floor(petNum(it.visits, 0))) + n * ZOO_VISITOR_PER_MINUTE);
+  it.lastTickAt = Number(it.lastTickAt || 0) + n * ZOO_MINUTE_MS;
   return true;
 }
 function zooTickAll(zoo, students, now, rng){
@@ -645,10 +652,24 @@ function zooTickAll(zoo, students, now, rng){
 }
 function zooRemainingMs(it, now){
   const t = now || Date.now();
-  const last = Number(it && it.lastTickAt) > 0 ? Number(it.lastTickAt) : (Number(it && it.since) || t);
+  const last = Number(it && it.lastTickAt) > 0 ? Number(it && it.lastTickAt) : (Number(it && it.since) || t);
+  const coinMin = ((Math.floor(petNum(it && it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
   const elapsed = Math.max(0, t - last);
-  return Math.max(0, ZOO_COIN_PERIOD_MS - (elapsed % ZOO_COIN_PERIOD_MS));
+  const fracMs = elapsed % ZOO_MINUTE_MS;
+  return Math.max(0, (ZOO_MINUTES_PER_COIN - coinMin) * ZOO_MINUTE_MS - fracMs);
 }
+function zooWholeCoins(it){ return Math.max(0, Math.floor(petNum(it && it.coins, 0))); }
+function zooCoinTotal(it){
+  const whole = zooWholeCoins(it);
+  const mins = ((Math.floor(petNum(it && it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
+  return whole + mins / ZOO_MINUTES_PER_COIN;
+}
+function zooCoinValueText(v){
+  const n = Math.max(0, Number(v) || 0);
+  if(Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+  return n.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+}
+function zooCoinText(it){ return zooCoinValueText(zooCoinTotal(it)); }
 function zooVisibleItems(zoo, students, now){
   const z = normalizeZoo(zoo);
   zooTickAll(z, students, now || Date.now(), null);
@@ -670,7 +691,7 @@ function zooPlacePet(zoo, students, ownerId, petId, now){
   if(!entry) return { ok:false, error:'没有找到这只存活的宠物' };
   const key = zooKeyOf(ownerId, petId);
   if(zoo.items.some(it => zooKeyOf(it.ownerId, it.petId) === key)) return { ok:true, already:true, msg:'这只宠物已经在动物园里了' };
-  zoo.items.push({ ownerId:String(ownerId), petId:String(petId), since:t, lastTickAt:t, coins:0, visits:0 });
+  zoo.items.push({ ownerId:String(ownerId), petId:String(petId), since:t, lastTickAt:t, coins:0, coinMin:0, visits:0 });
   return { ok:true, msg:'已把宠物送进动物园' };
 }
 function zooRemovePet(zoo, students, ownerId, petId){
@@ -686,7 +707,7 @@ function zooRemovePet(zoo, students, ownerId, petId){
 function zooExchangeable(it){
   return !!it && Number.isInteger(Number(it.coins)) && Number(it.coins) >= 1;
 }
-/* 兑换：清洗到当前时间，仅当金币为整数且至少 1 枚时，把全部金币加到对应学生积分。 */
+/* 兑换：清洗到当前时间，按整金币兑换（1 金币 = 1 积分），不足 1 金币的进度保留。 */
 function zooExchangeForStudent(zoo, students, ownerId, petId, now){
   if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
   const t = now || Date.now();
@@ -697,7 +718,7 @@ function zooExchangeForStudent(zoo, students, ownerId, petId, now){
   const entry = zooPetEntry(students, ownerId, petId);
   if(!entry) return { ok:false, error:'这只宠物已经离开了' };
   const coins = Math.floor(petNum(it.coins, 0));
-  if(!zooExchangeable(it) || coins < 1) return { ok:false, error:'金币还没攒成整数，暂时不能兑换' };
+  if(!zooExchangeable(it) || coins < 1) return { ok:false, error:'金币还没攒满 1 枚，暂时不能兑换' };
   it.coins = 0;
   entry.owner.score = petRound1(petNum(entry.owner.score, 0) + coins);
   feedPets(entry.owner, coins, t);
