@@ -654,6 +654,8 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 .pet-bar i em{display:block;height:100%;border-radius:99px}
 .pet-bar.hp em{background:#f06a6a}.pet-bar.hunger em{background:#f5a524}.pet-bar.love em{background:#a855f7}
 .pet-dead-tip{font-size:.56rem;color:var(--muted);text-align:center;line-height:1.35}
+.pet-age-line{font-size:.64rem;color:var(--muted);line-height:1.5;margin:.15rem 0 .35rem}
+.pet-age-line b{color:var(--accent-hover)}
 .pet-add{flex:none;min-width:6rem;border:1px dashed var(--accent-line);border-radius:.9rem;background:#fbf9ff;color:var(--accent-hover);font-size:.7rem;font-weight:800;cursor:pointer;padding:.4rem .55rem;line-height:1.45}
 .pet-add:hover{background:#f3edff}
 .pet-add:disabled{opacity:.55;cursor:default}
@@ -663,8 +665,8 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 .pet-grid::-webkit-scrollbar-thumb{background:#c9bee0;border-radius:3px}
 .pet-pick{border:1px solid var(--line);border-radius:.8rem;background:#fff;padding:.45rem .2rem .35rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;cursor:pointer;font-size:.68rem;font-weight:700;color:var(--text-2)}
 .pet-pick:hover{border-color:var(--accent-line);background:#faf6ff}
-.pet-mini{position:absolute;left:.45rem;top:.45rem;width:26px;height:26px;border-radius:50%;overflow:hidden;background:#f3edff;border:1px solid #fff;box-shadow:0 1px 4px rgba(76,29,149,.18);z-index:3}
-.pet-mini svg{display:block;width:100%;height:100%}
+.pet-mini{position:absolute;left:.45rem;top:.45rem;width:26px;height:26px;border-radius:50%;overflow:hidden;background:#f3edff;border:1px solid #fff;box-shadow:0 1px 4px rgba(76,29,149,.18);z-index:3;display:flex;align-items:center;justify-content:center}
+.pet-mini svg{display:block}
 
 /* 2.8.0 多选批量加扣分 + 撤销恢复 */
 .multi-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:.8rem;padding:.5rem .7rem;margin-bottom:.75rem;font-size:.8rem}
@@ -672,8 +674,9 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 .multi-bar .mb-count{font-weight:700;color:var(--accent-hover)}
 .multi-bar .multi-score{width:5.2rem;text-align:center;padding:.28rem .4rem}
 .student.selected{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
-.student .multi-check{position:absolute;top:.35rem;left:.35rem;width:1.3rem;height:1.3rem;border-radius:.42rem;border:1.5px solid var(--accent-line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:#fff;font-weight:900;z-index:2;line-height:1}
-.student.selected .multi-check{background:var(--accent);border-color:var(--accent)}
+.student .multi-check{position:absolute;top:.35rem;left:.35rem;width:1.3rem;height:1.3rem;border-radius:.42rem;border:1.5px solid var(--accent-line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:#fff;font-weight:900;z-index:6;line-height:1;transition:background .12s,border-color .12s,box-shadow .12s}
+.student .multi-check svg{width:.92rem;height:.92rem;display:block;stroke-width:2.4}
+.student.selected .multi-check{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,58,237,.2)}
 .record.undone{opacity:.55}
 .record.undone .rec-item{text-decoration:line-through}
 .record.undo .rec-tag,.record.redo .rec-tag{background:#ede9fe;color:#6d28d9}
@@ -704,7 +707,7 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 .pet-attr span{font-size:.6rem;color:var(--muted)}
 .pet-detail-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem}
 .pet-detail-head .pet-avatar{width:78px;height:78px;flex:none}
-.pet-detail-head .pet-avatar svg{width:78px;height:78px}
+.pet-detail-head .pet-avatar svg{display:block}
 .pet-detail-name{font-size:1.08rem;font-weight:900}
 .pet-detail-sub{font-size:.72rem;color:var(--muted);margin-top:.15rem}
 .pet-detail-bars{display:flex;flex-direction:column;gap:.3rem;margin:.55rem 0}
@@ -780,7 +783,7 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
 .zoo-card:hover{border-color:var(--accent-line);box-shadow:0 3px 12px rgba(124,58,237,.08)}
 .zoo-card-head{display:flex;align-items:center;gap:.5rem}
 .zoo-avatar{width:48px;height:48px;flex:none;border-radius:.7rem;background:#f7f3ff;display:flex;align-items:center;justify-content:center}
-.zoo-avatar svg{width:42px;height:42px;display:block}
+.zoo-avatar svg{display:block}
 .zoo-who{flex:1;min-width:0}
 .zoo-who b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zoo-who span{display:block;font-size:.68rem;color:var(--muted);margin-top:.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2236,9 +2239,9 @@ function renderStudents(){
   grid.innerHTML = list.map(s => {
     const medalIdx = (state.sortByScore && hasScores) ? topIds.indexOf(s.id) : -1;
     const medal = medalIdx >= 0 ? '<span class="medal top' + (medalIdx+1) + '" title="积分第' + (medalIdx+1) + '名">' + icon('star') + '</span>' : '';
-    const alivePets = normalizePets(s.pets).filter(p => !p.dead);
-    const petMini = alivePets.length
-      ? '<span class="pet-mini" title="' + alivePets.length + ' 只宠物">' + petSvg(alivePets[0].kind, 26) + '</span>'
+    const alivePets = normalizePets(s.pets).map(p => evolvePet(p, nowMs())).filter(p => !p.dead);
+    const petMini = (!multiMode && alivePets.length)
+      ? '<span class="pet-mini" title="' + alivePets.length + ' 只宠物">' + petSvgFor(alivePets[0], 24) + '</span>'
       : '';
     const selected = multiMode && multiSelected.has(s.id);
     return '<div class="student' + (selected ? ' selected' : '') + '" data-sid="' + esc(String(s.id)) + '" style="--sc:' + avatarStripOf(s) + '" onclick="handleStudentClick(this,event)">'
@@ -4119,7 +4122,7 @@ function petSvg(id, size){
 const PET_PHRASES = {
   feed: ['真好吃！谢谢你～', '谢谢你喂我！', '嘿嘿，吃饱啦！', '最喜欢你啦！', '美味！'],
   sad: ['呜呜…我不开心', '陪我玩一会儿嘛…', '我有点难过…', '要加分才能哄好我…'],
-  sick: ['我生病了…快喂我…', '好难受，两天内要喂我哦', '咳咳…我需要食物'],
+  sick: ['我生病了…快喂我…', '生命值掉光就会离开，快喂我', '咳咳…我需要食物'],
   hungry: ['肚子好饿…', '快给我吃的嘛～', '我快饿扁了…']
 };
 
@@ -4252,13 +4255,15 @@ function petAddActiveMs(from, activeMs, holidays){
 }
 
 /* ===== 宠物养成引擎（电脑端 / 云端 Worker / 手机端共用同一套规则） =====
- * 生命值 hp：饥饿值归零后开始下降，归零死亡。
+ * 生命值 hp：生病后持续下降（每 hpMin 分钟掉 1 点，亲密越高掉得越慢，整条生命值约 33~133 有效小时耗尽）；
+ *           生命值归零立即死亡（不再等待生病死亡倒计时）。
  * 饥饿值 hunger：喂食（加分）后 30 分钟（有效时间）开始下降；亲密值越高掉得越慢。
  * 亲密值 intimacy：加分 +(分值×2，最少 1，最多 20)；越高饥饿 / 生命掉得越慢；玩具每小时 +1。
  * 加分 = 喂食：所有存活的宠物都吃饱、心情变开心，生病也会痊愈；有食物槽时还会存粮。
  * 扣分 = 伤心：亲密下降；未喂食期间累计扣分满 10 分 → 生病。
- * 生病后 48 小时（有效时间）内没有喂食 → 死亡；饥饿值归零也会生病。
- * 死亡后 3 天（有效时间）内该学生不能重新领养。
+ * 年龄：每只宠物记录出生时间 bornAt，按有效时间依次经历 幼年 → 成年 → 中年 → 老年 → 离世；
+ *       图标随成长先变大，进入老年后逐渐变小；自然寿命 20 个有效天。
+ * 死亡：生命值归零或自然寿终时立即死亡；死亡后 3 天（有效时间）内该学生不能重新领养。
  * 领养扣 15 积分，积分不够可以扣成负数。
  * 周末、周日与后台配置的节假日：以上计时全部暂停。
  */
@@ -4268,7 +4273,14 @@ var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_BUY_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_REPLACE_COST = 5;
 var PET_ABANDON_COST = 2;
-var PET_SICK_DEATH = 2 * 24 * 3600 * 1000;
+var PET_DAY_MS = 24 * 3600 * 1000;
+var PET_STAGES = [
+  { id:'baby', name:'幼年', until: 2 * PET_DAY_MS, scaleFrom: 0.56, scaleTo: 0.72 },
+  { id:'adult', name:'成年', until: 7 * PET_DAY_MS, scaleFrom: 0.74, scaleTo: 0.86 },
+  { id:'middle', name:'中年', until: 13 * PET_DAY_MS, scaleFrom: 0.88, scaleTo: 1.00 },
+  { id:'old', name:'老年', until: 20 * PET_DAY_MS, scaleFrom: 1.00, scaleTo: 0.60 }
+];
+var PET_LIFESPAN_MS = PET_STAGES[PET_STAGES.length - 1].until;
 var PET_HUNGER_GRACE = 30 * 60 * 1000;
 var PET_SAD_SICK_POINTS = 10;
 var PET_ENHANCE_MAX = 30;
@@ -4308,6 +4320,73 @@ function petEquipText(p){
   return parts.join(' · ');
 }
 
+/* 出生时间：旧数据没有 bornAt 时按 adoptedAt / lastTickAt 回退，避免升级后老宠物直接老死 */
+function petBornAt(p){
+  const b = petNum(p && p.bornAt, 0);
+  if(b > 0) return b;
+  const a = petNum(p && p.adoptedAt, 0);
+  const t = petNum(p && p.lastTickAt, 0);
+  return Math.max(0, Math.max(t, a) || a);
+}
+/* 年龄与成长阶段：按有效时间（周末 / 节假日暂停）推进，图标缩放先变大、老年后再变小 */
+function petAgeInfo(p, now){
+  const t = Number(now) || Date.now();
+  const bornAt = petBornAt(p);
+  const ageMs = bornAt > 0 ? Math.max(0, petActiveMs(bornAt, t, petHolidayList())) : 0;
+  let idx = PET_STAGES.length - 1;
+  for(let i = 0; i < PET_STAGES.length; i++){
+    if(ageMs < PET_STAGES[i].until){ idx = i; break; }
+  }
+  const stage = PET_STAGES[idx];
+  const prevUntil = idx > 0 ? PET_STAGES[idx - 1].until : 0;
+  const span = Math.max(1, stage.until - prevUntil);
+  const progress = Math.max(0, Math.min(1, (ageMs - prevUntil) / span));
+  const rawScale = stage.scaleFrom + (stage.scaleTo - stage.scaleFrom) * progress;
+  const dead = !!(p && p.dead);
+  return {
+    stage: stage.id, name: stage.name, index: idx,
+    bornAt: bornAt, ageMs: ageMs, progress: progress,
+    remainMs: Math.max(0, stage.until - ageMs),
+    toNextMs: Math.max(0, stage.until - ageMs),
+    toDeathMs: Math.max(0, PET_LIFESPAN_MS - ageMs),
+    scale: dead ? Math.max(0.5, Math.min(rawScale, 0.6)) : rawScale,
+    dead: dead
+  };
+}
+function petStageName(p, now){ return petAgeInfo(p, now).name; }
+function petIconScale(p, now){ return petAgeInfo(p, now).scale; }
+function petIconSize(p, base, now){
+  const b = Number(base) || 24;
+  return Math.max(10, Math.round(b * petIconScale(p, now)));
+}
+function petSvgFor(p, base, now){
+  return petSvg(p && p.kind, petIconSize(p, base, now === undefined ? nowMs() : now));
+}
+function petBirthText(p){
+  const ms = petBornAt(p);
+  if(!(ms > 0)) return '未知';
+  const d = new Date(ms + 8 * 3600 * 1000);
+  const p2 = n => (n < 10 ? '0' : '') + n;
+  return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
+}
+function petFormatAge(ms){
+  const totalMin = Math.max(0, Math.floor((Number(ms) || 0) / 60000));
+  if(totalMin < 1) return '不到 1 分钟';
+  const d = Math.floor(totalMin / 1440);
+  const h = Math.floor((totalMin % 1440) / 60);
+  const m = totalMin % 60;
+  if(d > 0) return d + ' 天 ' + h + ' 小时';
+  if(h > 0) return h + ' 小时 ' + m + ' 分钟';
+  return m + ' 分钟';
+}
+function petAgeLineHTML(p, now){
+  const age = petAgeInfo(p, now);
+  const birth = petBirthText(p);
+  if(p && p.dead) return '<div class="pet-age-line">出生 ' + esc(birth) + ' · ' + esc(age.name) + ' · 已离开</div>';
+  const nextName = age.index < PET_STAGES.length - 1 ? PET_STAGES[age.index + 1].name : '自然离世';
+  return '<div class="pet-age-line">出生 ' + esc(birth) + ' · <b>' + esc(age.name) + '</b> · 已出生 ' + esc(petFormatAge(age.ageMs)) + ' · 距' + esc(nextName) + ' ' + esc(petFormatAge(age.toNextMs)) + '</div>';
+}
+
 function normalizePet(p){
   if(!p || typeof p !== 'object') return null;
   const adoptedAt = petNum(p.adoptedAt, 0) || 0;
@@ -4316,6 +4395,7 @@ function normalizePet(p){
     kind: String(p.kind || 'cat'),
     name: String(p.name || '').slice(0, 12),
     adoptedAt: adoptedAt,
+    bornAt: petNum(p.bornAt, 0),
     lastFedAt: petNum(p.lastFedAt, adoptedAt) || adoptedAt,
     lastPetAt: petNum(p.lastPetAt, 0),
     lastTickAt: petNum(p.lastTickAt, adoptedAt) || adoptedAt,
@@ -4338,14 +4418,30 @@ function normalizePets(arr){
   return Array.isArray(arr) ? arr.map(normalizePet).filter(Boolean) : [];
 }
 
-/* 纯函数：按有效经过时间推进一只宠物的饥饿 / 生命 / 生病 / 死亡（不修改原对象） */
+/* 纯函数：按有效经过时间推进一只宠物的饥饿 / 生命 / 生病 / 年龄 / 死亡（不修改原对象） */
 function evolvePet(p, now){
   const q = normalizePet(p);
   if(!q) return null;
+  /* 旧数据没有 bornAt：按已同步的 lastTickAt / adoptedAt 作为成长起点，不会直接按很久以前领养时间老死 */
+  if(!(petNum(q.bornAt, 0) > 0)) q.bornAt = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0)) || now;
   if(q.dead) return q;
+  /* 生命值已经为 0 的宠物直接死亡，不等待任何倒计时 */
+  if(petNum(q.hp, 100) <= 0){
+    q.dead = true;
+    q.deadAt = petNum(q.deadAt, 0) || petNum(q.sickAt, 0) || petNum(q.lastTickAt, 0) || now;
+    q.hp = 0; q.sick = false; q.sickAt = 0;
+    return q;
+  }
+  const holidays = petHolidayList();
+  /* 已满 20 个有效天：寿终立即死亡（不依赖新 tick） */
+  if(petActiveMs(q.bornAt, now, holidays) >= PET_LIFESPAN_MS - 1e-6){
+    q.dead = true;
+    q.deadAt = petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now;
+    q.hp = 0; q.sick = false; q.sickAt = 0;
+    return q;
+  }
   const t = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0));
   if(!(now > t)) return q;
-  const holidays = petHolidayList();
   const A = petActiveMs(t, now, holidays);
   if(A <= 1e-6){ q.lastTickAt = now; return q; }
   const intimacy = petClamp(petNum(q.intimacy, 0), 0, 100);
@@ -4433,8 +4529,9 @@ function evolvePet(p, now){
   }
 
   if(zeroReached && !sick){ sick = true; sickAt = zeroReal || t; }
-  if(zeroReached && hp > 0){
-    const hpFrom = zeroReal || t;
+  /* 生病（饥饿归零或扣分满 10 分）后生命值持续下降，不再按生病时长单独判死 */
+  if(sick && hp > 0){
+    const hpFrom = Math.max(t, Math.min(now, sickAt || t));
     if(now > hpFrom){
       const hpActive = petActiveMs(hpFrom, now, holidays);
       if(hpActive > 0){
@@ -4446,17 +4543,19 @@ function evolvePet(p, now){
       }
     }
   }
-  if(sick && sickAt){
-    const sickActive = petActiveMs(sickAt, now, holidays);
-    if(sickActive >= PET_SICK_DEATH - 1e-6){
-      q.dead = true;
-      q.deadAt = petAddActiveMs(sickAt, PET_SICK_DEATH, holidays) || now;
-      hp = 0; sick = false;
-    }
+  let deadAtOut = 0;
+  if(hp <= 0){
+    deadAtOut = hpZeroReal || (sick ? (sickAt || t) : now) || now;
   }
-  if(!q.dead && hp <= 0){
+  /* 自然寿终：满 20 个有效天时生命值归零并立即死亡（如果生命值更早归零，取更早的时间） */
+  const ageActive = petActiveMs(q.bornAt, now, holidays);
+  if(ageActive >= PET_LIFESPAN_MS - 1e-6){
+    const oldAgeDeathAt = petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now;
+    if(!deadAtOut || oldAgeDeathAt < deadAtOut) deadAtOut = oldAgeDeathAt;
+  }
+  if(deadAtOut > 0){
     q.dead = true;
-    q.deadAt = hpZeroReal || now;
+    q.deadAt = deadAtOut;
     hp = 0; sick = false;
   }
   q.hunger = petRound1(petClamp(hunger, 0, 100));
@@ -4511,7 +4610,7 @@ function saddenPets(stu, delta, now){
 
 /* 冷却：宠物死亡 3 天（有效时间）内不能重新领养；花 5 积分更换宠物后 3 天内不能再买宠物 */
 function petAdoptBlock(stu, now){
-  const list = normalizePets(stu.pets);
+  const list = normalizePets(stu.pets).map(p => evolvePet(p, now));
   const holidays = petHolidayList();
   let deathRemain = 0, deathUntil = 0;
   list.forEach(p => {
@@ -4555,7 +4654,7 @@ function adoptPetForStudent(stu, kind, now, makeId, cost){
     id:'p' + now.toString(36) + (makeId ? makeId() : Math.random().toString(36).slice(2, 7)),
     kind:String(kind || 'cat'),
     name:'',
-    adoptedAt:now, lastFedAt:now, lastPetAt:0, lastTickAt:now,
+    adoptedAt:now, bornAt:now, lastFedAt:now, lastPetAt:0, lastTickAt:now,
     hp:100, hunger:100, intimacy:0, mood:'happy', sadPoints:0,
     sick:false, sickAt:0, dead:false, deadAt:0
   });
@@ -4693,10 +4792,11 @@ function normalizeZoo(raw){
 function zooFindStudent(students, ownerId){
   return (Array.isArray(students) ? students : []).find(s => String(s.id) === String(ownerId)) || null;
 }
-function zooPetEntry(students, ownerId, petId){
+function zooPetEntry(students, ownerId, petId, now){
   const owner = zooFindStudent(students, ownerId);
   if(!owner) return null;
-  const pet = normalizePets(owner.pets).find(p => String(p.id) === String(petId));
+  const t = now === undefined || now === null ? Date.now() : now;
+  const pet = normalizePets(owner.pets).map(p => evolvePet(p, t)).find(p => String(p.id) === String(petId));
   if(!pet || pet.dead) return null;
   return { owner: owner, pet: pet };
 }
@@ -4706,7 +4806,7 @@ function zooPrune(zoo, students, now){
   const before = zoo.items.length;
   zoo.items = zoo.items.filter(it => {
     if(!it || !zooKeyOf(it.ownerId, it.petId)) return false;
-    return !!zooPetEntry(students, it.ownerId, it.petId);
+    return !!zooPetEntry(students, it.ownerId, it.petId, now);
   });
   let changed = zoo.items.length !== before;
   zoo.items.forEach(it => {
@@ -4765,7 +4865,7 @@ function zooCoinText(it){ return zooCoinValueText(zooCoinTotal(it)); }
 function zooVisibleItems(zoo, students, now){
   const z = normalizeZoo(zoo);
   zooTickAll(z, students, now || Date.now(), null);
-  return z.items.filter(it => !!zooPetEntry(students, it.ownerId, it.petId));
+  return z.items.filter(it => !!zooPetEntry(students, it.ownerId, it.petId, now));
 }
 function zooView(zoo, students, now){
   return { items: zooVisibleItems(zoo, students, now || Date.now()) };
@@ -4779,7 +4879,7 @@ function zooPlacePet(zoo, students, ownerId, petId, now){
   if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
   const t = now || Date.now();
   zooTickAll(zoo, students, t, null);
-  const entry = zooPetEntry(students, ownerId, petId);
+  const entry = zooPetEntry(students, ownerId, petId, t);
   if(!entry) return { ok:false, error:'没有找到这只存活的宠物' };
   const key = zooKeyOf(ownerId, petId);
   if(zoo.items.some(it => zooKeyOf(it.ownerId, it.petId) === key)) return { ok:true, already:true, msg:'这只宠物已经在动物园里了' };
@@ -4807,7 +4907,7 @@ function zooExchangeForStudent(zoo, students, ownerId, petId, now){
   const key = zooKeyOf(ownerId, petId);
   const it = zoo.items.find(x => zooKeyOf(x.ownerId, x.petId) === key);
   if(!it) return { ok:false, error:'宠物不在动物园里' };
-  const entry = zooPetEntry(students, ownerId, petId);
+  const entry = zooPetEntry(students, ownerId, petId, t);
   if(!entry) return { ok:false, error:'这只宠物已经离开了' };
   const coins = Math.floor(petNum(it.coins, 0));
   if(!zooExchangeable(it) || coins < 1) return { ok:false, error:'金币还没攒满 1 枚，暂时不能兑换' };
@@ -4850,29 +4950,26 @@ function petDeadTip(s, now){
   if(block.reason === 'death') return '已离开，' + petFormatRemain(block.remainMs) + '后可重新领养';
   return '已离开，现在可以重新领养';
 }
-function petSickLeft(p, now){
-  const passed = petActiveMs(petNum(p.sickAt, now) || now, now, petHolidayList());
-  return Math.max(0, PET_SICK_DEATH - passed);
-}
 function petCardHTML(s, p, now){
   const st = petStatusOf(p);
   const k = petKindOf(p.kind);
   const trait = petTraitText(p.kind);
+  const age = petAgeInfo(p, now);
   const inZoo = petInZoo(s, p);
   let tail = '';
   if(st === 'dead'){
     tail = '<div class="pet-dead-tip">' + esc(petDeadTip(s, now)) + '</div>';
   }else if(st === 'sick'){
-    tail = '<div class="pet-dead-tip" style="color:var(--red)">快喂食！还剩 ' + petFormatRemain(petSickLeft(p, now)) + '</div>';
+    tail = '<div class="pet-dead-tip" style="color:var(--red)">快喂食！生命值归零会直接离开</div>';
   }else{
     const gear = petEquipText(p);
     tail = gear ? '<div class="pet-gear-line">' + esc(gear) + '</div>' : '';
   }
   return '<div class="pet-card" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '" onclick="openPetDetail(this.dataset.sid, this.dataset.pid)">'
-    + '<div class="pet-avatar' + (p.dead ? ' dead' : '') + '">' + petSvg(p.kind, 62) + '</div>'
+    + '<div class="pet-avatar' + (p.dead ? ' dead' : '') + '">' + petSvgFor(p, 62, now) + '</div>'
     + (inZoo ? '<span class="zoo-tag">动物园中</span>' : '')
     + '<div class="pet-name">' + esc(k.name) + '</div>'
-    + '<div class="pet-state ' + st + '">' + petStateLabel(st) + ' · ' + esc(trait.ease) + '</div>'
+    + '<div class="pet-state ' + st + '">' + esc(age.name) + ' · ' + petStateLabel(st) + ' · ' + esc(trait.ease) + '</div>'
     + '<div class="pet-bars">'
     + '<div class="pet-bar hp" title="生命值 ' + p.hp + '"><b>生命</b><i><em style="width:' + Math.max(0, Math.min(100, p.hp)) + '%"></em></i></div>'
     + '<div class="pet-bar hunger" title="饥饿值 ' + p.hunger + '"><b>饱食</b><i><em style="width:' + Math.max(0, Math.min(100, p.hunger)) + '%"></em></i></div>'
@@ -4883,7 +4980,7 @@ const PET_INTRO_LINES = {
   happy: ['{n}正摇着尾巴绕着你转圈，心情超好', '{n}刚吃饱，心满意足地趴在你身边', '{n}精神满满，随时准备被表扬', '{n}蹭了蹭你的手，看起来很开心'],
   sad: ['{n}有点难过，加分才能哄好它', '{n}耷拉着耳朵，正等你来哄', '{n}委屈巴巴地看着你，想被喂食'],
   hungry: ['{n}肚子咕咕叫，快加分喂喂它', '{n}饿得没力气了，想吃东西', '{n}盯着你手里的食物看呢'],
-  sick: ['{n}生病了，2 天内不加分喂食就会离开', '{n}病恹恹的，快加分喂它才能好起来'],
+  sick: ['{n}生病了，生命值会持续下降，快加分喂它', '{n}病恹恹的，生命值掉光就会离开，快喂它'],
   dead: ['{n}已经离开了，等冷却结束才能重新领养']
 };
 function petIntroHTML(s, now){
@@ -4898,7 +4995,7 @@ function petIntroHTML(s, now){
   const seed = (Math.floor(now / 60000) + String(p.id).length + (Number(p.intimacy) || 0)) % list.length;
   let txt = list[seed].replace('{n}', k.name);
   if(st === 'happy' && Number(p.intimacy) >= 60) txt = k.name + '和你特别亲密，正黏着你撒娇';
-  return petSvg(p.kind, 20) + '<span>' + esc(txt) + '</span>';
+  return petSvgFor(p, 20, now) + '<span>' + esc(txt) + '</span>';
 }
 function renderScorePets(){
   const box = $('smPets');
@@ -5059,14 +5156,15 @@ function openPetDetail(studentId, pid){
       + '</div>';
   }
   $('petDetailBody').innerHTML = '<div class="pet-detail-head">'
-    + '<div class="pet-avatar' + (p.dead ? ' dead' : '') + '">' + petSvg(p.kind, 78) + '</div>'
+    + '<div class="pet-avatar' + (p.dead ? ' dead' : '') + '">' + petSvgFor(p, 78, now) + '</div>'
     + '<div><div class="pet-detail-name">' + esc(k.name) + ' <span class="pi-ease ' + tr.easeKey + '">' + esc(tr.ease) + '</span></div>'
-    + '<div class="pet-detail-sub">学生 · ' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + ' · ' + esc(petStateLabel(st)) + (inZoo ? ' · 动物园中' : '') + '</div></div></div>'
+    + '<div class="pet-detail-sub">学生 · ' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + ' · ' + esc(petAgeInfo(p, now).name) + ' · ' + esc(petStateLabel(st)) + (inZoo ? ' · 动物园中' : '') + '</div></div></div>'
     + '<div class="pet-detail-bars">' + hpHtmlBar(p) + '</div>'
+    + petAgeLineHTML(p, now)
     + petAttrGridHTML(p.kind)
     + (gear ? '<div class="pet-gear-line">' + esc(gear) + '</div>' : '')
     + (st === 'dead' ? '<div class="pet-dead-tip">' + esc(petDeadTip(s, now)) + '</div>' : '')
-    + (st === 'sick' ? '<div class="pet-dead-tip" style="color:var(--red)">快喂食！还剩 ' + petFormatRemain(petSickLeft(p, now)) + '</div>' : '')
+    + (st === 'sick' ? '<div class="pet-dead-tip" style="color:var(--red)">快喂食！生命值归零会直接离开</div>' : '')
     + zooHTML;
   let acts = '';
   if(st !== 'dead'){
@@ -5165,7 +5263,7 @@ function renderPetShop(){
       const title = owned ? '已拥有' : full ? '已满' : poor ? '积分不足' : it.desc;
       return '<button class="pet-shop-item"' + (dis ? ' disabled' : '') + ' title="' + esc(title) + '" onclick="petShopBuyAction(\'' + esc(String(s.id)) + '\',\'' + esc(String(p.id)) + '\',\'' + it.id + '\')">' + it.icon + ' ' + esc(it.name) + '<em>' + it.price + ' 分</em></button>';
     }).join('');
-    return '<div class="pet-shop-card"><div class="ps-head">' + petSvg(p.kind, 38) + '<b>' + esc(k.name) + '</b><span>' + esc(s.name) + ' · ' + fmtScore(s.score) + ' 分</span></div>'
+    return '<div class="pet-shop-card"><div class="ps-head">' + petSvgFor(p, 38, nowMs()) + '<b>' + esc(k.name) + '</b><span>' + esc(s.name) + ' · ' + fmtScore(s.score) + ' 分</span></div>'
       + '<div class="ps-gear">' + esc(petEquipText(p) || '未装备道具') + '</div>'
       + '<div class="pet-shop-items">' + buttons + '</div></div>';
   }).join('') + '</div>';
@@ -5232,7 +5330,7 @@ function petPkSideHTML(which, entry){
   if(!entry) return '<div class="pet-pk-side">请选择宠物</div>';
   const gear = petEquipText(entry.p);
   return '<div class="pet-pk-side">' + petPkSelectHTML(which, which === 'a' ? petPkCtx.a : petPkCtx.b)
-    + '<div style="display:flex;align-items:center;gap:.45rem">' + petSvg(entry.p.kind, 46) + '<div><b style="font-size:.86rem">' + esc(entry.s.name) + ' · ' + esc(petKindOf(entry.p.kind).name) + '</b>'
+    + '<div style="display:flex;align-items:center;gap:.45rem">' + petSvgFor(entry.p, 46, nowMs()) + '<div><b style="font-size:.86rem">' + esc(entry.s.name) + ' · ' + esc(petKindOf(entry.p.kind).name) + '</b>'
     + '<div style="font-size:.7rem;color:var(--muted)">战力 ' + petPkScore(entry.p) + (gear ? ' · ' + esc(gear) : '') + '</div></div></div>'
     + petAttrGridHTML(entry.p.kind) + '</div>';
 }
@@ -5289,7 +5387,7 @@ function openZoo(){
   renderZoo();
 }
 function zooCardHTML(it, now){
-  const entry = zooPetEntry(state.students, it.ownerId, it.petId);
+  const entry = zooPetEntry(state.students, it.ownerId, it.petId, now);
   if(!entry) return '';
   const s = entry.owner, p = entry.pet;
   const k = petKindOf(p.kind);
@@ -5299,7 +5397,7 @@ function zooCardHTML(it, now){
   const remain = zooRemainingMs(it, now);
   const exch = coins >= 1 ? '<button class="btn primary-solid" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(String(p.id)) + '" onclick="event.stopPropagation();zooExchange(this.dataset.sid,this.dataset.pid)"><svg class="i"><use href="#i-coin"></use></svg>兑换 ' + coins + ' 积分</button>' : '';
   return '<div class="zoo-card" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(String(p.id)) + '" onclick="openPetDetail(this.dataset.sid,this.dataset.pid)">'
-    + '<div class="zoo-card-head"><div class="zoo-avatar">' + petSvg(p.kind, 42) + '</div>'
+    + '<div class="zoo-card-head"><div class="zoo-avatar">' + petSvgFor(p, 42, now) + '</div>'
     + '<div class="zoo-who"><b>' + esc(k.name) + '</b><span>' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + '</span></div></div>'
     + '<div class="zoo-coin-line"><svg class="i"><use href="#i-coin"></use></svg>已赚金币 <b>' + shown + '</b></div>'
     + '<div class="zoo-meta"><svg class="i"><use href="#i-visitor"></use></svg>游客参观 ' + visits + ' 次<span>·</span>下次 +1 金币 ' + esc(petFormatRemain(remain)) + '</div>'
