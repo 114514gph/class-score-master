@@ -248,6 +248,9 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 .holiday-item-m b{color:var(--text);font-size:12px}
 .holiday-item-m span{flex:1;min-width:0}
 .holiday-item-m button{border:none;background:none;color:#dc2626;font-size:14px;font-weight:800;padding:2px 4px}
+.petshop-filter-m{display:flex;align-items:center;gap:7px;margin:0 2px 9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 8px;box-shadow:0 2px 10px rgba(76,29,149,.04)}
+.petshop-filter-m .mi{width:17px;height:17px;color:var(--purple);flex:none}
+.petshop-filter-m select{flex:1;height:32px;border:none;background:transparent;font-size:13px;font-weight:700;color:var(--text);outline:none;min-width:0}
 .petshop-card-m{background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 2px 10px rgba(76,29,149,.05)}
 .petshop-head-m{display:flex;align-items:center;gap:8px;margin-bottom:3px}
 .petshop-head-m .pav-m{width:38px;height:38px;flex:none}
@@ -289,7 +292,7 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 .class-create-m input{flex:1;min-width:0;height:40px;border:1px solid #e2d9f3;border-radius:11px;padding:0 12px;font-size:13px;background:#faf8ff;color:var(--text)}
 .class-create-m button{height:40px;padding:0 14px;border-radius:11px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;flex:none}
 
-/* 2.13.0 动物园 / 自绘 SVG 图标 */
+/* 2.14.0 动物园 / 自绘 SVG 图标 */
 .mi{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .fab-item i .mi{width:23px;height:23px}
 .rec-del .mi{width:15px;height:15px}
@@ -1105,11 +1108,14 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.13.0） =====
- * 宠物可送进全班共用的动物园；每满 2 小时，人机游客参观一次并留下 1 金币。
- * 金币按整数累计，点宠物可查看并兑换成该学生积分（1 金币 = 1 积分）。
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.14.0） =====
+ * 宠物可送进全班共用的动物园；每分钟有 1 位人机游客参观并积攒 1/180 金币，
+ * 每满 3 小时（180 分钟）整币 +1；整币可兑换成该学生积分（1 金币 = 1 积分）。
  */
-const ZOO_COIN_PERIOD_MS = 2 * 60 * 60 * 1000;
+const ZOO_COIN_PERIOD_MS = 3 * 60 * 60 * 1000;
+const ZOO_MINUTE_MS = 60 * 1000;
+const ZOO_MINUTES_PER_COIN = ZOO_COIN_PERIOD_MS / ZOO_MINUTE_MS;
+const ZOO_VISITOR_PER_MINUTE = 1;
 const ZOO_COIN_MAX = 999999;
 function zooKeyOf(ownerId, petId){ return String(ownerId) + '|' + String(petId); }
 function emptyZoo(){ return { items: [] }; }
@@ -1129,8 +1135,9 @@ function normalizeZoo(raw){
     const since = Math.max(0, Math.floor(petNum(it.since, 0)));
     const lastTickAt = Math.max(since, Math.floor(petNum(it.lastTickAt, since) || since));
     const coins = Math.max(0, Math.floor(petNum(it.coins, 0)));
-    const visits = Math.max(coins, Math.floor(petNum(it.visits, coins)));
-    z.items.push({ ownerId: ownerId, petId: petId, since: since, lastTickAt: lastTickAt, coins: coins, visits: visits });
+    const coinMin = ((Math.floor(petNum(it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
+    const visits = Math.max(0, Math.floor(petNum(it.visits, 0)));
+    z.items.push({ ownerId: ownerId, petId: petId, since: since, lastTickAt: lastTickAt, coins: coins, coinMin: coinMin, visits: visits });
   });
   return z;
 }
@@ -1165,14 +1172,17 @@ function zooTickOne(it, now){
   if(!it || typeof it !== 'object') return false;
   if(!(Number(it.lastTickAt) > 0)) it.lastTickAt = Math.max(0, petNum(it.since, 0)) || now;
   const elapsed = now - Number(it.lastTickAt || 0);
-  if(!(elapsed >= ZOO_COIN_PERIOD_MS)) return false;
-  const n = Math.floor(elapsed / ZOO_COIN_PERIOD_MS);
+  if(!(elapsed >= ZOO_MINUTE_MS)) return false;
+  const n = Math.floor(elapsed / ZOO_MINUTE_MS);
   if(n <= 0) return false;
-  const cur = Math.max(0, Math.floor(petNum(it.coins, 0)));
-  const add = Math.min(n, Math.max(0, ZOO_COIN_MAX - cur));
-  it.coins = cur + add;
-  it.visits = Math.max(Number(it.visits) || 0, cur) + n;
-  it.lastTickAt = Number(it.lastTickAt || 0) + n * ZOO_COIN_PERIOD_MS;
+  const curCoins = Math.max(0, Math.floor(petNum(it.coins, 0)));
+  const curMin = ((Math.floor(petNum(it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
+  const totalMin = curMin + n;
+  const add = Math.floor(totalMin / ZOO_MINUTES_PER_COIN);
+  it.coins = Math.min(ZOO_COIN_MAX, curCoins + add);
+  it.coinMin = totalMin % ZOO_MINUTES_PER_COIN;
+  it.visits = Math.min(999999999, Math.max(0, Math.floor(petNum(it.visits, 0))) + n * ZOO_VISITOR_PER_MINUTE);
+  it.lastTickAt = Number(it.lastTickAt || 0) + n * ZOO_MINUTE_MS;
   return true;
 }
 function zooTickAll(zoo, students, now, rng){
@@ -1185,10 +1195,24 @@ function zooTickAll(zoo, students, now, rng){
 }
 function zooRemainingMs(it, now){
   const t = now || Date.now();
-  const last = Number(it && it.lastTickAt) > 0 ? Number(it.lastTickAt) : (Number(it && it.since) || t);
+  const last = Number(it && it.lastTickAt) > 0 ? Number(it && it.lastTickAt) : (Number(it && it.since) || t);
+  const coinMin = ((Math.floor(petNum(it && it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
   const elapsed = Math.max(0, t - last);
-  return Math.max(0, ZOO_COIN_PERIOD_MS - (elapsed % ZOO_COIN_PERIOD_MS));
+  const fracMs = elapsed % ZOO_MINUTE_MS;
+  return Math.max(0, (ZOO_MINUTES_PER_COIN - coinMin) * ZOO_MINUTE_MS - fracMs);
 }
+function zooWholeCoins(it){ return Math.max(0, Math.floor(petNum(it && it.coins, 0))); }
+function zooCoinTotal(it){
+  const whole = zooWholeCoins(it);
+  const mins = ((Math.floor(petNum(it && it.coinMin, 0)) % ZOO_MINUTES_PER_COIN) + ZOO_MINUTES_PER_COIN) % ZOO_MINUTES_PER_COIN;
+  return whole + mins / ZOO_MINUTES_PER_COIN;
+}
+function zooCoinValueText(v){
+  const n = Math.max(0, Number(v) || 0);
+  if(Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+  return n.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+}
+function zooCoinText(it){ return zooCoinValueText(zooCoinTotal(it)); }
 function zooVisibleItems(zoo, students, now){
   const z = normalizeZoo(zoo);
   zooTickAll(z, students, now || Date.now(), null);
@@ -1210,7 +1234,7 @@ function zooPlacePet(zoo, students, ownerId, petId, now){
   if(!entry) return { ok:false, error:'没有找到这只存活的宠物' };
   const key = zooKeyOf(ownerId, petId);
   if(zoo.items.some(it => zooKeyOf(it.ownerId, it.petId) === key)) return { ok:true, already:true, msg:'这只宠物已经在动物园里了' };
-  zoo.items.push({ ownerId:String(ownerId), petId:String(petId), since:t, lastTickAt:t, coins:0, visits:0 });
+  zoo.items.push({ ownerId:String(ownerId), petId:String(petId), since:t, lastTickAt:t, coins:0, coinMin:0, visits:0 });
   return { ok:true, msg:'已把宠物送进动物园' };
 }
 function zooRemovePet(zoo, students, ownerId, petId){
@@ -1226,7 +1250,7 @@ function zooRemovePet(zoo, students, ownerId, petId){
 function zooExchangeable(it){
   return !!it && Number.isInteger(Number(it.coins)) && Number(it.coins) >= 1;
 }
-/* 兑换：清洗到当前时间，仅当金币为整数且至少 1 枚时，把全部金币加到对应学生积分。 */
+/* 兑换：清洗到当前时间，按整金币兑换（1 金币 = 1 积分），不足 1 金币的进度保留。 */
 function zooExchangeForStudent(zoo, students, ownerId, petId, now){
   if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
   const t = now || Date.now();
@@ -1237,7 +1261,7 @@ function zooExchangeForStudent(zoo, students, ownerId, petId, now){
   const entry = zooPetEntry(students, ownerId, petId);
   if(!entry) return { ok:false, error:'这只宠物已经离开了' };
   const coins = Math.floor(petNum(it.coins, 0));
-  if(!zooExchangeable(it) || coins < 1) return { ok:false, error:'金币还没攒成整数，暂时不能兑换' };
+  if(!zooExchangeable(it) || coins < 1) return { ok:false, error:'金币还没攒满 1 枚，暂时不能兑换' };
   it.coins = 0;
   entry.owner.score = petRound1(petNum(entry.owner.score, 0) + coins);
   feedPets(entry.owner, coins, t);
@@ -1760,6 +1784,7 @@ function toggleFab(){
 
 function openSheet(kind){
   $('fabItems').classList.remove('show'); $('fab').classList.remove('open');
+  if(kind === 'petshop') petShopFilterSidM = '';
   $('sheet').dataset.kind = kind;
   $('sheetTitle').textContent = kind === 'records' ? '最近操作记录' : kind === 'rank' ? '积分排行榜' : kind === 'shop' ? '积分商店' : kind === 'pets' ? '宠物' : kind === 'zoo' ? '动物园' : kind === 'petshop' ? '宠物商店' : kind === 'petpk' ? '宠物PK' : kind === 'classes' ? '班级管理' : kind === 'admin' ? '后台' : '我的账号';
   renderSheet();
@@ -2062,11 +2087,12 @@ function openPetDetailM(sid, pid){
   const inZoo = petInZooM(s, p);
   const zi = inZoo ? zooItemViewM(s.id, p.id, now) : null;
   const gear = petEquipText(p);
-  const zcoins = zi ? Math.max(0, Math.floor(petNum(zi.coins, 0))) : 0;
-  const zv = zi ? Math.max(zcoins, Math.floor(petNum(zi.visits, zcoins))) : 0;
+  const zcoins = zi ? zooWholeCoins(zi) : 0;
+  const zshown = zi ? zooCoinText(zi) : '0';
+  const zv = zi ? Math.max(0, Math.floor(petNum(zi.visits, 0))) : 0;
   let zooHTML = '';
   if(st !== 'dead' && inZoo && zi){
-    zooHTML = '<div class="zoo-detail-m"><div class="zt"><svg class="mi"><use href="#mi-coin"></use></svg>动物园金币 <b>' + zcoins + '</b> 枚 · 游客参观 ' + zv + ' 次</div>'
+    zooHTML = '<div class="zoo-detail-m"><div class="zt"><svg class="mi"><use href="#mi-coin"></use></svg>动物园金币 <b>' + zshown + '</b> 枚 · 游客参观 ' + zv + ' 次</div>'
       + '<div>下次 +1 金币：' + esc(petFormatRemain(zooRemainingMs(zi, now))) + '</div>'
       + (zcoins >= 1 ? '<button onclick="mobileDetailZooExchange()"><svg class="mi"><use href="#mi-coin"></use></svg>兑换 ' + zcoins + ' 积分</button>' : '')
       + '</div>';
@@ -2141,7 +2167,7 @@ async function mobileRowZooM(el){
   if(ok && $('sheet').classList.contains('show')) renderSheet();
 }
 
-/* ================= 手机端动物园（2.13.0 全班共用） ================= */
+/* ================= 手机端动物园（2.14.0 全班共用） ================= */
 function findStudentM(id){ return ((data && data.students) || []).find(x => String(x.id) === String(id)); }
 async function mobileZooPlaceM(sid, pid){
   if(busy) return false;
@@ -2193,11 +2219,11 @@ function renderZooSheetM(){
   const now = nowMs();
   const students = (data && data.students) || [];
   const items = zooVisibleItems(data && data.zoo, students, now);
-  const totalCoins = items.reduce((a, it) => a + Math.max(0, Math.floor(petNum(it.coins, 0))), 0);
+  const totalCoins = items.reduce((a, it) => a + zooCoinTotal(it), 0);
   const totalVisits = items.reduce((a, it) => a + Math.max(0, Math.floor(petNum(it.visits, 0))), 0);
   const summary = '<div class="zoo-summary-m">'
     + '<div class="zoo-stat-m"><b>' + items.length + ' 只</b>动物园宠物</div>'
-    + '<div class="zoo-stat-m"><b><svg class="mi"><use href="#mi-coin"></use></svg>' + totalCoins + '</b>累计金币</div>'
+    + '<div class="zoo-stat-m"><b><svg class="mi"><use href="#mi-coin"></use></svg>' + zooCoinValueText(totalCoins) + '</b>累计金币</div>'
     + '<div class="zoo-stat-m"><b><svg class="mi"><use href="#mi-visitor"></use></svg>' + totalVisits + '</b>游客参观</div></div>';
   if(!items.length){
     $('sheetBody').innerHTML = summary + '<div class="zoo-empty-m">动物园里还没有宠物<br>在宠物详情里点「送进动物园」</div>';
@@ -2208,11 +2234,12 @@ function renderZooSheetM(){
     if(!entry) return '';
     const s = entry.owner, p = entry.pet;
     const k = petKindOf(p.kind);
-    const coins = Math.max(0, Math.floor(petNum(it.coins, 0)));
-    const visits = Math.max(coins, Math.floor(petNum(it.visits, coins)));
+    const coins = zooWholeCoins(it);
+    const shown = zooCoinText(it);
+    const visits = Math.max(0, Math.floor(petNum(it.visits, 0)));
     return '<div class="zoo-card-m" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(String(p.id)) + '" onclick="openPetDetailM(this.dataset.sid,this.dataset.pid)">'
       + '<div class="zoo-card-head-m"><div class="zoo-av-m">' + petSvg(p.kind, 38) + '</div><div class="zoo-who-m"><b>' + esc(k.name) + '</b><span>' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + '</span></div></div>'
-      + '<div class="zoo-coin-m"><svg class="mi"><use href="#mi-coin"></use></svg>已赚金币 <b>' + coins + '</b></div>'
+      + '<div class="zoo-coin-m"><svg class="mi"><use href="#mi-coin"></use></svg>已赚金币 <b>' + shown + '</b></div>'
       + '<div class="zoo-meta-m"><svg class="mi"><use href="#mi-visitor"></use></svg>游客参观 ' + visits + ' 次<span>·</span>下次 +1 金币 ' + esc(petFormatRemain(zooRemainingMs(it, now))) + '</div>'
       + '<div class="zoo-actions-m">'
       + (coins >= 1 ? '<button class="primary" onclick="event.stopPropagation();mobileZooExchangeM(\'' + esc(String(s.id)) + '\',\'' + esc(String(p.id)) + '\').then(ok=>{if(ok&&$(\'sheet\').classList.contains(\'show\'))renderSheet();})"><svg class="mi"><use href="#mi-coin"></use></svg>兑换 ' + coins + ' 积分</button>' : '')
@@ -2223,12 +2250,20 @@ function renderZooSheetM(){
 }
 
 /* ================= 手机端宠物商店 ================= */
+let petShopFilterSidM = '';
 function renderPetShopM(){
-  const entries = allAlivePetEntriesM();
-  if(!entries.length){ $('sheetBody').innerHTML = '<div class="empty">还没有存活的宠物</div>'; return; }
+  const allEntries = allAlivePetEntriesM();
+  if(!allEntries.length){ $('sheetBody').innerHTML = '<div class="empty">还没有存活的宠物</div>'; return; }
+  const owners = [];
+  const seenOwners = new Set();
+  allEntries.forEach(({s}) => { const sid = String(s.id); if(!seenOwners.has(sid)){ seenOwners.add(sid); owners.push(s); } });
+  if(petShopFilterSidM && !seenOwners.has(String(petShopFilterSidM))) petShopFilterSidM = '';
+  const entries = petShopFilterSidM ? allEntries.filter(({s}) => String(s.id) === String(petShopFilterSidM)) : allEntries;
+  const options = owners.map(s => '<option value="' + esc(String(s.id)) + '"' + (String(s.id) === String(petShopFilterSidM) ? ' selected' : '') + '>' + esc(s.name) + (s.nickname ? '（' + esc(s.nickname) + '）' : '') + '</option>').join('');
+  const filter = '<div class="petshop-filter-m"><svg class="mi"><use href="#mi-user"></use></svg><select id="petShopFilterSelM" aria-label="选择学生" onchange="petShopFilterSidM=this.value;renderPetShopM()"><option value="">全部学生（全班）</option>' + options + '</select></div>';
   const si = id => PET_SHOP_ITEMS.find(x => x.id === id).icon;
   const legend = '<div class="zoo-meta-m" style="margin:0 2px 8px">' + si('medicine') + ' 治愈/生命+30/强化+5（上限30） · ' + si('armor') + ' 生命消耗-25% · ' + si('toy') + ' 每小时亲密+1 · ' + si('trough') + ' 加分存粮，饥饿低于25自动吃</div>';
-  $('sheetBody').innerHTML = legend + entries.map(({s, p}) => {
+  $('sheetBody').innerHTML = filter + legend + entries.map(({s, p}) => {
     const k = petKindOf(p.kind);
     const items = PET_SHOP_ITEMS.map(it => {
       const owned = (it.id === 'armor' && p.equip.armor) || (it.id === 'toy' && p.equip.toy) || (it.id === 'trough' && p.equip.trough);
