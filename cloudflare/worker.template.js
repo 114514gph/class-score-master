@@ -168,13 +168,12 @@ function petAddActiveMs(from, activeMs, holidays){
  * 扣分 = 伤心：亲密下降；未喂食期间累计扣分满 10 分 → 生病。
  * 年龄：每只宠物记录出生时间 bornAt，按有效时间依次经历 幼年 → 成年 → 中年 → 老年 → 离世；
  *       图标随成长先变大，进入老年后逐渐变小；自然寿命 20 个有效天。
- * 死亡：生命值归零或自然寿终时立即死亡；死亡后 3 天（有效时间）内该学生不能重新领养。
+ * 死亡：生命值归零或自然寿终时立即死亡；死亡后可以直接重新领养（更换宠物后的 3 天购买冷却仍保留）。
  * 领养扣 15 积分，积分不够可以扣成负数。
  * 周末、周日与后台配置的节假日：以上计时全部暂停。
  */
 var PET_ADOPT_COST = 15;
 var PET_MAX = 100;
-var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_BUY_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_REPLACE_COST = 5;
 var PET_ABANDON_COST = 2;
@@ -338,17 +337,25 @@ function evolvePet(p, now){
     return q;
   }
   const holidays = petHolidayList();
-  /* 已满 20 个有效天：寿终立即死亡（不依赖新 tick） */
-  if(petActiveMs(q.bornAt, now, holidays) >= PET_LIFESPAN_MS - 1e-6){
-    q.dead = true;
-    q.deadAt = petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now;
-    q.hp = 0; q.sick = false; q.sickAt = 0;
+  /* 寿终时刻先算出，但不提前返回：先模拟饥饿/生病/生命值，最后与 20 个有效天的自然寿终取更早的时间，
+     避免长期离线生病的宠物把死亡时间误记为寿终时刻（生命值先归零就是那时死亡）。 */
+  const ageActive = petActiveMs(q.bornAt, now, holidays);
+  const oldAgeDeathAt = ageActive >= PET_LIFESPAN_MS - 1e-6 ? (petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now) : 0;
+  const t = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0));
+  if(!(now > t)){
+    if(oldAgeDeathAt){
+      q.dead = true; q.deadAt = oldAgeDeathAt; q.hp = 0; q.sick = false; q.sickAt = 0;
+    }
     return q;
   }
-  const t = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0));
-  if(!(now > t)) return q;
   const A = petActiveMs(t, now, holidays);
-  if(A <= 1e-6){ q.lastTickAt = now; return q; }
+  if(A <= 1e-6){
+    q.lastTickAt = now;
+    if(oldAgeDeathAt){
+      q.dead = true; q.deadAt = oldAgeDeathAt; q.hp = 0; q.sick = false; q.sickAt = 0;
+    }
+    return q;
+  }
   const intimacy = petClamp(petNum(q.intimacy, 0), 0, 100);
   const petAttr = petAttrOf(q.kind);
   const hungMin = (6 + 18 * intimacy / 100) / petAttr.hungerDecay;
@@ -453,9 +460,7 @@ function evolvePet(p, now){
     deadAtOut = hpZeroReal || (sick ? (sickAt || t) : now) || now;
   }
   /* 自然寿终：满 20 个有效天时生命值归零并立即死亡（如果生命值更早归零，取更早的时间） */
-  const ageActive = petActiveMs(q.bornAt, now, holidays);
-  if(ageActive >= PET_LIFESPAN_MS - 1e-6){
-    const oldAgeDeathAt = petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now;
+  if(oldAgeDeathAt){
     if(!deadAtOut || oldAgeDeathAt < deadAtOut) deadAtOut = oldAgeDeathAt;
   }
   if(deadAtOut > 0){
@@ -513,19 +518,9 @@ function saddenPets(stu, delta, now){
   return stu.pets;
 }
 
-/* 冷却：宠物死亡 3 天（有效时间）内不能重新领养；花 5 积分更换宠物后 3 天内不能再买宠物 */
+/* 冷却：生老病死的宠物可以直接重新领养；花 5 积分更换宠物后 3 天内不能再买宠物 */
 function petAdoptBlock(stu, now){
-  const list = normalizePets(stu.pets).map(p => evolvePet(p, now));
-  const holidays = petHolidayList();
-  let deathRemain = 0, deathUntil = 0;
-  list.forEach(p => {
-    if(p.dead && p.deadAt){
-      const left = PET_DEATH_COOLDOWN - petActiveMs(p.deadAt, now, holidays);
-      if(left > deathRemain){ deathRemain = left; deathUntil = now + left; }
-    }
-  });
   const buyUntil = petNum(stu && stu.petBuyBlockUntil, 0);
-  if(deathRemain > 0) return { blocked:true, reason:'death', until:deathUntil, remainMs:deathRemain };
   if(now < buyUntil) return { blocked:true, reason:'buy', until:buyUntil, remainMs:buyUntil - now };
   return { blocked:false, reason:'', until:0, remainMs:0 };
 }
@@ -549,7 +544,7 @@ function petFirstFreeUsed(stu){ return petAdoptCountOf(stu) > 0; }
 /* 领养：扣 15 分（不够扣成负数）；冷却中拒绝 */
 function adoptPetForStudent(stu, kind, now, makeId, cost){
   const block = petAdoptBlock(stu, now);
-  if(block.blocked) return { ok:false, error:(block.reason === 'buy' ? '更换宠物后要过 3 天才能再买宠物（还剩 ' : '宠物离世后要过 3 天才能重新领养（还剩 ') + petFormatRemain(block.remainMs) + '）' };
+  if(block.blocked) return { ok:false, error:'更换宠物后要过 3 天才能再买宠物（还剩 ' + petFormatRemain(block.remainMs) + '）' };
   const list = normalizePets(stu.pets);
   const fallback = (typeof cost === 'number' && isFinite(cost)) ? Math.max(0, Math.round(cost)) : PET_ADOPT_COST;
   const prevCount = petAdoptCountOf(stu);
@@ -661,9 +656,10 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.14.0） =====
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.16.0） =====
  * 宠物可送进全班共用的动物园；每分钟有 1 位人机游客参观并积攒 1/180 金币，
  * 每满 3 小时（180 分钟）整币 +1；整币可兑换成该学生积分（1 金币 = 1 积分）。
+ * 班级积分前 N 名（默认 6，0 表示不限制）不能把宠物送进动物园；已在园中的宠物可以接回或兑换。
  */
 const ZOO_COIN_PERIOD_MS = 3 * 60 * 60 * 1000;
 const ZOO_MINUTE_MS = 60 * 1000;
@@ -671,6 +667,32 @@ const ZOO_MINUTES_PER_COIN = ZOO_COIN_PERIOD_MS / ZOO_MINUTE_MS;
 const ZOO_VISITOR_PER_MINUTE = 1;
 const ZOO_COIN_MAX = 999999;
 function zooKeyOf(ownerId, petId){ return String(ownerId) + '|' + String(petId); }
+function normalizeZooTopLimit(v){
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 0 ? Math.min(999, n) : 6;
+}
+/* 与排行榜一致的排序：积分高的在前，同分按姓名（再按学号）排，保证“前 N 名”和排行榜一致 */
+function zooRankedStudents(students){
+  return (Array.isArray(students) ? students : []).slice().sort((a, b) => {
+    const ds = petNum(b && b.score, 0) - petNum(a && a.score, 0);
+    if(ds) return ds;
+    const nc = String((a && a.name) || '').localeCompare(String((b && b.name) || ''), 'zh-Hans-CN');
+    if(nc) return nc;
+    return String((a && a.id) == null ? '' : a.id).localeCompare(String((b && b.id) == null ? '' : b.id));
+  });
+}
+function zooRankBlock(students, ownerId, limit){
+  const lim = normalizeZooTopLimit(limit);
+  if(lim <= 0) return null;
+  const list = zooRankedStudents(students);
+  const idx = list.findIndex(s => String(s.id) === String(ownerId));
+  if(idx < 0 || idx >= lim) return null;
+  const nm = String((list[idx] && list[idx].name) || '该同学');
+  return {
+    blocked:true, rank:idx + 1, limit:lim, name:nm,
+    error:'班级积分前 ' + lim + ' 名（' + nm + ' 目前第 ' + (idx + 1) + ' 名）不能把宠物送进动物园'
+  };
+}
 function emptyZoo(){ return { items: [] }; }
 function normalizeZoo(raw){
   const z = emptyZoo();
@@ -780,7 +802,7 @@ function zooIsInZoo(zoo, ownerId, petId){
   const key = zooKeyOf(ownerId, petId);
   return z.items.some(it => zooKeyOf(it.ownerId, it.petId) === key);
 }
-function zooPlacePet(zoo, students, ownerId, petId, now){
+function zooPlacePet(zoo, students, ownerId, petId, now, topLimit){
   if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
   const t = now || Date.now();
   zooTickAll(zoo, students, t, null);
@@ -788,6 +810,10 @@ function zooPlacePet(zoo, students, ownerId, petId, now){
   if(!entry) return { ok:false, error:'没有找到这只存活的宠物' };
   const key = zooKeyOf(ownerId, petId);
   if(zoo.items.some(it => zooKeyOf(it.ownerId, it.petId) === key)) return { ok:true, already:true, msg:'这只宠物已经在动物园里了' };
+  if(topLimit !== undefined && topLimit !== null){
+    const rb = zooRankBlock(students, ownerId, topLimit);
+    if(rb) return { ok:false, error:rb.error, blockedByRank:true, rank:rb.rank, limit:rb.limit };
+  }
   zoo.items.push({ ownerId:String(ownerId), petId:String(petId), since:t, lastTickAt:t, coins:0, coinMin:0, visits:0 });
   return { ok:true, msg:'已把宠物送进动物园' };
 }
@@ -860,7 +886,7 @@ function normalizeShop(raw) {
   return { avatar: pick(src.avatar, DEFAULT_SHOP.avatar), name: pick(src.name, DEFAULT_SHOP.name), pet: pick(src.pet, DEFAULT_SHOP.pet) };
 }
 function emptyState() {
-  return { students: [], records: [], history: [], addItems: null, subItems: null, version: 0, updatedAt: 0, className: '默认班级', shop: { ...DEFAULT_SHOP }, zoo: emptyZoo(), holidays: [] };
+  return { students: [], records: [], history: [], addItems: null, subItems: null, version: 0, updatedAt: 0, className: '默认班级', shop: { ...DEFAULT_SHOP }, zoo: emptyZoo(), zooTopLimit: 6, holidays: [] };
 }
 /* ===== 多班级：每个班级使用独立 KV 状态键；默认班级沿用 state 键兼容旧数据 ===== */
 const CLASSES_KEY = 'classes';
@@ -944,6 +970,7 @@ async function getState(env, classId) {
   if (!Array.isArray(st.history)) st.history = [];
   if (typeof st.version !== 'number') st.version = 0;
   st.shop = normalizeShop(st.shop);
+  st.zooTopLimit = normalizeZooTopLimit(st.zooTopLimit);
   st.holidays = normalizeHolidays(st.holidays);
   PET_HOLIDAYS = st.holidays;
   st.students.forEach(s => {
@@ -1031,6 +1058,7 @@ function publicState(st, extra) {
     addItems: st.addItems,
     subItems: st.subItems,
     shop: normalizeShop(st.shop),
+    zooTopLimit: normalizeZooTopLimit(st.zooTopLimit),
     zoo: zooView(st.zoo, st.students, t),
     holidays: st.holidays,
     ...extra
@@ -1257,6 +1285,14 @@ async function handleOp(request, env, user) {
       pet: body.pet !== undefined && body.pet !== null ? body.pet : cur.pet
     });
     st.shop = price;
+    if (body.zooTopLimit !== undefined && body.zooTopLimit !== null) {
+      const zlText = String(body.zooTopLimit).trim();
+      const zl = Number(zlText);
+      if (zlText === '' || !Number.isInteger(zl) || zl < 0 || zl > 999) {
+        return json({ ok: false, error: '动物园前 N 名需为 0–999 的整数（0 表示不限制）' }, 400);
+      }
+      st.zooTopLimit = zl;
+    }
     await saveState(env, st);
     return json(publicState(st));
   }
@@ -1441,7 +1477,7 @@ async function handleOp(request, env, user) {
     const pid = String(body.petId || '');
     const t0 = now();
     if (type === 'zooPlace') {
-      const res = zooPlacePet(st.zoo, st.students, sid, pid, t0);
+      const res = zooPlacePet(st.zoo, st.students, sid, pid, t0, st.zooTopLimit);
       if (!res.ok) return json({ ok: false, error: res.error }, 409);
     } else if (type === 'zooRemove') {
       const res = zooRemovePet(st.zoo, st.students, sid, pid);
@@ -1566,6 +1602,8 @@ async function handleSyncUpload(request, env, user) {
   if (Array.isArray(body.addItems)) st.addItems = body.addItems.slice(0, 40);
   if (Array.isArray(body.subItems)) st.subItems = body.subItems.slice(0, 40);
   if (body.shop) st.shop = normalizeShop(body.shop);
+  if (body.zooTopLimit !== undefined && body.zooTopLimit !== null) st.zooTopLimit = normalizeZooTopLimit(body.zooTopLimit);
+  else st.zooTopLimit = normalizeZooTopLimit(st.zooTopLimit);
   if (body.className) st.className = String(body.className).slice(0, 30);
   if (body.zoo && typeof body.zoo === 'object') st.zoo = normalizeZoo(body.zoo);
   else st.zoo = emptyZoo();
