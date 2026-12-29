@@ -37,6 +37,9 @@
   --silver-soft:#f4f0fa;
   --bronze:#9a4a1a;
   --bronze-soft:#fbefe4;
+  --rank1-bg:#fde9b4; --rank1-fg:#a16207;
+  --rank2-bg:#e5f1f6; --rank2-fg:#49636f;
+  --rank3-bg:#f7ddc3; --rank3-fg:#9a3412;
   --radius:1rem;
   --shadow:none;
   --shadow-pop:none;
@@ -169,7 +172,7 @@ header .btn.ghost:hover{background:var(--header-2);border-color:#8d78b1}
 .students{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
 .student{
   position:relative;background:var(--card);border:1px solid var(--line);border-radius:.9rem;
-  padding:1.05rem .5rem .85rem;text-align:center;cursor:pointer;user-select:none;overflow:hidden;
+  padding:1.7rem .5rem .85rem;text-align:center;cursor:pointer;user-select:none;overflow:hidden;
   transition:border-color .15s,transform .15s,background .15s;
 }
 .student::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--sc,var(--accent))}
@@ -186,18 +189,18 @@ header .btn.ghost:hover{background:var(--header-2);border-color:#8d78b1}
 .score-badge.neg{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
 .score-badge.zero{background:var(--silver-soft);color:var(--muted);border:1px solid #e7ded0}
 .student .del{
-  position:absolute;top:.35rem;right:.35rem;width:1.35rem;height:1.35rem;border-radius:.4rem;
+  position:absolute;top:auto;bottom:.35rem;right:.35rem;width:1.35rem;height:1.35rem;border-radius:.4rem;
   border:none;background:transparent;color:var(--muted-2);cursor:pointer;display:flex;align-items:center;justify-content:center;
   opacity:0;transition:opacity .12s,background .12s,color .12s;
 }
 .student:hover .del{opacity:1}
 .student .del:hover{background:var(--red-soft);color:var(--red)}
 .student .del .i{width:.8rem;height:.8rem}
-.student .medal{position:absolute;top:.4rem;left:.4rem;width:1.2rem;height:1.2rem;z-index:1}
-.student .medal .i{width:1.2rem;height:1.2rem;stroke-width:2}
-.student .medal.top1{color:#c5800a}
-.student .medal.top2{color:#6b7280}
-.student .medal.top3{color:#b45309}
+.student .medal{position:absolute;top:.38rem;left:.38rem;width:1.32rem;height:1.32rem;border-radius:.4rem;z-index:2;display:flex;align-items:center;justify-content:center;background:var(--silver-soft);color:var(--muted)}
+.student .medal .i{width:.86rem;height:.86rem;stroke-width:2}
+.student .medal.top1{background:var(--rank1-bg);color:var(--rank1-fg)}
+.student .medal.top2{background:var(--rank2-bg);color:var(--rank2-fg)}
+.student .medal.top3{background:var(--rank3-bg);color:var(--rank3-fg)}
 .avatar{display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;line-height:1}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .empty-tip{grid-column:1/-1;text-align:center;color:var(--muted);padding:3rem 0;font-size:.86rem;display:flex;flex-direction:column;align-items:center;gap:.6rem}
@@ -217,9 +220,9 @@ header .btn.ghost:hover{background:var(--header-2);border-color:#8d78b1}
   display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;flex:none;
 }
 .rank-no .i{width:.9rem;height:.9rem}
-.rank-no.top1{background:#fde9b4;color:#a16207}
-.rank-no.top2{background:#e5f1f6;color:#49636f}
-.rank-no.top3{background:#f7ddc3;color:#9a3412}
+.rank-no.top1{background:var(--rank1-bg);color:var(--rank1-fg)}
+.rank-no.top2{background:var(--rank2-bg);color:var(--rank2-fg)}
+.rank-no.top3{background:var(--rank3-bg);color:var(--rank3-fg)}
 .rank-row .avatar{width:1.85rem;height:1.85rem;border-radius:50%;font-size:.72rem;font-weight:800;border:2px solid #fff}
 .rank-name{flex:1;font-size:.84rem;font-weight:700;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank-name .rank-nick{display:inline-block;font-style:normal;font-size:.62rem;font-weight:700;color:var(--accent-hover);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:0 .34rem;margin-left:.28rem;vertical-align:1px;max-width:5.6rem;overflow:hidden;text-overflow:ellipsis}
@@ -410,6 +413,11 @@ textarea{resize:vertical}
 .switch.on{background:var(--accent)}
 .switch.on::after{left:1.18rem}
 .setting-note{font-size:.72rem;color:var(--muted);line-height:1.7;background:#f2eff6;border:1px solid var(--line-soft);border-radius:.6rem;padding:.6rem .7rem;margin-top:.6rem}
+.about-box{background:#faf8ff;border:1px solid var(--line-soft);border-radius:.75rem;padding:.68rem .8rem;display:flex;flex-direction:column;gap:.42rem}
+.about-row{display:flex;gap:.6rem;font-size:.76rem;line-height:1.65;color:var(--text-2)}
+.about-row b{flex:none;width:4.8rem;color:var(--muted);font-weight:700}
+.about-row span{flex:1;min-width:0}
+.about-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.55rem}
 .setting-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
 
 /* ============ 导入 / 项目管理 ============ */
@@ -665,8 +673,11 @@ body.pip.scoring .pip-search,body.pip.scoring .pip-list{display:none}
 .pet-grid::-webkit-scrollbar-thumb{background:#c9bee0;border-radius:3px}
 .pet-pick{border:1px solid var(--line);border-radius:.8rem;background:#fff;padding:.45rem .2rem .35rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;cursor:pointer;font-size:.68rem;font-weight:700;color:var(--text-2)}
 .pet-pick:hover{border-color:var(--accent-line);background:#faf6ff}
-.pet-mini{position:absolute;left:.45rem;top:.45rem;width:26px;height:26px;border-radius:50%;overflow:hidden;background:#f3edff;border:1px solid #fff;box-shadow:0 1px 4px rgba(76,29,149,.18);z-index:3;display:flex;align-items:center;justify-content:center}
+.student .pet-minis{position:absolute;top:.35rem;right:.4rem;left:auto;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px;max-width:calc(100% - 2.5rem);pointer-events:none}
+.pet-mini{width:24px;height:24px;border-radius:50%;overflow:hidden;background:#f3edff;border:1px solid #fff;box-shadow:0 1px 4px rgba(76,29,149,.18);display:flex;align-items:center;justify-content:center;flex:none}
 .pet-mini svg{display:block}
+.pet-zoo-limit-tip{font-size:.68rem;line-height:1.55;color:#92400e;background:#fff8e8;border:1px solid #f5dfb0;border-radius:.55rem;padding:.42rem .55rem;margin-top:.45rem;text-align:left}
+.zoo-limit-note{font-size:.72rem;color:#92400e;background:#fff8e8;border:1px solid #f5dfb0;border-radius:.55rem;padding:.42rem .6rem;margin-bottom:.6rem;line-height:1.5}
 
 /* 2.8.0 多选批量加扣分 + 撤销恢复 */
 .multi-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:.8rem;padding:.5rem .7rem;margin-bottom:.75rem;font-size:.8rem}
@@ -769,6 +780,8 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
 .class-cur{font-size:.68rem;font-weight:800;color:var(--accent-hover);background:var(--accent-soft);border-radius:.45rem;padding:.22rem .48rem}
 .class-create{display:flex;gap:.5rem}
 .class-create input{flex:1;min-width:0;height:2.2rem;border:1px solid var(--line);border-radius:.55rem;padding:0 .6rem;font-size:.8rem;background:#fbf9ff;color:var(--text)}
+.rename-class-input{width:100%;height:2.6rem;border:1px solid var(--line);border-radius:.6rem;padding:0 .7rem;font-size:.88rem;background:#fbf9ff;color:var(--text);outline:none;margin-top:.55rem}
+.rename-class-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .sync-rec{display:none;margin-left:.35rem;padding:.08rem .42rem;border-radius:999px;background:rgba(255,255,255,.22);font-size:.66rem;font-weight:800;white-space:nowrap}
 .btn.sync-recommend{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;box-shadow:0 0 0 2px rgba(124,58,237,.2)}
 .btn.sync-recommend .sync-rec{display:inline-block}
@@ -1051,6 +1064,7 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
 <div class="modal-mask" id="zooModal">
   <div class="modal modal-pad" style="max-width:50rem">
     <h3><svg class="i"><use href="#i-zoo"></use></svg>动物园</h3>
+    <div class="zoo-limit-note" id="zooLimitNote"></div>
     <div class="zoo-summary" id="zooSummary"></div>
     <div class="zoo-grid" id="zooGrid"></div>
     <div class="actions"><button class="btn" onclick="closeModal('zooModal')">关闭</button></div>
@@ -1067,6 +1081,19 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
       <button class="btn primary-solid" id="newClassBtn" onclick="createClassFromModal()">新建班级</button>
     </div>
     <div class="actions"><button class="btn" onclick="closeModal('classModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 重命名班级（自定义弹窗，兼容桌面端不支持 prompt 的环境） -->
+<div class="modal-mask" id="renameClassModal">
+  <div class="modal modal-pad" style="max-width:24rem">
+    <h3><svg class="i"><use href="#i-pencil"></use></svg>重命名班级</h3>
+    <input class="rename-class-input" id="renameClassName" maxlength="20" placeholder="班级名称（最多 20 个字）" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRenameClass()}">
+    <div class="sub" id="renameClassHint" style="margin-top:.4rem">保存后电脑端与手机端会同步显示新名称。</div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal('renameClassModal')">取消</button>
+      <button class="btn primary-solid" id="renameClassBtn" onclick="confirmRenameClass()">保存</button>
+    </div>
   </div>
 </div>
 
@@ -1135,6 +1162,8 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
     <div class="field"><label>换头像需要积分</label><input class="input" id="adminAvatarPrice" type="number" min="0" max="999" step="1"></div>
     <div class="field"><label>换昵称需要积分</label><input class="input" id="adminNamePrice" type="number" min="0" max="999" step="1"></div>
     <div class="field"><label>领养宠物需要积分</label><input class="input" id="adminPetPrice" type="number" min="0" max="999" step="1"></div>
+    <div class="field"><label>不能把宠物放进动物园的班级前 N 名（0 表示不限制）</label><input class="input" id="adminZooTopLimit" type="number" min="0" max="999" step="1" placeholder="默认 6"></div>
+    <div class="setting-note" style="margin-top:-.25rem">默认前 6 名不能送宠物进动物园；填 0 表示不限制。已在园中的宠物不受影响，可正常接回或兑换。</div>
     <div class="actions">
       <button class="btn" onclick="closeModal('adminModal')">取消</button>
       <button class="btn primary-solid" id="adminSaveBtn" onclick="saveAdminPanel()">保存</button>
@@ -1473,6 +1502,20 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
       
     </div>
     <div class="setting-section">
+      <div class="setting-title"><svg class="i"><use href="#i-info"></use></svg>关于软件</div>
+      <div class="about-box">
+        <div class="about-row"><b>软件名称</b><span>班级积分大师（Class Score Master）</span></div>
+        <div class="about-row"><b>当前版本</b><span id="aboutVersion">v2.16.0</span></div>
+        <div class="about-row"><b>开发与版权</b><span>© MengYou® Studio™ 梦犹®工作室™</span></div>
+        <div class="about-row"><b>软件说明</b><span>面向课堂的积分管理、宠物养成与班级管理工具，支持电脑端与手机网页版实时同步。</span></div>
+        <div class="about-row"><b>开源许可</b><span>MIT License（第三方音色等素材除外，详见 THIRD_PARTY_VOICES.md）</span></div>
+      </div>
+      <div class="about-actions">
+        <button class="btn small" onclick="openProjectHome()"><svg class="i"><use href="#i-external"></use></svg>访问 GitHub 仓库</button>
+        <button class="btn small" onclick="openMobileSite()"><svg class="i"><use href="#i-external"></use></svg>打开手机网页版</button>
+      </div>
+    </div>
+    <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-database"></use></svg>数据备份</div>
       <div class="setting-actions">
         <button class="btn small" onclick="exportData()"><svg class="i"><use href="#i-download"></use></svg>导出备份</button>
@@ -1625,7 +1668,7 @@ function sunnyAvatarColor(c){
 const state = {
   students: [], addItems: [], subItems: [], records: [], history: [],
   sortByScore: false, settings: {...DEFAULT_SETTINGS}, shop: { avatar: 25, name: 20, pet: 15 },
-  zoo: { items: [] }, holidays: [], className: '默认班级',
+  zoo: { items: [] }, zooTopLimit: 6, holidays: [], className: '默认班级',
   updatedAt: 0
 };
 let workspace = null;
@@ -1873,6 +1916,7 @@ function normalizeSnapshot(raw){
     sortByScore: !!d.sortByScore,
     settings: Object.assign({}, DEFAULT_SETTINGS, d.settings || {}),
     shop: normalizeShop(d.shop),
+    zooTopLimit: normalizeZooTopLimit(d.zooTopLimit),
     className: String(d.className || '').trim().slice(0, 20),
     updatedAt: petNum(d.updatedAt, 0) || latest || 0
   };
@@ -1918,7 +1962,7 @@ function newClassSnapshot(name){
     addItems: DEFAULT_ADD, subItems: DEFAULT_SUB,
     records: [], history: [],
     sortByScore: false, settings: Object.assign({}, state.settings),
-    shop: normalizeShop(state.shop),
+    shop: normalizeShop(state.shop), zooTopLimit: normalizeZooTopLimit(state.zooTopLimit),
     className: name, updatedAt: Date.now()
   });
 }
@@ -2091,16 +2135,32 @@ async function switchClass(id){
     classSwitching = false;
   }
 }
-async function renameClass(id){
+let renameClassId = '';
+function openRenameClassModal(id){
   id = String(id || '');
   const c = workspace && workspace.classes.find(x => String(x.id) === id);
   if(!c) return;
-  const input = prompt('班级名称', c.name);
-  if(input === null) return;
-  const name = String(input).trim();
+  renameClassId = id;
+  const inp = $('renameClassName');
+  if(inp) inp.value = c.name || '';
+  const hint = $('renameClassHint');
+  if(hint) hint.textContent = id === String(activeClassId) ? '正在重命名当前班级，保存后电脑端与手机端同步更新。' : '保存后云端和手机端会同步显示新名称。';
+  openModal('renameClassModal');
+  setTimeout(() => {
+    const el = $('renameClassName');
+    if(el){ el.focus(); try{ el.select(); }catch(e){} }
+  }, 60);
+}
+async function renameClass(id){ openRenameClassModal(id); }
+async function confirmRenameClass(){
+  const id = String(renameClassId || '');
+  if(!workspace) return;
+  const c = workspace.classes.find(x => String(x.id) === id);
+  if(!c){ closeModal('renameClassModal'); return; }
+  const name = String($('renameClassName') ? $('renameClassName').value : '').trim();
   if(!name){ toast('请输入班级名称'); return; }
   if(name.length > 20){ toast('班级名称最多 20 个字'); return; }
-  if(name === c.name) return;
+  if(name === c.name){ closeModal('renameClassModal'); return; }
   const stamp = Date.now();
   if(id === String(activeClassId)){
     state.className = name;
@@ -2112,6 +2172,7 @@ async function renameClass(id){
     if(c.state){ c.state.className = name; c.state.updatedAt = stamp; }
   }
   persistWorkspace();
+  closeModal('renameClassModal');
   renderClassModal();
   renderClassPill();
   toast('已重命名为「' + name + '」');
@@ -2220,6 +2281,14 @@ function setFilterInitial(k){
   renderFilter();
   renderStudents();
 }
+function petMinisHTML(pets, now){
+  const n = Array.isArray(pets) ? pets.length : 0;
+  if(!n) return '';
+  const base = n <= 1 ? 24 : n <= 2 ? 22 : n <= 3 ? 20 : n <= 5 ? 18 : n <= 10 ? 15 : 13;
+  return '<span class="pet-minis" title="' + n + ' 只宠物">' + pets.map(p =>
+    '<span class="pet-mini" style="width:' + base + 'px;height:' + base + 'px">' + petSvgFor(p, base, now) + '</span>'
+  ).join('') + '</span>';
+}
 function renderStudents(){
   const list = filteredStudents();
   const hasFilter = filterInitial !== 'ALL' || filterKeyword;
@@ -2239,10 +2308,9 @@ function renderStudents(){
   grid.innerHTML = list.map(s => {
     const medalIdx = (state.sortByScore && hasScores) ? topIds.indexOf(s.id) : -1;
     const medal = medalIdx >= 0 ? '<span class="medal top' + (medalIdx+1) + '" title="积分第' + (medalIdx+1) + '名">' + icon('star') + '</span>' : '';
-    const alivePets = normalizePets(s.pets).map(p => evolvePet(p, nowMs())).filter(p => !p.dead);
-    const petMini = (!multiMode && alivePets.length)
-      ? '<span class="pet-mini" title="' + alivePets.length + ' 只宠物">' + petSvgFor(alivePets[0], 24) + '</span>'
-      : '';
+    const cardNow = nowMs();
+    const alivePets = normalizePets(s.pets).map(p => evolvePet(p, cardNow)).filter(p => !p.dead);
+    const petMini = alivePets.length ? petMinisHTML(alivePets, cardNow) : '';
     const selected = multiMode && multiSelected.has(s.id);
     return '<div class="student' + (selected ? ' selected' : '') + '" data-sid="' + esc(String(s.id)) + '" style="--sc:' + avatarStripOf(s) + '" onclick="handleStudentClick(this,event)">'
       + (multiMode ? '<span class="multi-check">' + (selected ? '<svg class="i"><use href="#i-check"></use></svg>' : '') + '</span>' : '')
@@ -3738,6 +3806,7 @@ async function loadAppConfig(){
   try{
     const info = await shell.appInfo();
     if($('appVersionText')) $('appVersionText').textContent = 'v' + info.version;
+    if($('aboutVersion')) $('aboutVersion').textContent = 'v' + info.version;
     const cfg = await shell.getConfig();
     if(typeof cfg.netAccel === 'boolean') state.settings.netAccel = cfg.netAccel;
     if(typeof cfg.autoUpdate === 'boolean') state.settings.autoUpdate = cfg.autoUpdate;
@@ -4173,7 +4242,7 @@ function petTraitText(kind){
 }
 
 /* ===== 节假日 / 宠物有效时钟 ===== */
-/* 周末与老师在后台配置的节假日期间，宠物饥饿、生命、生病、死亡冷却与玩具亲密全部暂停 */
+/* 周末与老师在后台配置的节假日期间，宠物饥饿、生命、生病、死亡与玩具亲密全部暂停 */
 function normalizeHolidays(raw){
   if(!Array.isArray(raw)) return [];
   const re = /^\d{4}-\d{2}-\d{2}$/;
@@ -4263,13 +4332,12 @@ function petAddActiveMs(from, activeMs, holidays){
  * 扣分 = 伤心：亲密下降；未喂食期间累计扣分满 10 分 → 生病。
  * 年龄：每只宠物记录出生时间 bornAt，按有效时间依次经历 幼年 → 成年 → 中年 → 老年 → 离世；
  *       图标随成长先变大，进入老年后逐渐变小；自然寿命 20 个有效天。
- * 死亡：生命值归零或自然寿终时立即死亡；死亡后 3 天（有效时间）内该学生不能重新领养。
+ * 死亡：生命值归零或自然寿终时立即死亡；死亡后可以直接重新领养（更换宠物后的 3 天购买冷却仍保留）。
  * 领养扣 15 积分，积分不够可以扣成负数。
  * 周末、周日与后台配置的节假日：以上计时全部暂停。
  */
 var PET_ADOPT_COST = 15;
 var PET_MAX = 100;
-var PET_DEATH_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_BUY_COOLDOWN = 3 * 24 * 3600 * 1000;
 var PET_REPLACE_COST = 5;
 var PET_ABANDON_COST = 2;
@@ -4433,17 +4501,25 @@ function evolvePet(p, now){
     return q;
   }
   const holidays = petHolidayList();
-  /* 已满 20 个有效天：寿终立即死亡（不依赖新 tick） */
-  if(petActiveMs(q.bornAt, now, holidays) >= PET_LIFESPAN_MS - 1e-6){
-    q.dead = true;
-    q.deadAt = petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now;
-    q.hp = 0; q.sick = false; q.sickAt = 0;
+  /* 寿终时刻先算出，但不提前返回：先模拟饥饿/生病/生命值，最后与 20 个有效天的自然寿终取更早的时间，
+     避免长期离线生病的宠物把死亡时间误记为寿终时刻（生命值先归零就是那时死亡）。 */
+  const ageActive = petActiveMs(q.bornAt, now, holidays);
+  const oldAgeDeathAt = ageActive >= PET_LIFESPAN_MS - 1e-6 ? (petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now) : 0;
+  const t = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0));
+  if(!(now > t)){
+    if(oldAgeDeathAt){
+      q.dead = true; q.deadAt = oldAgeDeathAt; q.hp = 0; q.sick = false; q.sickAt = 0;
+    }
     return q;
   }
-  const t = Math.max(petNum(q.lastTickAt, 0), petNum(q.adoptedAt, 0));
-  if(!(now > t)) return q;
   const A = petActiveMs(t, now, holidays);
-  if(A <= 1e-6){ q.lastTickAt = now; return q; }
+  if(A <= 1e-6){
+    q.lastTickAt = now;
+    if(oldAgeDeathAt){
+      q.dead = true; q.deadAt = oldAgeDeathAt; q.hp = 0; q.sick = false; q.sickAt = 0;
+    }
+    return q;
+  }
   const intimacy = petClamp(petNum(q.intimacy, 0), 0, 100);
   const petAttr = petAttrOf(q.kind);
   const hungMin = (6 + 18 * intimacy / 100) / petAttr.hungerDecay;
@@ -4548,9 +4624,7 @@ function evolvePet(p, now){
     deadAtOut = hpZeroReal || (sick ? (sickAt || t) : now) || now;
   }
   /* 自然寿终：满 20 个有效天时生命值归零并立即死亡（如果生命值更早归零，取更早的时间） */
-  const ageActive = petActiveMs(q.bornAt, now, holidays);
-  if(ageActive >= PET_LIFESPAN_MS - 1e-6){
-    const oldAgeDeathAt = petAddActiveMs(q.bornAt, PET_LIFESPAN_MS, holidays) || now;
+  if(oldAgeDeathAt){
     if(!deadAtOut || oldAgeDeathAt < deadAtOut) deadAtOut = oldAgeDeathAt;
   }
   if(deadAtOut > 0){
@@ -4608,19 +4682,9 @@ function saddenPets(stu, delta, now){
   return stu.pets;
 }
 
-/* 冷却：宠物死亡 3 天（有效时间）内不能重新领养；花 5 积分更换宠物后 3 天内不能再买宠物 */
+/* 冷却：生老病死的宠物可以直接重新领养；花 5 积分更换宠物后 3 天内不能再买宠物 */
 function petAdoptBlock(stu, now){
-  const list = normalizePets(stu.pets).map(p => evolvePet(p, now));
-  const holidays = petHolidayList();
-  let deathRemain = 0, deathUntil = 0;
-  list.forEach(p => {
-    if(p.dead && p.deadAt){
-      const left = PET_DEATH_COOLDOWN - petActiveMs(p.deadAt, now, holidays);
-      if(left > deathRemain){ deathRemain = left; deathUntil = now + left; }
-    }
-  });
   const buyUntil = petNum(stu && stu.petBuyBlockUntil, 0);
-  if(deathRemain > 0) return { blocked:true, reason:'death', until:deathUntil, remainMs:deathRemain };
   if(now < buyUntil) return { blocked:true, reason:'buy', until:buyUntil, remainMs:buyUntil - now };
   return { blocked:false, reason:'', until:0, remainMs:0 };
 }
@@ -4641,10 +4705,10 @@ function petAdoptCountOf(stu){
 }
 function petFirstFreeUsed(stu){ return petAdoptCountOf(stu) > 0; }
 
-/* 领养：扣 15 分（不够扣成负数）；冷却中拒绝 */
+/* 领养：扣 15 分（不够扣成负数）；更换宠物后的购买冷却中拒绝 */
 function adoptPetForStudent(stu, kind, now, makeId, cost){
   const block = petAdoptBlock(stu, now);
-  if(block.blocked) return { ok:false, error:(block.reason === 'buy' ? '更换宠物后要过 3 天才能再买宠物（还剩 ' : '宠物离世后要过 3 天才能重新领养（还剩 ') + petFormatRemain(block.remainMs) + '）' };
+  if(block.blocked) return { ok:false, error:'更换宠物后要过 3 天才能再买宠物（还剩 ' + petFormatRemain(block.remainMs) + '）' };
   const list = normalizePets(stu.pets);
   const fallback = (typeof cost === 'number' && isFinite(cost)) ? Math.max(0, Math.round(cost)) : PET_ADOPT_COST;
   const prevCount = petAdoptCountOf(stu);
@@ -4756,9 +4820,10 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.14.0） =====
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.16.0） =====
  * 宠物可送进全班共用的动物园；每分钟有 1 位人机游客参观并积攒 1/180 金币，
  * 每满 3 小时（180 分钟）整币 +1；整币可兑换成该学生积分（1 金币 = 1 积分）。
+ * 班级积分前 N 名（默认 6，0 表示不限制）不能把宠物送进动物园；已在园中的宠物可以接回或兑换。
  */
 const ZOO_COIN_PERIOD_MS = 3 * 60 * 60 * 1000;
 const ZOO_MINUTE_MS = 60 * 1000;
@@ -4766,6 +4831,32 @@ const ZOO_MINUTES_PER_COIN = ZOO_COIN_PERIOD_MS / ZOO_MINUTE_MS;
 const ZOO_VISITOR_PER_MINUTE = 1;
 const ZOO_COIN_MAX = 999999;
 function zooKeyOf(ownerId, petId){ return String(ownerId) + '|' + String(petId); }
+function normalizeZooTopLimit(v){
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 0 ? Math.min(999, n) : 6;
+}
+/* 与排行榜一致的排序：积分高的在前，同分按姓名（再按学号）排，保证“前 N 名”和排行榜一致 */
+function zooRankedStudents(students){
+  return (Array.isArray(students) ? students : []).slice().sort((a, b) => {
+    const ds = petNum(b && b.score, 0) - petNum(a && a.score, 0);
+    if(ds) return ds;
+    const nc = String((a && a.name) || '').localeCompare(String((b && b.name) || ''), 'zh-Hans-CN');
+    if(nc) return nc;
+    return String((a && a.id) == null ? '' : a.id).localeCompare(String((b && b.id) == null ? '' : b.id));
+  });
+}
+function zooRankBlock(students, ownerId, limit){
+  const lim = normalizeZooTopLimit(limit);
+  if(lim <= 0) return null;
+  const list = zooRankedStudents(students);
+  const idx = list.findIndex(s => String(s.id) === String(ownerId));
+  if(idx < 0 || idx >= lim) return null;
+  const nm = String((list[idx] && list[idx].name) || '该同学');
+  return {
+    blocked:true, rank:idx + 1, limit:lim, name:nm,
+    error:'班级积分前 ' + lim + ' 名（' + nm + ' 目前第 ' + (idx + 1) + ' 名）不能把宠物送进动物园'
+  };
+}
 function emptyZoo(){ return { items: [] }; }
 function normalizeZoo(raw){
   const z = emptyZoo();
@@ -4875,7 +4966,7 @@ function zooIsInZoo(zoo, ownerId, petId){
   const key = zooKeyOf(ownerId, petId);
   return z.items.some(it => zooKeyOf(it.ownerId, it.petId) === key);
 }
-function zooPlacePet(zoo, students, ownerId, petId, now){
+function zooPlacePet(zoo, students, ownerId, petId, now, topLimit){
   if(!zoo || typeof zoo !== 'object') return { ok:false, error:'动物园不存在' };
   const t = now || Date.now();
   zooTickAll(zoo, students, t, null);
@@ -4883,6 +4974,10 @@ function zooPlacePet(zoo, students, ownerId, petId, now){
   if(!entry) return { ok:false, error:'没有找到这只存活的宠物' };
   const key = zooKeyOf(ownerId, petId);
   if(zoo.items.some(it => zooKeyOf(it.ownerId, it.petId) === key)) return { ok:true, already:true, msg:'这只宠物已经在动物园里了' };
+  if(topLimit !== undefined && topLimit !== null){
+    const rb = zooRankBlock(students, ownerId, topLimit);
+    if(rb) return { ok:false, error:rb.error, blockedByRank:true, rank:rb.rank, limit:rb.limit };
+  }
   zoo.items.push({ ownerId:String(ownerId), petId:String(petId), since:t, lastTickAt:t, coins:0, coinMin:0, visits:0 });
   return { ok:true, msg:'已把宠物送进动物园' };
 }
@@ -4946,8 +5041,6 @@ function petInZoo(s, p){
   return !!(s && p && !p.dead && zooIsInZoo(state.zoo, s.id, p.id));
 }
 function petDeadTip(s, now){
-  const block = petAdoptBlock(s, now);
-  if(block.reason === 'death') return '已离开，' + petFormatRemain(block.remainMs) + '后可重新领养';
   return '已离开，现在可以重新领养';
 }
 function petCardHTML(s, p, now){
@@ -4981,7 +5074,7 @@ const PET_INTRO_LINES = {
   sad: ['{n}有点难过，加分才能哄好它', '{n}耷拉着耳朵，正等你来哄', '{n}委屈巴巴地看着你，想被喂食'],
   hungry: ['{n}肚子咕咕叫，快加分喂喂它', '{n}饿得没力气了，想吃东西', '{n}盯着你手里的食物看呢'],
   sick: ['{n}生病了，生命值会持续下降，快加分喂它', '{n}病恹恹的，生命值掉光就会离开，快喂它'],
-  dead: ['{n}已经离开了，等冷却结束才能重新领养']
+  dead: ['{n}已经离开了，现在可以重新领养']
 };
 function petIntroHTML(s, now){
   const pets = normalizePets(s.pets).map(p => evolvePet(p, now));
@@ -5009,7 +5102,7 @@ function renderScorePets(){
   const block = petAdoptBlock(s, now);
   let html = pets.map(p => petCardHTML(s, p, now)).join('');
   if(block.blocked){
-    html += '<button class="pet-add" disabled>' + (block.reason === 'buy' ? '购买冷却' : '领养冷却') + '<br><small>' + esc(petFormatRemain(block.remainMs)) + '</small></button>';
+    html += '<button class="pet-add" disabled>购买冷却<br><small>' + esc(petFormatRemain(block.remainMs)) + '</small></button>';
   }else{
     const firstFree = !petFirstFreeUsed(s);
     html += '<button class="pet-add" onclick="openPetAdopt()">＋ 领养宠物<br><small>' + (firstFree ? '首次免费' : ('-' + SHOP_PRICES.pet + ' 积分')) + '</small></button>';
@@ -5042,10 +5135,7 @@ function openPetPicker(mode, studentId, petId){
   if(mode === 'adopt'){
     const block = petAdoptBlock(s, nowMs());
     if(block.blocked){
-      const msg = block.reason === 'buy'
-        ? ('更换宠物后要过 3 天才能再买宠物（还剩 ' + petFormatRemain(block.remainMs) + '）')
-        : ('宠物离世后要过 3 天才能重新领养（还剩 ' + petFormatRemain(block.remainMs) + '）');
-      toast(msg); return;
+      toast('更换宠物后要过 3 天才能再买宠物（还剩 ' + petFormatRemain(block.remainMs) + '）'); return;
     }
   }else{
     const pet = normalizePets(s.pets).find(p => String(p.id) === String(petId));
@@ -5146,6 +5236,7 @@ function openPetDetail(studentId, pid){
   const zcoins = zi ? zooWholeCoins(zi) : 0;
   const zshown = zi ? zooCoinText(zi) : '0';
   const zv = zi ? Math.max(0, Math.floor(petNum(zi.visits, 0))) : 0;
+  const rankBlock = (st !== 'dead' && !inZoo) ? zooRankBlock(state.students, s.id, state.zooTopLimit) : null;
   let zooHTML = '';
   if(st !== 'dead' && inZoo && zi){
     zooHTML = '<div class="zoo-detail-box"><div class="zoo-detail-top"><svg class="i"><use href="#i-coin"></use></svg>动物园金币 <b>' + zshown + '</b> 枚 · 游客参观 ' + zv + ' 次</div>'
@@ -5165,15 +5256,22 @@ function openPetDetail(studentId, pid){
     + (gear ? '<div class="pet-gear-line">' + esc(gear) + '</div>' : '')
     + (st === 'dead' ? '<div class="pet-dead-tip">' + esc(petDeadTip(s, now)) + '</div>' : '')
     + (st === 'sick' ? '<div class="pet-dead-tip" style="color:var(--red)">快喂食！生命值归零会直接离开</div>' : '')
-    + zooHTML;
+    + zooHTML
+    + (rankBlock ? '<div class="pet-zoo-limit-tip">' + esc(rankBlock.error) + '。</div>' : '');
   let acts = '';
   if(st !== 'dead'){
     acts += '<button class="btn" onclick="closeModal(\'petDetailModal\');openPetShop()">宠物商店</button>';
     acts += '<button class="btn" onclick="openPetReplace()">花 ' + PET_REPLACE_COST + ' 积分更换</button>';
     acts += '<button class="btn danger-soft" onclick="petDetailAbandon()">舍弃宠物（' + PET_ABANDON_COST + ' 积分）</button>';
-    acts += '<button class="btn" onclick="petDetailZooToggle()">' + (inZoo ? '从动物园接回' : '送进动物园') + '</button>';
+    if(inZoo) acts += '<button class="btn" onclick="petDetailZooToggle()">从动物园接回</button>';
+    else if(rankBlock) acts += '<button class="btn" disabled title="' + esc(rankBlock.error) + '">前 ' + rankBlock.limit + ' 名不可送进动物园</button>';
+    else acts += '<button class="btn" onclick="petDetailZooToggle()">送进动物园</button>';
+  }else{
+    acts += '<button class="btn primary-solid" onclick="closeModal(\'petDetailModal\');openPetPicker(\'adopt\',\'' + esc(String(s.id)) + '\',null)">重新领养</button>';
   }
-  acts += '<button class="btn primary-solid" onclick="closeModal(\'petDetailModal\')">关闭</button>';
+  acts += st === 'dead'
+    ? '<button class="btn" onclick="closeModal(\'petDetailModal\')">关闭</button>'
+    : '<button class="btn primary-solid" onclick="closeModal(\'petDetailModal\')">关闭</button>';
   $('petDetailActions').innerHTML = acts;
   openModal('petDetailModal');
 }
@@ -5416,12 +5514,16 @@ function renderZoo(){
   if($('zooSummary')) $('zooSummary').innerHTML = '<div class="zoo-stat">动物园里的宠物<b>' + items.length + ' 只</b></div>'
     + '<div class="zoo-stat">累计金币<b><svg class="i"><use href="#i-coin"></use></svg>' + zooCoinValueText(totalCoins) + ' 金币</b></div>'
     + '<div class="zoo-stat">人机游客<b><svg class="i"><use href="#i-visitor"></use></svg>' + totalVisits + ' 次</b></div>';
-  if($('zooGrid')) $('zooGrid').innerHTML = items.length ? items.map(it => zooCardHTML(it, now)).join('') : '<div class="zoo-empty">动物园里还没有宠物<br>在宠物详情里点击「送进动物园」</div>';
+  const zl = normalizeZooTopLimit(state.zooTopLimit);
+  if($('zooLimitNote')) $('zooLimitNote').textContent = zl > 0
+    ? ('规则：班级积分前 ' + zl + ' 名不能把宠物送进动物园（可在管理后台调整，0 表示不限制）')
+    : '规则：动物园不限制学生名次';
+  if($('zooGrid')) $('zooGrid').innerHTML = items.length ? items.map(it => zooCardHTML(it, now)).join('') : '<div class="zoo-empty">动物园里还没有宠物<br>在宠物详情里点击「送进动物园」' + (zl > 0 ? '<br>（班级积分前 ' + zl + ' 名除外）' : '') + '</div>';
 }
 function zooPlace(ownerId, petId){
   const now = nowMs();
   state.zoo = normalizeZoo(state.zoo);
-  const res = zooPlacePet(state.zoo, state.students, ownerId, petId, now);
+  const res = zooPlacePet(state.zoo, state.students, ownerId, petId, now, normalizeZooTopLimit(state.zooTopLimit));
   if(!res.ok){ toast(res.error || '送进动物园失败'); return; }
   if(!res.already){
     save(false);
@@ -5505,6 +5607,7 @@ function openAdminPanel(){
   $('adminAvatarPrice').value = p.avatar;
   $('adminNamePrice').value = p.name;
   if($('adminPetPrice')) $('adminPetPrice').value = p.pet;
+  if($('adminZooTopLimit')) $('adminZooTopLimit').value = normalizeZooTopLimit(state.zooTopLimit);
   if($('adminHolidayName')) $('adminHolidayName').value = '';
   if($('adminHolidayStart')) $('adminHolidayStart').value = '';
   if($('adminHolidayEnd')) $('adminHolidayEnd').value = '';
@@ -5554,16 +5657,19 @@ async function adminDeleteHoliday(id){
 }
 async function saveAdminPanel(){
   const av = Number($('adminAvatarPrice').value), nm = Number($('adminNamePrice').value), pet = Number($('adminPetPrice') ? $('adminPetPrice').value : 15);
+  const zlText = String($('adminZooTopLimit') ? $('adminZooTopLimit').value : normalizeZooTopLimit(state.zooTopLimit)).trim();
+  const zl = Number(zlText);
   if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
   if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
   if(!Number.isInteger(pet) || pet < 0 || pet > 999){ toast('领养宠物积分需为 0–999 的整数'); return; }
+  if(zlText === '' || !Number.isInteger(zl) || zl < 0 || zl > 999){ toast('动物园前 N 名需为 0–999 的整数（0 表示不限制）'); return; }
   const btn = $('adminSaveBtn');
   btn.disabled = true;
   try{
-    const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'shopPrice', classId:activeClassId, avatar:av, name:nm, pet:pet }) });
+    const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'shopPrice', classId:activeClassId, avatar:av, name:nm, pet:pet, zooTopLimit:zl }) });
     cloudApplyState(body, { force:true });
     closeModal('adminModal');
-    toast('已保存：换头像 ' + av + ' 分，换昵称 ' + nm + ' 分，领养宠物 ' + pet + ' 分');
+    toast('已保存：换头像 ' + av + ' 分，换昵称 ' + nm + ' 分，领养宠物 ' + pet + ' 分' + (zl > 0 ? '，前 ' + zl + ' 名不可进动物园' : '，动物园不限制名次'));
   }catch(err){
     toast(err && err.message ? err.message : '保存失败');
   }finally{
@@ -5757,6 +5863,7 @@ function cloudApplyState(body, options){
   if(Array.isArray(body.addItems) && body.addItems.length) state.addItems = body.addItems.map(x => ({ ...x }));
   if(Array.isArray(body.subItems) && body.subItems.length) state.subItems = body.subItems.map(x => ({ ...x }));
   if(body.shop) state.shop = normalizeShop(body.shop);
+  if(body.zooTopLimit !== undefined) state.zooTopLimit = normalizeZooTopLimit(body.zooTopLimit);
   if(typeof body.className === 'string' && body.className.trim()) state.className = body.className.trim().slice(0, 20);
   if(typeof body.updatedAt === 'number' && body.updatedAt > 0) state.updatedAt = body.updatedAt;
   ensureRecordIds();
@@ -5830,6 +5937,12 @@ function updateAccountUI(){
   const st = $('cloudAccountState');
   if(st) st.textContent = cloudMe ? ('已登录：' + cloudMe.name + (cloudMe.role === 'admin' ? '（管理员）' : '')) : '未登录';
 }
+function openProjectHome(){
+  const url = 'https://github.com/114514gph/class-score-master';
+  const shell = nativeShell();
+  if(shell && shell.openExternal){ shell.openExternal(url).catch(() => {}); return; }
+  window.open(url, '_blank', 'noopener');
+}
 function openMobileSite(){
   const url = 'https://score.pmco.dpdns.org';
   const shell = nativeShell();
@@ -5899,6 +6012,7 @@ function cloudSnapshotOfLocal(){
     students:state.students.map(syncCoreStudent).sort((a,b) => String(a.id).localeCompare(String(b.id))),
     records:state.records || [], history:state.history || [],
     addItems:state.addItems, subItems:state.subItems, shop:normalizeShop(state.shop),
+    zooTopLimit:normalizeZooTopLimit(state.zooTopLimit),
     zoo:zooSnapshotCore(state.zoo), holidays:normalizeHolidays(state.holidays)
   });
 }
@@ -5909,6 +6023,7 @@ function cloudSnapshotOfServer(body){
     addItems:(body.addItems && body.addItems.length) ? body.addItems : state.addItems,
     subItems:(body.subItems && body.subItems.length) ? body.subItems : state.subItems,
     shop:normalizeShop(body.shop || state.shop),
+    zooTopLimit:normalizeZooTopLimit(body.zooTopLimit !== undefined ? body.zooTopLimit : state.zooTopLimit),
     zoo:zooSnapshotCore(body.zoo), holidays:Array.isArray(body.holidays) ? normalizeHolidays(body.holidays) : normalizeHolidays(state.holidays)
   });
 }
@@ -5931,12 +6046,14 @@ function syncSummary(side){
   const records = side.records || [];
   const history = side.history || [];
   const zooPets = zooVisibleItems(side.zoo, students, nowMs()).length;
+  const zooTopLimit = normalizeZooTopLimit(side.zooTopLimit !== undefined ? side.zooTopLimit : state.zooTopLimit);
   return {
     updatedAt: side.updatedAt || 0,
     students: students.length, records: records.length, history: history.length,
     scoreRecords: syncScoreRecordCount(side),
     pets: pets, zooPets: zooPets, holidays: holidays,
-    shop: shop.avatar + '/' + shop.name + '/' + shop.pet
+    shop: shop.avatar + '/' + shop.name + '/' + shop.pet,
+    zooTopLimit: zooTopLimit
   };
 }
 function applySyncRecommendation(which){
@@ -5947,7 +6064,7 @@ function applySyncRecommendation(which){
 function showSyncConflict(serverState){
   syncConflictServer = serverState;
   stopCloudPolling();
-  const L = syncSummary({ students:state.students, records:state.records, history:state.history, shop:state.shop, zoo:state.zoo, holidays:state.holidays, updatedAt:state.updatedAt });
+  const L = syncSummary({ students:state.students, records:state.records, history:state.history, shop:state.shop, zoo:state.zoo, holidays:state.holidays, zooTopLimit:state.zooTopLimit, updatedAt:state.updatedAt });
   const S = syncSummary(serverState);
   // 自动比较本地与服务器的加减分条数：条数更多的一方高亮推荐；相同则推荐服务器
   const recommend = L.scoreRecords > S.scoreRecords ? 'local' : 'server';
@@ -5958,6 +6075,7 @@ function showSyncConflict(serverState){
     + row('更新时间', fmtDateTime(L.updatedAt), fmtDateTime(S.updatedAt))
     + row('加减分条数', L.scoreRecords + ' 条' + tag('local'), S.scoreRecords + ' 条' + tag('server'))
     + row('学生', L.students + ' 人', S.students + ' 人')
+    + row('动物园不可进园名次', L.zooTopLimit > 0 ? ('前 ' + L.zooTopLimit + ' 名') : '不限制', S.zooTopLimit > 0 ? ('前 ' + S.zooTopLimit + ' 名') : '不限制')
     + row('最近记录', L.records + ' 条', S.records + ' 条')
     + row('历史记录', L.history + ' 条', S.history + ' 条')
     + row('宠物', L.pets + ' 只', S.pets + ' 只')
@@ -5980,6 +6098,7 @@ function cloudUploadPayloadOf(snap, classId, className){
     })),
     records: st.records || [], history: st.history || [],
     addItems: st.addItems || [], subItems: st.subItems || [], shop: normalizeShop(st.shop),
+    zooTopLimit: normalizeZooTopLimit(st.zooTopLimit),
     zoo: normalizeZoo(st.zoo), holidays: normalizeHolidays(st.holidays)
   };
 }
@@ -6504,7 +6623,7 @@ function exportData(){
     className: state.className,
     students:state.students, addItems:state.addItems, subItems:state.subItems,
     records:state.records, history:state.history, sortByScore:state.sortByScore, settings:state.settings,
-    shop:state.shop, zoo:normalizeZoo(state.zoo), holidays:normalizeHolidays(state.holidays),
+    shop:state.shop, zooTopLimit:normalizeZooTopLimit(state.zooTopLimit), zoo:normalizeZoo(state.zoo), holidays:normalizeHolidays(state.holidays),
     workspace: JSON.parse(JSON.stringify(workspace)),
     updatedAt:state.updatedAt
   };
