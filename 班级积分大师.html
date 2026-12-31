@@ -816,6 +816,9 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
 .zoo-detail-box .i{width:.95rem;height:.95rem}
 .zoo-detail-actions{display:flex;gap:.4rem;margin-top:.45rem}
 .zoo-detail-actions .btn{flex:1;font-size:.74rem;padding:.35rem .45rem}
+
+/* 2.18.0 纯净模式：隐藏宠物商店 / 动物园 / 宠物PK 入口 */
+body.pure-mode .pure-hide{display:none!important}
 </style>
 </head>
 <body>
@@ -928,9 +931,9 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
         <button class="menu-item" onclick="menuAction('import')"><svg class="i"><use href="#i-upload"></use></svg>导入学生名单</button>
         <button class="menu-item" onclick="menuAction('add')"><svg class="i"><use href="#i-user-plus"></use></svg>添加学生</button>
         <button class="menu-item" onclick="menuAction('shop')"><svg class="i"><use href="#i-gift"></use></svg>积分商店</button>
-        <button class="menu-item" onclick="menuAction('zoo')"><svg class="i"><use href="#i-zoo"></use></svg>动物园</button>
-        <button class="menu-item" onclick="menuAction('petshop')"><svg class="i"><use href="#i-shop"></use></svg>宠物商店</button>
-        <button class="menu-item" onclick="menuAction('petpk')"><svg class="i"><use href="#i-swords"></use></svg>宠物PK</button>
+        <button class="menu-item pure-hide" onclick="menuAction('zoo')"><svg class="i"><use href="#i-zoo"></use></svg>动物园</button>
+        <button class="menu-item pure-hide" onclick="menuAction('petshop')"><svg class="i"><use href="#i-shop"></use></svg>宠物商店</button>
+        <button class="menu-item pure-hide" onclick="menuAction('petpk')"><svg class="i"><use href="#i-swords"></use></svg>宠物PK</button>
         <button class="menu-item" onclick="menuAction('sort')"><svg class="i"><use href="#i-sort"></use></svg>按积分排序<span class="val" id="sortState">未开启</span></button>
         <div class="menu-sep"></div>
         <button class="menu-item" onclick="menuAction('report')"><svg class="i"><use href="#i-file-text"></use></svg>家长反馈</button>
@@ -1163,8 +1166,8 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
     <div class="field"><label>换头像需要积分</label><input class="input" id="adminAvatarPrice" type="number" min="0" max="999" step="1"></div>
     <div class="field"><label>换昵称需要积分</label><input class="input" id="adminNamePrice" type="number" min="0" max="999" step="1"></div>
     <div class="field"><label>领养宠物需要积分</label><input class="input" id="adminPetPrice" type="number" min="0" max="999" step="1"></div>
-    <div class="field"><label>动物园收益较慢的班级前 N 名（0 表示不限制）</label><input class="input" id="adminZooTopLimit" type="number" min="0" max="999" step="1" placeholder="默认 6"></div>
-    <div class="setting-note" style="margin-top:-.25rem">默认前 6 名：宠物可以正常送进动物园，但收益较慢，每 7 小时 1 枚金币（普通为每 3 小时 1 枚）；填 0 表示所有同学都按普通速度。</div>
+    <div class="field pure-hide"><label>动物园收益较慢的班级前 N 名（0 表示不限制）</label><input class="input" id="adminZooTopLimit" type="number" min="0" max="999" step="1" placeholder="默认 6"></div>
+    <div class="setting-note pure-hide" style="margin-top:-.25rem">默认前 6 名：宠物可以正常送进动物园，但收益较慢，每 7 小时 1 枚金币（普通为每 3 小时 1 枚）；填 0 表示所有同学都按普通速度。</div>
     <div class="actions">
       <button class="btn" onclick="closeModal('adminModal')">取消</button>
       <button class="btn primary-solid" id="adminSaveBtn" onclick="saveAdminPanel()">保存</button>
@@ -1378,6 +1381,17 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
     <h3><svg class="i"><use href="#i-sliders"></use></svg>设置</h3>
     <div class="settings-body">
     <div class="setting-section">
+      <div class="setting-title"><svg class="i"><use href="#i-monitor"></use></svg>模式</div>
+      <div class="setting-row">
+        <div>
+          <div class="label">纯净模式</div>
+          <div class="desc" id="pureModeState">关闭：显示全部功能</div>
+        </div>
+        <button class="switch" id="setPureMode" onclick="togglePureMode()" title="纯净模式开关"></button>
+      </div>
+      <div class="setting-note">开启后隐藏宠物商店、动物园和宠物PK，只保留宠物领养、成长、喂食与积分；与标准版共用数据，关闭后恢复全部功能。</div>
+    </div>
+    <div class="setting-section">
       <div class="setting-title"><svg class="i"><use href="#i-mic"></use></svg>语音播报</div>
       <div id="localTtsList"></div>
       <div class="setting-row">
@@ -1506,7 +1520,7 @@ header .class-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowra
       <div class="setting-title"><svg class="i"><use href="#i-info"></use></svg>关于软件</div>
       <div class="about-box">
         <div class="about-row"><b>软件名称</b><span>班级积分大师（Class Score Master）</span></div>
-        <div class="about-row"><b>当前版本</b><span id="aboutVersion">v2.17.0</span></div>
+        <div class="about-row"><b>当前版本</b><span id="aboutVersion">v2.18.0</span></div>
         <div class="about-row"><b>开发与版权</b><span>© MengYou® Studio™ 梦犹®工作室™</span></div>
         <div class="about-row"><b>软件说明</b><span>面向课堂的积分管理、宠物养成与班级管理工具，支持电脑端与手机网页版实时同步。</span></div>
         <div class="about-row"><b>开源许可</b><span>MIT License（第三方音色等素材除外，详见 THIRD_PARTY_VOICES.md）</span></div>
@@ -1669,7 +1683,7 @@ function sunnyAvatarColor(c){
 const state = {
   students: [], addItems: [], subItems: [], records: [], history: [],
   sortByScore: false, settings: {...DEFAULT_SETTINGS}, shop: { avatar: 25, name: 20, pet: 15 },
-  zoo: { items: [] }, zooTopLimit: 6, holidays: [], className: '默认班级',
+  zoo: { items: [] }, zooTopLimit: 6, pureMode: false, holidays: [], className: '默认班级',
   updatedAt: 0
 };
 let workspace = null;
@@ -1918,6 +1932,7 @@ function normalizeSnapshot(raw){
     settings: Object.assign({}, DEFAULT_SETTINGS, d.settings || {}),
     shop: normalizeShop(d.shop),
     zooTopLimit: normalizeZooTopLimit(d.zooTopLimit),
+    pureMode: !!d.pureMode,
     className: String(d.className || '').trim().slice(0, 20),
     updatedAt: petNum(d.updatedAt, 0) || latest || 0
   };
@@ -1964,6 +1979,7 @@ function newClassSnapshot(name){
     records: [], history: [],
     sortByScore: false, settings: Object.assign({}, state.settings),
     shop: normalizeShop(state.shop), zooTopLimit: normalizeZooTopLimit(state.zooTopLimit),
+    pureMode: !!state.pureMode,
     className: name, updatedAt: Date.now()
   });
 }
@@ -2415,6 +2431,7 @@ function render(){
   if($('zooModal').classList.contains('show') && typeof renderZoo === 'function') renderZoo();
   updateFloatButton();
   refreshPip();
+  applyPureModeUI();
 }
 /* ================= 弹窗通用 ================= */
 function openModal(id){ const el = $(id); if(el) el.classList.add('show'); }
@@ -3709,6 +3726,8 @@ function openSettings(){
 }
 function updateSettingsUI(){
   if(!VOICE_PRESETS[state.settings.voice]) state.settings.voice = 'realtime';
+  if($('setPureMode')) $('setPureMode').classList.toggle('on', !!state.pureMode);
+  if($('pureModeState')) $('pureModeState').textContent = state.pureMode ? '已开启：宠物商店、动物园和宠物PK已隐藏' : '关闭：显示全部功能';
   if($('setScale')) $('setScale').value = String(state.settings.scale);
   if($('setSfx')) $('setSfx').classList.toggle('on', !!state.settings.sfx);
   if($('setSubSpeak')) $('setSubSpeak').classList.toggle('on', !!state.settings.subSpeak);
@@ -3723,6 +3742,37 @@ function updateSettingsUI(){
   if($('floatOpacityVal')) $('floatOpacityVal').textContent = Math.min(100, Math.max(40, Number(state.settings.floatOpacity) || 100)) + '%';
   updateFloatButton();
   updateVoiceCacheState();
+}
+let pureModeUIState = null;
+function applyPureModeUI(){
+  const on = !!state.pureMode;
+  document.body.classList.toggle('pure-mode', on);
+  const sw = $('setPureMode');
+  if(sw) sw.classList.toggle('on', on);
+  const desc = $('pureModeState');
+  if(desc) desc.textContent = on ? '已开启：宠物商店、动物园和宠物PK已隐藏' : '关闭：显示全部功能';
+  const changed = pureModeUIState !== null && pureModeUIState !== on;
+  pureModeUIState = on;
+  if(on){
+    ['zooModal','petShopModal','petPkModal'].forEach(id => {
+      const el = $(id);
+      if(el && el.classList.contains('show')) closeModal(id);
+    });
+  }
+  if(changed && $('petDetailModal') && $('petDetailModal').classList.contains('show') && petDetailCtx){
+    openPetDetail(petDetailCtx.sid, petDetailCtx.pid);
+  }
+  if(on && $('adminModal') && $('adminModal').classList.contains('show') && $('adminZooTopLimit')){
+    $('adminZooTopLimit').value = normalizeZooTopLimit(state.zooTopLimit);
+  }
+}
+function togglePureMode(){
+  const on = !state.pureMode;
+  state.pureMode = on;
+  save();
+  if(typeof cloudQueueOp === 'function' && cloudToken) cloudQueueOp({ type:'pureMode', pureMode:on });
+  render();
+  toast(on ? '已开启纯净模式：已隐藏宠物商店、动物园和宠物PK' : '已关闭纯净模式：已恢复宠物商店、动物园和宠物PK');
 }
 function toggleSetting(key){
   state.settings[key] = !state.settings[key];
@@ -4089,6 +4139,10 @@ document.addEventListener('click', e => {
 });
 function menuAction(action){
   closeMenu();
+  if(state.pureMode && (action === 'zoo' || action === 'petshop' || action === 'petpk')){
+    toast('纯净模式下已关闭该功能');
+    return;
+  }
   switch(action){
     case 'rank': renderRank(); openModal('rankModal'); break;
     case 'records': renderRecords(); openModal('recordsModal'); break;
@@ -4821,7 +4875,7 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.17.0） =====
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.18.0） =====
  * 宠物可送进全班共用的动物园；每分钟有 1 位人机游客参观并积攒金币进度。
  * 普通同学：每 3 小时（180 分钟）1 枚金币（每分钟 1/180 枚）。
  * 班级积分前 N 名（默认 6，0 表示不限制）：宠物也能送进动物园，但收益较慢，
@@ -5101,14 +5155,15 @@ function petCardHTML(s, p, now){
   const k = petKindOf(p.kind);
   const trait = petTraitText(p.kind);
   const age = petAgeInfo(p, now);
-  const inZoo = petInZoo(s, p);
+  const pure = !!state.pureMode;
+  const inZoo = !pure && petInZoo(s, p);
   let tail = '';
   if(st === 'dead'){
     tail = '<div class="pet-dead-tip">' + esc(petDeadTip(s, now)) + '</div>';
   }else if(st === 'sick'){
     tail = '<div class="pet-dead-tip" style="color:var(--red)">快喂食！生命值归零会直接离开</div>';
   }else{
-    const gear = petEquipText(p);
+    const gear = pure ? '' : petEquipText(p);
     tail = gear ? '<div class="pet-gear-line">' + esc(gear) + '</div>' : '';
   }
   return '<div class="pet-card" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '" onclick="openPetDetail(this.dataset.sid, this.dataset.pid)">'
@@ -5283,15 +5338,16 @@ function openPetDetail(studentId, pid){
   const k = petKindOf(p.kind);
   const tr = petTraitText(p.kind);
   const st = petStatusOf(p);
-  const inZoo = petInZoo(s, p);
+  const pure = !!state.pureMode;
+  const inZoo = !pure && petInZoo(s, p);
   const zi = inZoo ? zooItemView(s.id, p.id, now) : null;
-  const gear = petEquipText(p);
+  const gear = pure ? '' : petEquipText(p);
   const zcoins = zi ? zooWholeCoins(zi) : 0;
   const zshown = zi ? zooCoinText(zi) : '0';
   const zv = zi ? Math.max(0, Math.floor(petNum(zi.visits, 0))) : 0;
-  const rankInfo = st !== 'dead' ? zooRankInfo(state.students, s.id, state.zooTopLimit) : { slow:false, rank:0, limit:0, name:'' };
+  const rankInfo = (!pure && st !== 'dead') ? zooRankInfo(state.students, s.id, state.zooTopLimit) : { slow:false, rank:0, limit:0, name:'' };
   let zooHTML = '';
-  if(st !== 'dead' && inZoo && zi){
+  if(!pure && st !== 'dead' && inZoo && zi){
     zooHTML = '<div class="zoo-detail-box"><div class="zoo-detail-top"><svg class="i"><use href="#i-coin"></use></svg>动物园金币 <b>' + zshown + '</b> 枚 · 游客参观 ' + zv + ' 次</div>'
       + '<div>当前收益：' + (rankInfo.slow ? '较慢 · 每 7 小时 1 枚金币' : '普通 · 每 3 小时 1 枚金币') + '</div>'
       + '<div>下次 +1 金币：' + esc(petFormatRemain(zooRemainingMs(zi, now, rankInfo.slow))) + '</div>'
@@ -5311,14 +5367,16 @@ function openPetDetail(studentId, pid){
     + (st === 'dead' ? '<div class="pet-dead-tip">' + esc(petDeadTip(s, now)) + '</div>' : '')
     + (st === 'sick' ? '<div class="pet-dead-tip" style="color:var(--red)">快喂食！生命值归零会直接离开</div>' : '')
     + zooHTML
-    + ((st !== 'dead' && !inZoo && rankInfo.slow) ? '<div class="pet-zoo-limit-tip">' + esc(zooSlowTip(rankInfo)) + '。</div>' : '');
+    + ((!pure && st !== 'dead' && !inZoo && rankInfo.slow) ? '<div class="pet-zoo-limit-tip">' + esc(zooSlowTip(rankInfo)) + '。</div>' : '');
   let acts = '';
   if(st !== 'dead'){
-    acts += '<button class="btn" onclick="closeModal(\'petDetailModal\');openPetShop()">宠物商店</button>';
+    if(!pure) acts += '<button class="btn" onclick="closeModal(\'petDetailModal\');openPetShop()">宠物商店</button>';
     acts += '<button class="btn" onclick="openPetReplace()">花 ' + PET_REPLACE_COST + ' 积分更换</button>';
     acts += '<button class="btn danger-soft" onclick="petDetailAbandon()">舍弃宠物（' + PET_ABANDON_COST + ' 积分）</button>';
-    if(inZoo) acts += '<button class="btn" onclick="petDetailZooToggle()">从动物园接回</button>';
-    else acts += '<button class="btn" onclick="petDetailZooToggle()"' + (rankInfo.slow ? ' title="' + esc('前 ' + rankInfo.limit + ' 名收益较慢：每 7 小时 1 枚金币') + '"' : '') + '>送进动物园</button>';
+    if(!pure){
+      if(inZoo) acts += '<button class="btn" onclick="petDetailZooToggle()">从动物园接回</button>';
+      else acts += '<button class="btn" onclick="petDetailZooToggle()"' + (rankInfo.slow ? ' title="' + esc('前 ' + rankInfo.limit + ' 名收益较慢：每 7 小时 1 枚金币') + '"' : '') + '>送进动物园</button>';
+    }
   }else{
     acts += '<button class="btn primary-solid" onclick="closeModal(\'petDetailModal\');openPetPicker(\'adopt\',\'' + esc(String(s.id)) + '\',null)">重新领养</button>';
   }
@@ -5333,6 +5391,7 @@ function openPetReplace(){
   openPetPicker('replace', petDetailCtx.sid, petDetailCtx.pid);
 }
 function petDetailZooToggle(){
+  if(state.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   if(!petDetailCtx) return;
   const s = findStudentById(petDetailCtx.sid);
   if(!s) return;
@@ -5341,6 +5400,7 @@ function petDetailZooToggle(){
   else zooPlace(s.id, pid);
 }
 function petDetailZooExchange(){
+  if(state.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   if(!petDetailCtx) return;
   zooExchange(petDetailCtx.sid, petDetailCtx.pid);
 }
@@ -5386,6 +5446,7 @@ function allAlivePetEntries(){
 }
 let petShopFilterSid = '';
 function openPetShop(){
+  if(state.pureMode){ toast('纯净模式下已关闭宠物商店'); return; }
   petShopFilterSid = '';
   openModal('petShopModal');
   renderPetShop();
@@ -5420,6 +5481,7 @@ function renderPetShop(){
   }).join('') + '</div>';
 }
 function petShopBuyAction(sid, pid, itemId){
+  if(state.pureMode){ toast('纯净模式下已关闭宠物商店'); return; }
   const s = findStudentById(sid);
   if(!s) return;
   const now = nowMs();
@@ -5458,6 +5520,7 @@ function petPkEntry(key){
   return p ? { s:s, p:p } : null;
 }
 function openPetPk(){
+  if(state.pureMode){ toast('纯净模式下已关闭宠物PK'); return; }
   const entries = allAlivePetEntries();
   if(entries.length < 2){ toast('至少需要两只存活的宠物才能PK'); return; }
   if(!petPkEntry(petPkCtx.a)) petPkCtx.a = petPkKeyOf(entries[0].s, entries[0].p);
@@ -5503,6 +5566,7 @@ function petPkSet(which, value){
   renderPetPk();
 }
 function petPkRun(){
+  if(state.pureMode){ toast('纯净模式下已关闭宠物PK'); return; }
   if(petPkCtx.a === petPkCtx.b){ toast('请选择两只不同的宠物'); return; }
   const ea = petPkEntry(petPkCtx.a), eb = petPkEntry(petPkCtx.b);
   if(!ea || !eb){ toast('请选择两只存活的宠物'); return; }
@@ -5530,6 +5594,7 @@ function refreshZooViews(ownerId, petId){
   }
 }
 function openZoo(){
+  if(state.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   state.zoo = normalizeZoo(state.zoo);
   if(!cloudToken){
     if(zooTickAll(state.zoo, state.students, nowMs(), Math.random, normalizeZooTopLimit(state.zooTopLimit))) save(false);
@@ -5577,6 +5642,7 @@ function renderZoo(){
   if($('zooGrid')) $('zooGrid').innerHTML = items.length ? items.map(it => zooCardHTML(it, now)).join('') : '<div class="zoo-empty">动物园里还没有宠物<br>在宠物详情里点击「送进动物园」' + (zl > 0 ? '<br>（班级积分前 ' + zl + ' 名收益较慢：每 7 小时 1 枚金币）' : '') + '</div>';
 }
 function zooPlace(ownerId, petId){
+  if(state.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   const now = nowMs();
   state.zoo = normalizeZoo(state.zoo);
   const res = zooPlacePet(state.zoo, state.students, ownerId, petId, now, normalizeZooTopLimit(state.zooTopLimit));
@@ -5589,6 +5655,7 @@ function zooPlace(ownerId, petId){
   refreshZooViews(ownerId, petId);
 }
 function zooRemove(ownerId, petId){
+  if(state.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   state.zoo = normalizeZoo(state.zoo);
   const res = zooRemovePet(state.zoo, state.students, ownerId, petId);
   if(!res.ok){ toast(res.error || '接回失败'); return; }
@@ -5598,6 +5665,7 @@ function zooRemove(ownerId, petId){
   refreshZooViews(ownerId, petId);
 }
 function zooExchange(ownerId, petId){
+  if(state.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   const now = nowMs();
   state.zoo = normalizeZoo(state.zoo);
   const res = zooExchangeForStudent(state.zoo, state.students, ownerId, petId, now, normalizeZooTopLimit(state.zooTopLimit));
@@ -5713,19 +5781,27 @@ async function adminDeleteHoliday(id){
 }
 async function saveAdminPanel(){
   const av = Number($('adminAvatarPrice').value), nm = Number($('adminNamePrice').value), pet = Number($('adminPetPrice') ? $('adminPetPrice').value : 15);
-  const zlText = String($('adminZooTopLimit') ? $('adminZooTopLimit').value : normalizeZooTopLimit(state.zooTopLimit)).trim();
-  const zl = Number(zlText);
-  if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
-  if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
-  if(!Number.isInteger(pet) || pet < 0 || pet > 999){ toast('领养宠物积分需为 0–999 的整数'); return; }
-  if(zlText === '' || !Number.isInteger(zl) || zl < 0 || zl > 999){ toast('动物园收益较慢前 N 名需为 0–999 的整数（0 表示不限制）'); return; }
+  const pure = !!state.pureMode;
+  let zl = normalizeZooTopLimit(state.zooTopLimit);
+  if(!pure){
+    const zlText = String($('adminZooTopLimit') ? $('adminZooTopLimit').value : zl).trim();
+    zl = Number(zlText);
+    if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(pet) || pet < 0 || pet > 999){ toast('领养宠物积分需为 0–999 的整数'); return; }
+    if(zlText === '' || !Number.isInteger(zl) || zl < 0 || zl > 999){ toast('动物园收益较慢前 N 名需为 0–999 的整数（0 表示不限制）'); return; }
+  }else{
+    if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(pet) || pet < 0 || pet > 999){ toast('领养宠物积分需为 0–999 的整数'); return; }
+  }
   const btn = $('adminSaveBtn');
   btn.disabled = true;
   try{
     const body = await cloudRequest('/api/op', { method:'POST', body: JSON.stringify({ type:'shopPrice', classId:activeClassId, avatar:av, name:nm, pet:pet, zooTopLimit:zl }) });
     cloudApplyState(body, { force:true });
     closeModal('adminModal');
-    toast('已保存：换头像 ' + av + ' 分，换昵称 ' + nm + ' 分，领养宠物 ' + pet + ' 分' + (zl > 0 ? '，前 ' + zl + ' 名进动物园每 7 小时 1 枚金币' : '，动物园不限制名次（全部每 3 小时 1 枚金币）'));
+    toast('已保存：换头像 ' + av + ' 分，换昵称 ' + nm + ' 分，领养宠物 ' + pet + ' 分' + (pure ? '' : (zl > 0 ? '，前 ' + zl + ' 名进动物园每 7 小时 1 枚金币' : '，动物园不限制名次（全部每 3 小时 1 枚金币）')));
   }catch(err){
     toast(err && err.message ? err.message : '保存失败');
   }finally{
@@ -5920,6 +5996,7 @@ function cloudApplyState(body, options){
   if(Array.isArray(body.subItems) && body.subItems.length) state.subItems = body.subItems.map(x => ({ ...x }));
   if(body.shop) state.shop = normalizeShop(body.shop);
   if(body.zooTopLimit !== undefined) state.zooTopLimit = normalizeZooTopLimit(body.zooTopLimit);
+  if(typeof body.pureMode === 'boolean') state.pureMode = body.pureMode;
   if(typeof body.className === 'string' && body.className.trim()) state.className = body.className.trim().slice(0, 20);
   if(typeof body.updatedAt === 'number' && body.updatedAt > 0) state.updatedAt = body.updatedAt;
   ensureRecordIds();
@@ -6069,6 +6146,7 @@ function cloudSnapshotOfLocal(){
     records:state.records || [], history:state.history || [],
     addItems:state.addItems, subItems:state.subItems, shop:normalizeShop(state.shop),
     zooTopLimit:normalizeZooTopLimit(state.zooTopLimit),
+    pureMode:!!state.pureMode,
     zoo:zooSnapshotCore(state.zoo), holidays:normalizeHolidays(state.holidays)
   });
 }
@@ -6080,6 +6158,7 @@ function cloudSnapshotOfServer(body){
     subItems:(body.subItems && body.subItems.length) ? body.subItems : state.subItems,
     shop:normalizeShop(body.shop || state.shop),
     zooTopLimit:normalizeZooTopLimit(body.zooTopLimit !== undefined ? body.zooTopLimit : state.zooTopLimit),
+    pureMode:typeof body.pureMode === 'boolean' ? body.pureMode : !!state.pureMode,
     zoo:zooSnapshotCore(body.zoo), holidays:Array.isArray(body.holidays) ? normalizeHolidays(body.holidays) : normalizeHolidays(state.holidays)
   });
 }
@@ -6109,7 +6188,8 @@ function syncSummary(side){
     scoreRecords: syncScoreRecordCount(side),
     pets: pets, zooPets: zooPets, holidays: holidays,
     shop: shop.avatar + '/' + shop.name + '/' + shop.pet,
-    zooTopLimit: zooTopLimit
+    zooTopLimit: zooTopLimit,
+    pureMode: !!side.pureMode
   };
 }
 function applySyncRecommendation(which){
@@ -6120,7 +6200,7 @@ function applySyncRecommendation(which){
 function showSyncConflict(serverState){
   syncConflictServer = serverState;
   stopCloudPolling();
-  const L = syncSummary({ students:state.students, records:state.records, history:state.history, shop:state.shop, zoo:state.zoo, holidays:state.holidays, zooTopLimit:state.zooTopLimit, updatedAt:state.updatedAt });
+  const L = syncSummary({ students:state.students, records:state.records, history:state.history, shop:state.shop, zoo:state.zoo, holidays:state.holidays, zooTopLimit:state.zooTopLimit, pureMode:state.pureMode, updatedAt:state.updatedAt });
   const S = syncSummary(serverState);
   // 自动比较本地与服务器的加减分条数：条数更多的一方高亮推荐；相同则推荐服务器
   const recommend = L.scoreRecords > S.scoreRecords ? 'local' : 'server';
@@ -6138,6 +6218,7 @@ function showSyncConflict(serverState){
     + row('动物园宠物', L.zooPets + ' 只', S.zooPets + ' 只')
     + row('节假日', L.holidays + ' 段', S.holidays + ' 段')
     + row('商店价格（头像/昵称/宠物）', L.shop, S.shop)
+    + row('纯净模式', L.pureMode ? '开启' : '关闭', S.pureMode ? '开启' : '关闭')
     + '</tbody>';
   applySyncRecommendation(recommend);
   openModal('syncConflictModal');
@@ -6155,6 +6236,7 @@ function cloudUploadPayloadOf(snap, classId, className){
     records: st.records || [], history: st.history || [],
     addItems: st.addItems || [], subItems: st.subItems || [], shop: normalizeShop(st.shop),
     zooTopLimit: normalizeZooTopLimit(st.zooTopLimit),
+    pureMode: !!st.pureMode,
     zoo: normalizeZoo(st.zoo), holidays: normalizeHolidays(st.holidays)
   };
 }
@@ -6679,7 +6761,7 @@ function exportData(){
     className: state.className,
     students:state.students, addItems:state.addItems, subItems:state.subItems,
     records:state.records, history:state.history, sortByScore:state.sortByScore, settings:state.settings,
-    shop:state.shop, zooTopLimit:normalizeZooTopLimit(state.zooTopLimit), zoo:normalizeZoo(state.zoo), holidays:normalizeHolidays(state.holidays),
+    shop:state.shop, zooTopLimit:normalizeZooTopLimit(state.zooTopLimit), pureMode:!!state.pureMode, zoo:normalizeZoo(state.zoo), holidays:normalizeHolidays(state.holidays),
     workspace: JSON.parse(JSON.stringify(workspace)),
     updatedAt:state.updatedAt
   };
