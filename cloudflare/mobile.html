@@ -345,6 +345,15 @@ button{border:0;background:none;color:inherit;cursor:pointer}
 .zoo-detail-m .zt b{font-size:15px}
 .zoo-detail-m .mi{width:14px;height:14px}
 .zoo-detail-m button{margin-top:6px;width:100%;height:36px;border-radius:10px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px}
+
+/* 2.18.0 纯净模式 */
+body.pure-mode .pure-hide{display:none!important}
+.me-pure-m{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 10px;box-shadow:0 2px 10px rgba(76,29,149,.04)}
+.me-pure-m .txt{flex:1;min-width:0}
+.me-pure-m b{display:block;font-size:13px;color:var(--text)}
+.me-pure-m span{display:block;font-size:10px;color:var(--muted);line-height:1.5;margin-top:2px}
+.me-pure-btn{flex:none;height:30px;padding:0 12px;border-radius:99px;border:1px solid #d9c8fb;background:var(--purple-soft);color:var(--purple-deep);font-size:11px;font-weight:800}
+.me-pure-btn.on{background:var(--purple);border-color:var(--purple);color:#fff}
 </style>
 </head>
 <body>
@@ -423,9 +432,9 @@ button{border:0;background:none;color:inherit;cursor:pointer}
       <div class="fab-item" onclick="openSheet('rank')"><span>排行榜</span><i><svg class="mi"><use href="#mi-trophy"></use></svg></i></div>
       <div class="fab-item" onclick="openSheet('shop')"><span>积分商店</span><i><svg class="mi"><use href="#mi-gift"></use></svg></i></div>
       <div class="fab-item" onclick="openSheet('pets')"><span>宠物</span><i><svg class="mi"><use href="#mi-paw"></use></svg></i></div>
-      <div class="fab-item" onclick="openSheet('zoo')"><span>动物园</span><i><svg class="mi"><use href="#mi-zoo"></use></svg></i></div>
-      <div class="fab-item" onclick="openSheet('petshop')"><span>宠物商店</span><i><svg class="mi"><use href="#mi-shop"></use></svg></i></div>
-      <div class="fab-item" onclick="openSheet('petpk')"><span>宠物PK</span><i><svg class="mi"><use href="#mi-swords"></use></svg></i></div>
+      <div class="fab-item pure-hide" onclick="openSheet('zoo')"><span>动物园</span><i><svg class="mi"><use href="#mi-zoo"></use></svg></i></div>
+      <div class="fab-item pure-hide" onclick="openSheet('petshop')"><span>宠物商店</span><i><svg class="mi"><use href="#mi-shop"></use></svg></i></div>
+      <div class="fab-item pure-hide" onclick="openSheet('petpk')"><span>宠物PK</span><i><svg class="mi"><use href="#mi-swords"></use></svg></i></div>
       <div class="fab-item" onclick="openSheet('classes')"><span>班级管理</span><i><svg class="mi"><use href="#mi-class"></use></svg></i></div>
       <div class="fab-item" onclick="openSheet('admin')"><span>后台</span><i><svg class="mi"><use href="#mi-gear"></use></svg></i></div>
       <div class="fab-item" onclick="openSheet('me')"><span>我的</span><i><svg class="mi"><use href="#mi-user"></use></svg></i></div>
@@ -1214,7 +1223,7 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.17.0） =====
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.18.0） =====
  * 宠物可送进全班共用的动物园；每分钟有 1 位人机游客参观并积攒金币进度。
  * 普通同学：每 3 小时（180 分钟）1 枚金币（每分钟 1/180 枚）。
  * 班级积分前 N 名（默认 6，0 表示不限制）：宠物也能送进动物园，但收益较慢，
@@ -1702,7 +1711,9 @@ function applyState(body){
   body.zoo = normalizeZoo(body.zoo);
   body.holidays = normalizeHolidays(body.holidays);
   body.zooTopLimit = normalizeZooTopLimit(body.zooTopLimit);
+  body.pureMode = !!(body && body.pureMode);
   data = body;
+  applyPureModeM();
   if(body.classId && !classes.some(c => String(c.id) === String(body.classId))){
     classes.push({ id:String(body.classId), name:body.className || '默认班级', createdAt:Date.now(), updatedAt:body.updatedAt||0, studentCount:(body.students||[]).length });
   }
@@ -1720,6 +1731,34 @@ function applyState(body){
     const sk = $('sheet').dataset.kind;
     if(sk === 'zoo' || sk === 'pets') renderSheet();
   }
+}
+
+let pureModeMState = null;
+function applyPureModeM(){
+  const on = !!(data && data.pureMode);
+  document.body.classList.toggle('pure-mode', on);
+  const changed = pureModeMState !== null && pureModeMState !== on;
+  pureModeMState = on;
+  if(on && $('sheet') && $('sheet').classList.contains('show')){
+    const sk = $('sheet').dataset.kind;
+    if(sk === 'zoo' || sk === 'petshop' || sk === 'petpk') closeSheet();
+  }
+  if(changed && $('petDetailDialog') && $('petDetailDialog').classList.contains('show') && petDetailM){
+    openPetDetailM(petDetailM.sid, petDetailM.petId);
+  }
+}
+async function togglePureModeM(){
+  if(busy) return;
+  const next = !(data && data.pureMode);
+  busy = true;
+  try{
+    const body = await api('/api/op', { method:'POST', body: JSON.stringify({ type:'pureMode', pureMode: next }) });
+    applyState(Object.assign(body, { me }));
+    if($('sheet').classList.contains('show')) renderSheet();
+    toast(next ? '已开启纯净模式：已隐藏宠物商店、动物园和宠物PK' : '已关闭纯净模式：已恢复宠物商店、动物园和宠物PK');
+  }catch(err){
+    toast(err.message);
+  }finally{ busy = false; }
 }
 
 let multiModeM = false;
@@ -1916,13 +1955,21 @@ async function saveShopPrice(){
   const avEl = $('setShopAvatar'), nmEl = $('setShopName'), petEl = $('setShopPet');
   if(!avEl || !nmEl) return;
   const av = Number(avEl.value), nm = Number(nmEl.value), pet = Number(petEl ? petEl.value : 15);
-  const zlEl = $('setZooTopLimit');
-  const zlText = String(zlEl ? zlEl.value : normalizeZooTopLimit(data && data.zooTopLimit)).trim();
-  const zl = Number(zlText);
-  if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
-  if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
-  if(!Number.isInteger(pet) || pet < 0 || pet > 999){ toast('领养宠物积分需为 0–999 的整数'); return; }
-  if(zlText === '' || !Number.isInteger(zl) || zl < 0 || zl > 999){ toast('动物园收益较慢前 N 名需为 0–999 的整数（0 表示不限制）'); return; }
+  const pure = !!(data && data.pureMode);
+  let zl = normalizeZooTopLimit(data && data.zooTopLimit);
+  if(!pure){
+    const zlEl = $('setZooTopLimit');
+    const zlText = String(zlEl ? zlEl.value : zl).trim();
+    zl = Number(zlText);
+    if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(pet) || pet < 0 || pet > 999){ toast('领养宠物积分需为 0–999 的整数'); return; }
+    if(zlText === '' || !Number.isInteger(zl) || zl < 0 || zl > 999){ toast('动物园收益较慢前 N 名需为 0–999 的整数（0 表示不限制）'); return; }
+  }else{
+    if(!Number.isInteger(av) || av < 0 || av > 999){ toast('换头像积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(nm) || nm < 0 || nm > 999){ toast('换昵称积分需为 0–999 的整数'); return; }
+    if(!Number.isInteger(pet) || pet < 0 || pet > 999){ toast('领养宠物积分需为 0–999 的整数'); return; }
+  }
   const btn = $('setShopSave');
   if(btn) btn.disabled = true;
   try{
@@ -1981,6 +2028,11 @@ function toggleFab(){
 }
 
 function openSheet(kind){
+  if(data && data.pureMode && (kind === 'zoo' || kind === 'petshop' || kind === 'petpk')){
+    toast('纯净模式下已关闭该功能');
+    $('fabItems').classList.remove('show'); $('fab').classList.remove('open');
+    return;
+  }
   $('fabItems').classList.remove('show'); $('fab').classList.remove('open');
   if(kind === 'petshop') petShopFilterSidM = '';
   $('sheet').dataset.kind = kind;
@@ -2097,9 +2149,9 @@ function renderSheet(){
       + '<input id="setShopName" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + price.name + '"></div>'
       + '<div class="field"><label>领养宠物需要积分</label>'
       + '<input id="setShopPet" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + price.pet + '"></div>'
-      + '<div class="field"><label>动物园收益较慢的班级前 N 名（0 表示不限制）</label>'
+      + ((data && data.pureMode) ? '' : ('<div class="field"><label>动物园收益较慢的班级前 N 名（0 表示不限制）</label>'
       + '<input id="setZooTopLimit" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + normalizeZooTopLimit(data && data.zooTopLimit) + '">'
-      + '<div class="zoo-meta-m" style="margin:0 2px">默认前 6 名：宠物可以正常进动物园，但收益较慢，每 7 小时 1 枚金币（普通为每 3 小时 1 枚）；填 0 表示所有同学都按普通速度。</div></div>'
+      + '<div class="zoo-meta-m" style="margin:0 2px">默认前 6 名：宠物可以正常进动物园，但收益较慢，每 7 小时 1 枚金币（普通为每 3 小时 1 枚）；填 0 表示所有同学都按普通速度。</div></div>'))
       + '<button class="btn-main" id="setShopSave" onclick="saveShopPrice()">保存</button>'
       + '<div class="field" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><label>宠物暂停计时的节假日</label>'
       + '<div class="holiday-form-m"><input class="h-name-m" id="holNameM" maxlength="20" placeholder="名称（如 寒假）">'
@@ -2122,9 +2174,10 @@ function renderSheet(){
     $('sheetBody').innerHTML = '<div class="me-card"><div class="name">' + esc(me ? me.name : '老师')
       + (isAdmin ? '<span class="role">管理员</span>' : '<span class="role">老师</span>') + '</div>'
       + '<p>与电脑端实时同步</p></div>'
+      + '<div class="me-pure-m"><div class="txt"><b>纯净模式</b><span>' + ((data && data.pureMode) ? '已开启：宠物商店、动物园和宠物PK已隐藏' : '关闭：显示全部功能') + '</span></div><button class="me-pure-btn' + ((data && data.pureMode) ? ' on' : '') + '" onclick="togglePureModeM()">' + ((data && data.pureMode) ? '已开启' : '已关闭') + '</button></div>'
       + '<div class="me-about-m"><b class="sec">关于软件</b>'
       + '<div class="arow"><b>软件名称</b><span>班级积分大师（Class Score Master）</span></div>'
-      + '<div class="arow"><b>当前版本</b><span>v2.17.0</span></div>'
+      + '<div class="arow"><b>当前版本</b><span>v2.18.0</span></div>'
       + '<div class="arow"><b>开发与版权</b><span>© MengYou® Studio™ 梦犹®工作室™</span></div>'
       + '<div class="arow"><b>软件说明</b><span>面向课堂的积分管理、宠物养成与班级管理工具，支持电脑端与手机网页版实时同步。</span></div>'
       + '<div class="arow"><b>开源许可</b><span>MIT License（第三方音色等素材除外，详见 THIRD_PARTY_VOICES.md）</span></div></div>'
@@ -2150,10 +2203,11 @@ function petRowM(s, p, now){
   const k = petKindOf(p.kind);
   const tr = petTraitText(p.kind);
   const age = petAgeInfo(p, now);
-  const inZoo = petInZooM(s, p);
-  const rankInfo = (!p.dead && !inZoo) ? zooRankInfo((data && data.students) || [], s.id, data && data.zooTopLimit) : null;
+  const pure = !!(data && data.pureMode);
+  const inZoo = !pure && petInZooM(s, p);
+  const rankInfo = (!pure && !p.dead && !inZoo) ? zooRankInfo((data && data.students) || [], s.id, data && data.zooTopLimit) : null;
   const label = { dead:'已离开', sick:'生病', hungry:'饥饿', sad:'伤心', happy:'开心' }[st] || '开心';
-  const gear = petEquipText(p);
+  const gear = pure ? '' : petEquipText(p);
   let extra = '';
   if(st === 'sick'){
     extra = '<div class="pet-left-m" style="color:#dc2626">快喂食！生命值归零会直接离开</div>';
@@ -2169,7 +2223,7 @@ function petRowM(s, p, now){
     + '<span class="hunger" title="饱食 ' + p.hunger + '"><em style="width:' + Math.max(0, Math.min(100, p.hunger)) + '%"></em></span>'
     + '<span class="love" title="亲密 ' + p.intimacy + '"><em style="width:' + Math.max(0, Math.min(100, p.intimacy)) + '%"></em></span></div>'
     + extra + '</div>'
-    + (!p.dead ? (inZoo
+    + ((!pure && !p.dead) ? (inZoo
         ? '<button class="pet-zoo-btn-m" onclick="event.stopPropagation();mobileRowZooM(this)" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '">接回</button>'
         : '<button class="pet-zoo-btn-m' + (rankInfo && rankInfo.slow ? ' pet-zoo-slow-m' : '') + '"' + (rankInfo && rankInfo.slow ? ' title="' + esc('前 ' + rankInfo.limit + ' 名收益较慢：每 7 小时 1 枚金币') + '"' : '') + ' onclick="event.stopPropagation();mobileRowZooM(this)" data-sid="' + esc(String(s.id)) + '" data-pid="' + esc(p.id) + '">动物园</button>') : '')
     + '</div>';
@@ -2291,15 +2345,16 @@ function openPetDetailM(sid, pid){
   const st = petStatusOf(p);
   const age = petAgeInfo(p, now);
   const label = { dead:'已离开', sick:'生病', hungry:'饥饿', sad:'伤心', happy:'开心' }[st] || '开心';
-  const inZoo = petInZooM(s, p);
+  const pure = !!(data && data.pureMode);
+  const inZoo = !pure && petInZooM(s, p);
   const zi = inZoo ? zooItemViewM(s.id, p.id, now) : null;
-  const gear = petEquipText(p);
+  const gear = pure ? '' : petEquipText(p);
   const zcoins = zi ? zooWholeCoins(zi) : 0;
   const zshown = zi ? zooCoinText(zi) : '0';
   const zv = zi ? Math.max(0, Math.floor(petNum(zi.visits, 0))) : 0;
-  const rankInfo = st !== 'dead' ? zooRankInfo((data && data.students) || [], s.id, data && data.zooTopLimit) : { slow:false, rank:0, limit:0, name:'' };
+  const rankInfo = (!pure && st !== 'dead') ? zooRankInfo((data && data.students) || [], s.id, data && data.zooTopLimit) : { slow:false, rank:0, limit:0, name:'' };
   let zooHTML = '';
-  if(st !== 'dead' && inZoo && zi){
+  if(!pure && st !== 'dead' && inZoo && zi){
     zooHTML = '<div class="zoo-detail-m"><div class="zt"><svg class="mi"><use href="#mi-coin"></use></svg>动物园金币 <b>' + zshown + '</b> 枚 · 游客参观 ' + zv + ' 次</div>'
       + '<div>当前收益：' + (rankInfo.slow ? '较慢 · 每 7 小时 1 枚金币' : '普通 · 每 3 小时 1 枚金币') + '</div>'
       + '<div>下次 +1 金币：' + esc(petFormatRemain(zooRemainingMs(zi, now, rankInfo.slow))) + '</div>'
@@ -2320,14 +2375,16 @@ function openPetDetailM(sid, pid){
     + (st === 'dead' ? '<div class="pet-left-m">' + esc(petDeadTipM(s, now)) + '</div>' : '')
     + (st === 'sick' ? '<div class="pet-left-m" style="color:#dc2626">快喂食！生命值归零会直接离开</div>' : '')
     + zooHTML
-    + ((st !== 'dead' && !inZoo && rankInfo.slow) ? '<div class="pet-zoo-limit-m">' + esc(zooSlowTip(rankInfo)) + '。</div>' : '');
+    + ((!pure && st !== 'dead' && !inZoo && rankInfo.slow) ? '<div class="pet-zoo-limit-m">' + esc(zooSlowTip(rankInfo)) + '。</div>' : '');
   let acts = '';
   if(st !== 'dead'){
-    acts += '<button onclick="closePetDetailM();openSheet(\'petshop\')">宠物商店</button>';
+    if(!pure) acts += '<button onclick="closePetDetailM();openSheet(\'petshop\')">宠物商店</button>';
     acts += '<button onclick="openPetReplaceDialog(petDetailM.sid,petDetailM.pid)">花 ' + PET_REPLACE_COST + ' 积分更换</button>';
     acts += '<button class="danger" onclick="mobileDetailAbandon()">舍弃宠物（' + PET_ABANDON_COST + ' 积分）</button>';
-    if(inZoo) acts += '<button onclick="mobileDetailZooToggle()">从动物园接回</button>';
-    else acts += '<button onclick="mobileDetailZooToggle()"' + (rankInfo.slow ? ' title="' + esc('前 ' + rankInfo.limit + ' 名收益较慢：每 7 小时 1 枚金币') + '"' : '') + '>送进动物园</button>';
+    if(!pure){
+      if(inZoo) acts += '<button onclick="mobileDetailZooToggle()">从动物园接回</button>';
+      else acts += '<button onclick="mobileDetailZooToggle()"' + (rankInfo.slow ? ' title="' + esc('前 ' + rankInfo.limit + ' 名收益较慢：每 7 小时 1 枚金币') + '"' : '') + '>送进动物园</button>';
+    }
   }else{
     acts += '<button class="primary" onclick="closePetDetailM();openPetDialog(\'' + esc(String(s.id)) + '\')">重新领养</button>';
   }
@@ -2363,6 +2420,7 @@ async function mobileDetailAbandon(){
 }
 function closePetDetailM(){ $('petDetailDialog').classList.remove('show'); petDetailM = null; }
 async function mobileDetailZooToggle(){
+  if(data && data.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   if(!petDetailM || busy) return;
   const sid = petDetailM.sid, pid = petDetailM.pid;
   const currently = petInZooM({ id:sid }, { id:pid, dead:false });
@@ -2370,12 +2428,14 @@ async function mobileDetailZooToggle(){
   if(ok && $('petDetailDialog').classList.contains('show')) openPetDetailM(sid, pid);
 }
 async function mobileDetailZooExchange(){
+  if(data && data.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   if(!petDetailM || busy) return;
   const sid = petDetailM.sid, pid = petDetailM.pid;
   const ok = await mobileZooExchangeM(sid, pid);
   if(ok && $('petDetailDialog').classList.contains('show')) openPetDetailM(sid, pid);
 }
 async function mobileRowZooM(el){
+  if(data && data.pureMode){ toast('纯净模式下已关闭动物园'); return; }
   if(!el || busy) return;
   const sid = el.dataset.sid, pid = el.dataset.pid;
   const currently = petInZooM({ id:sid }, { id:pid, dead:false });
@@ -2386,6 +2446,7 @@ async function mobileRowZooM(el){
 /* ================= 手机端动物园（2.14.0 全班共用） ================= */
 function findStudentM(id){ return ((data && data.students) || []).find(x => String(x.id) === String(id)); }
 async function mobileZooPlaceM(sid, pid){
+  if(data && data.pureMode){ toast('纯净模式下已关闭动物园'); return false; }
   if(busy) return false;
   const info = zooRankInfo((data && data.students) || [], sid, data && data.zooTopLimit);
   busy = true;
@@ -2402,6 +2463,7 @@ async function mobileZooPlaceM(sid, pid){
   }finally{ busy = false; }
 }
 async function mobileZooRemoveM(sid, pid){
+  if(data && data.pureMode){ toast('纯净模式下已关闭动物园'); return false; }
   if(busy) return false;
   busy = true;
   try{
@@ -2417,6 +2479,7 @@ async function mobileZooRemoveM(sid, pid){
   }finally{ busy = false; }
 }
 async function mobileZooExchangeM(sid, pid){
+  if(data && data.pureMode){ toast('纯净模式下已关闭动物园'); return false; }
   if(busy) return false;
   busy = true;
   try{
