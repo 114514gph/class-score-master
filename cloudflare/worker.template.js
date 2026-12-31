@@ -656,7 +656,7 @@ function petPkCalc(a, b, rng){
   return { scoreA: sa, scoreB: sb, probA: pa, probB: Math.round((1 - pa) * 1000) / 1000, winner: (r < pa) ? 'a' : 'b', roll: r };
 }
 
-/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.17.0） =====
+/* ===== 动物园（电脑端 / 云端 Worker / 手机端共用规则，2.18.0） =====
  * 宠物可送进全班共用的动物园；每分钟有 1 位人机游客参观并积攒金币进度。
  * 普通同学：每 3 小时（180 分钟）1 枚金币（每分钟 1/180 枚）。
  * 班级积分前 N 名（默认 6，0 表示不限制）：宠物也能送进动物园，但收益较慢，
@@ -938,7 +938,7 @@ function normalizeShop(raw) {
   return { avatar: pick(src.avatar, DEFAULT_SHOP.avatar), name: pick(src.name, DEFAULT_SHOP.name), pet: pick(src.pet, DEFAULT_SHOP.pet) };
 }
 function emptyState() {
-  return { students: [], records: [], history: [], addItems: null, subItems: null, version: 0, updatedAt: 0, className: '默认班级', shop: { ...DEFAULT_SHOP }, zoo: emptyZoo(), zooTopLimit: 6, holidays: [] };
+  return { students: [], records: [], history: [], addItems: null, subItems: null, version: 0, updatedAt: 0, className: '默认班级', shop: { ...DEFAULT_SHOP }, zoo: emptyZoo(), zooTopLimit: 6, pureMode: false, holidays: [] };
 }
 /* ===== 多班级：每个班级使用独立 KV 状态键；默认班级沿用 state 键兼容旧数据 ===== */
 const CLASSES_KEY = 'classes';
@@ -1023,6 +1023,7 @@ async function getState(env, classId) {
   if (typeof st.version !== 'number') st.version = 0;
   st.shop = normalizeShop(st.shop);
   st.zooTopLimit = normalizeZooTopLimit(st.zooTopLimit);
+  st.pureMode = !!st.pureMode;
   st.holidays = normalizeHolidays(st.holidays);
   PET_HOLIDAYS = st.holidays;
   st.students.forEach(s => {
@@ -1111,6 +1112,7 @@ function publicState(st, extra) {
     subItems: st.subItems,
     shop: normalizeShop(st.shop),
     zooTopLimit: normalizeZooTopLimit(st.zooTopLimit),
+    pureMode: !!st.pureMode,
     zoo: zooView(st.zoo, st.students, t, normalizeZooTopLimit(st.zooTopLimit)),
     holidays: st.holidays,
     ...extra
@@ -1218,6 +1220,17 @@ async function handleOp(request, env, user) {
   const st = await getState(env, body.classId);
   const type = String(body.type || '');
   zooTickAll(st.zoo, st.students, now(), Math.random, st.zooTopLimit);
+
+  if (st.pureMode && (type === 'petShop' || type === 'zooPlace' || type === 'zooRemove' || type === 'zooExchange')) {
+    return json({ ok: false, error: '纯净模式下已关闭该功能' }, 403);
+  }
+
+  if (type === 'pureMode') {
+    if (typeof body.pureMode !== 'boolean') return json({ ok: false, error: '纯净模式参数无效' }, 400);
+    st.pureMode = body.pureMode;
+    await saveState(env, st);
+    return json(publicState(st));
+  }
 
   if (type === 'score') {
     const rid = String(body.rid || '').slice(0, 64);
@@ -1337,11 +1350,15 @@ async function handleOp(request, env, user) {
       pet: body.pet !== undefined && body.pet !== null ? body.pet : cur.pet
     });
     st.shop = price;
+    const curZL = normalizeZooTopLimit(st.zooTopLimit);
     if (body.zooTopLimit !== undefined && body.zooTopLimit !== null) {
       const zlText = String(body.zooTopLimit).trim();
       const zl = Number(zlText);
       if (zlText === '' || !Number.isInteger(zl) || zl < 0 || zl > 999) {
-        return json({ ok: false, error: '动物园收益较慢前 N 名需为 0–999 的整数（0 表示不限制）' }, 400);
+        return json({ ok: false, error: st.pureMode ? '纯净模式下已关闭动物园收益较慢前 N 名设置' : '动物园收益较慢前 N 名需为 0–999 的整数（0 表示不限制）' }, st.pureMode ? 403 : 400);
+      }
+      if (st.pureMode && zl !== curZL) {
+        return json({ ok: false, error: '纯净模式下已隐藏动物园收益较慢前 N 名设置' }, 403);
       }
       st.zooTopLimit = zl;
     }
@@ -1656,6 +1673,8 @@ async function handleSyncUpload(request, env, user) {
   if (body.shop) st.shop = normalizeShop(body.shop);
   if (body.zooTopLimit !== undefined && body.zooTopLimit !== null) st.zooTopLimit = normalizeZooTopLimit(body.zooTopLimit);
   else st.zooTopLimit = normalizeZooTopLimit(st.zooTopLimit);
+  if (typeof body.pureMode === 'boolean') st.pureMode = body.pureMode;
+  else st.pureMode = !!st.pureMode;
   if (body.className) st.className = String(body.className).slice(0, 30);
   if (body.zoo && typeof body.zoo === 'object') st.zoo = normalizeZoo(body.zoo);
   else st.zoo = emptyZoo();
